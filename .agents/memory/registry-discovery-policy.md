@@ -3,9 +3,20 @@ name: Registry discovery policy
 description: Supported directories and public, protocol-neutral discovery behavior.
 ---
 
-The product has migrated fully to Glama and mcpservers.org. Do not reintroduce
-other directory-specific badges, verification endpoints, dependencies, or
-publication configurations.
+Current directory scope includes Glama, mcpservers.org, and Official MCP Registry
+manifest/domain-verification support. Do not reintroduce other deprecated
+directory-specific badges, verification endpoints, dependencies, or publication
+configurations.
+
+Official MCP Registry domain verification must use only a dedicated public key,
+never the existing integrity identity or session secrets. Adding publication
+metadata does not authorize registry publishing or production deployment.
+
+**Why:** The user explicitly authorized Official MCP Registry support while
+requiring key isolation and no publishing.
+
+**How to apply:** Keep official-registry metadata additive and synchronized to
+existing public discovery identity, and keep domain proof fail-closed.
 
 The user confirmed the Glama listing has migrated to the enterprise
 `com.bitcoinstratigraphy` domain. Use the supplied enterprise listing and its

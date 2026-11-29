@@ -14,3 +14,14 @@ ran passed. The test cleanup also removes the running dev server's zk verifier f
 **How to apply:** do not restart the API Server workflow while `pnpm test` runs. Restart it after the
 suite finishes so the dev server has its zk artifacts again. Treat a "Could not find ./dist/..." line as
 this collision, not as a test failure, and re-run the suite.
+
+Finish the dashboard production build before starting `pnpm test`; do not run
+those two commands in parallel.
+
+**Why:** The root suite audits built pages while Vite replaces its output
+directory. Overlap can produce a false "Build the dashboard before the site
+integrity audit" failure even when the build itself succeeds.
+
+**How to apply:** Typecheck and build may precede the Node suite; independent
+Python suites can still run in parallel. Run the final responsive audit against
+the completed, unchanged build.

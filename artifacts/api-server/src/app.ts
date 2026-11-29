@@ -18,6 +18,7 @@ import {
 import { registerToolIntegrityRoute } from "./routes/tool-integrity";
 import { registerMcpServerCardRoute } from "./routes/mcp-server-card";
 import { registerSep2127DiscoveryRoutes } from "./routes/sep2127-discovery";
+import { registerMcpRegistryRoutes } from "./routes/mcp-registry";
 import { registerA2aDiscoveryRoutes } from "./routes/a2a-discovery";
 import { pool as clearingPool } from "@workspace/db";
 import { ClearingContracts } from "./services/clearingContracts";
@@ -86,6 +87,7 @@ import {
 } from "./middleware/nip98-revocation";
 
 const app: Express = express();
+registerMcpRegistryRoutes(app);
 app.use(redirectLegacyDomain);
 // Started by the server entry once the HTTP port is bound; escrow routes wait on it.
 export const escrowRecovery = createEscrowRecovery({ logger });

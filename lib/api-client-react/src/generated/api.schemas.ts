@@ -5,6 +5,72 @@
  * Enterprise L402 Data Engine & MCP Server providing State-Anchored AI data layers, EU AI Act Article 12 compliance, and 21% algorithmic yield.
  * OpenAPI spec version: 1.0.0
  */
+export interface SandboxNotaryInput {
+  /**
+     * Exact UTF-8 bytes are hashed; maximum encoded size is 2048 bytes.
+     * @minLength 1
+     * @maxLength 2048
+     */
+  payload: string;
+  /** @maxLength 80 */
+  label?: string;
+}
+
+export type SandboxReceiptBundleBundleType = typeof SandboxReceiptBundleBundleType[keyof typeof SandboxReceiptBundleBundleType];
+
+
+export const SandboxReceiptBundleBundleType = {
+  'sandbox-notary-bundle-v1': 'sandbox-notary-bundle-v1',
+} as const;
+
+/**
+ * Fully signed sandbox evaluation payload with issuer_attestation and RFC 6962 single-leaf proof.
+ */
+export type SandboxReceiptBundleReceipt = { [key: string]: unknown };
+
+export interface SandboxReceiptBundle {
+  bundle_type: SandboxReceiptBundleBundleType;
+  /** Public key for mathematical verification only; independently pin issuer identity. */
+  public_key_pem: string;
+  /** Fully signed sandbox evaluation payload with issuer_attestation and RFC 6962 single-leaf proof. */
+  receipt: SandboxReceiptBundleReceipt;
+}
+
+export type SandboxNotaryResultVerificationAlgorithm = typeof SandboxNotaryResultVerificationAlgorithm[keyof typeof SandboxNotaryResultVerificationAlgorithm];
+
+
+export const SandboxNotaryResultVerificationAlgorithm = {
+  Ed25519: 'Ed25519',
+} as const;
+
+export type SandboxNotaryResultVerificationMerkleStandard = typeof SandboxNotaryResultVerificationMerkleStandard[keyof typeof SandboxNotaryResultVerificationMerkleStandard];
+
+
+export const SandboxNotaryResultVerificationMerkleStandard = {
+  RFC_6962: 'RFC 6962',
+} as const;
+
+export type SandboxNotaryResultVerification = {
+  verifier_url: string;
+  key_id: string;
+  algorithm: SandboxNotaryResultVerificationAlgorithm;
+  merkle_standard: SandboxNotaryResultVerificationMerkleStandard;
+};
+
+export type SandboxNotaryResultUpgradePaths = {
+  mcp_endpoint: string;
+  docs_url: string;
+  enterprise_licensing_url: string;
+};
+
+export interface SandboxNotaryResult {
+  sandbox: true;
+  payload_sha256: string;
+  receipt: SandboxReceiptBundle;
+  verification: SandboxNotaryResultVerification;
+  upgrade_paths: SandboxNotaryResultUpgradePaths;
+}
+
 export type FiatMintCheckoutRequestPackage = typeof FiatMintCheckoutRequestPackage[keyof typeof FiatMintCheckoutRequestPackage];
 
 

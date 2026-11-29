@@ -3283,6 +3283,31 @@ paths:
                   required_confirmations: { type: integer, minimum: 1 }
         "410": { description: Transaction confirmed outside the quote price-lock window }
         "503": { description: "Chain verification, signing or storage unavailable; unpaid legacy shared-address quotes require operator review (waiver_legacy_quote_requires_review)" }
+  /v1/sandbox/notarize:
+    post:
+      operationId: mintSandboxNotaryReceipt
+      tags: [sandbox]
+      summary: Mint a non-commercial, unanchored evaluation receipt in memory
+      description: No wallet, database persistence, OTS calendar or Bitcoin RPC. Limited to 10 attempts per IP per 15 minutes and 2048 UTF-8 payload bytes. Does not grant paid API or MCP access.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SandboxNotaryInput"
+      responses:
+        "200":
+          description: Signed evaluation bundle; Cache-Control no-store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SandboxNotaryResult"
+        "400":
+          description: Invalid JSON, empty payload or invalid label
+        "413":
+          description: Payload exceeds 2048 UTF-8 bytes or request envelope is oversized
+        "429":
+          description: Evaluation cap reached; Retry-After and production upgrade pointers provided
 components:
   headers:
     PublicCorsOrigin:
@@ -3364,6 +3389,68 @@ components:
                   items:
                     $ref: "#/components/schemas/GetPublicYieldProofs200Item"
   schemas:
+    SandboxNotaryInput:
+      type: object
+      additionalProperties: false
+      required: [payload]
+      properties:
+        payload:
+          type: string
+          minLength: 1
+          maxLength: 2048
+          description: Exact UTF-8 bytes are hashed; maximum encoded size is 2048 bytes.
+        label:
+          type: string
+          maxLength: 80
+    SandboxReceiptBundle:
+      type: object
+      required: [bundle_type, public_key_pem, receipt]
+      properties:
+        bundle_type:
+          type: string
+          enum: [sandbox-notary-bundle-v1]
+        public_key_pem:
+          type: string
+          description: Public key for mathematical verification only; independently pin issuer identity.
+        receipt:
+          type: object
+          additionalProperties: true
+          description: Fully signed sandbox evaluation payload with issuer_attestation and RFC 6962 single-leaf proof.
+    SandboxNotaryResult:
+      type: object
+      required: [sandbox, payload_sha256, receipt, verification, upgrade_paths]
+      properties:
+        sandbox:
+          type: boolean
+          enum: [true]
+        payload_sha256:
+          type: string
+        receipt:
+          $ref: "#/components/schemas/SandboxReceiptBundle"
+        verification:
+          type: object
+          required: [verifier_url, key_id, algorithm, merkle_standard]
+          properties:
+            verifier_url:
+              type: string
+            key_id:
+              type: string
+            algorithm:
+              type: string
+              enum: [Ed25519]
+            merkle_standard:
+              type: string
+              enum: [RFC 6962]
+        upgrade_paths:
+          type: object
+          required: [mcp_endpoint, docs_url, enterprise_licensing_url]
+          properties:
+            mcp_endpoint:
+              type: string
+            docs_url:
+              type: string
+            enterprise_licensing_url:
+              type: string
     FiatMintCheckoutRequest:
       type: object
       additionalProperties: false

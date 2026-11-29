@@ -2888,3 +2888,40 @@ export const ClaimAgplWaiverResponse = zod.object({
 })
 
 
+/**
+ * No wallet, database persistence, OTS calendar or Bitcoin RPC. Limited to 10 attempts per IP per 15 minutes and 2048 UTF-8 payload bytes. Does not grant paid API or MCP access.
+ * @summary Mint a non-commercial, unanchored evaluation receipt in memory
+ */
+export const mintSandboxNotaryReceiptBodyPayloadMax = 2048;
+
+export const mintSandboxNotaryReceiptBodyLabelMax = 80;
+
+
+
+export const MintSandboxNotaryReceiptBody = zod.object({
+  "payload": zod.string().min(1).max(mintSandboxNotaryReceiptBodyPayloadMax).describe('Exact UTF-8 bytes are hashed; maximum encoded size is 2048 bytes.'),
+  "label": zod.string().max(mintSandboxNotaryReceiptBodyLabelMax).optional()
+})
+
+export const MintSandboxNotaryReceiptResponse = zod.object({
+  "sandbox": zod.literal(true),
+  "payload_sha256": zod.string(),
+  "receipt": zod.object({
+  "bundle_type": zod.enum(['sandbox-notary-bundle-v1']),
+  "public_key_pem": zod.string().describe('Public key for mathematical verification only; independently pin issuer identity.'),
+  "receipt": zod.record(zod.string(), zod.unknown()).describe('Fully signed sandbox evaluation payload with issuer_attestation and RFC 6962 single-leaf proof.')
+}),
+  "verification": zod.object({
+  "verifier_url": zod.string(),
+  "key_id": zod.string(),
+  "algorithm": zod.enum(['Ed25519']),
+  "merkle_standard": zod.enum(['RFC 6962'])
+}),
+  "upgrade_paths": zod.object({
+  "mcp_endpoint": zod.string(),
+  "docs_url": zod.string(),
+  "enterprise_licensing_url": zod.string()
+})
+})
+
+

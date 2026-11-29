@@ -101,6 +101,8 @@ import type {
   RegisterEnterpriseFleet200,
   RegistryServerCard,
   RevokeNip98Key200,
+  SandboxNotaryInput,
+  SandboxNotaryResult,
   ScannerCreditGrant,
   ScannerInput,
   ScannerReport,
@@ -6291,5 +6293,77 @@ export const useClaimAgplWaiver = <TError = ErrorType<void | ClaimAgplWaiver409>
         TContext
       > => {
       return useMutation(getClaimAgplWaiverMutationOptions(options));
+    }
+
+export const getMintSandboxNotaryReceiptUrl = () => {
+
+
+
+
+  return `/api/v1/sandbox/notarize`
+}
+
+/**
+ * No wallet, database persistence, OTS calendar or Bitcoin RPC. Limited to 10 attempts per IP per 15 minutes and 2048 UTF-8 payload bytes. Does not grant paid API or MCP access.
+ * @summary Mint a non-commercial, unanchored evaluation receipt in memory
+ */
+export const mintSandboxNotaryReceipt = async (sandboxNotaryInput: SandboxNotaryInput, options?: Parameters<typeof customFetch>[1]): Promise<SandboxNotaryResult> => {
+
+  return customFetch<SandboxNotaryResult>(getMintSandboxNotaryReceiptUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(sandboxNotaryInput)
+  }
+);}
+
+
+
+
+
+export const getMintSandboxNotaryReceiptMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof mintSandboxNotaryReceipt>>, TError,{data: BodyType<SandboxNotaryInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof mintSandboxNotaryReceipt>>, TError,{data: BodyType<SandboxNotaryInput>}, TContext> => {
+
+const mutationKey = ['mintSandboxNotaryReceipt'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof mintSandboxNotaryReceipt>>, {data: BodyType<SandboxNotaryInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  mintSandboxNotaryReceipt(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MintSandboxNotaryReceiptMutationResult = NonNullable<Awaited<ReturnType<typeof mintSandboxNotaryReceipt>>>
+    export type MintSandboxNotaryReceiptMutationBody = BodyType<SandboxNotaryInput>
+    export type MintSandboxNotaryReceiptMutationError = ErrorType<void>
+
+    /**
+ * @summary Mint a non-commercial, unanchored evaluation receipt in memory
+ */
+export const useMintSandboxNotaryReceipt = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof mintSandboxNotaryReceipt>>, TError,{data: BodyType<SandboxNotaryInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof mintSandboxNotaryReceipt>>,
+        TError,
+        {data: BodyType<SandboxNotaryInput>},
+        TContext
+      > => {
+      return useMutation(getMintSandboxNotaryReceiptMutationOptions(options));
     }
 

@@ -181,6 +181,7 @@ export async function launchAuditBrowser() {
                /^\\/(enterprise|audit|developers|docs)\\/?$/.test(url.pathname));
           });
           return {width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,
+            blocks:els('pre,table').map(e=>({tag:e.tagName,scrollWidth:e.scrollWidth,clientWidth:e.clientWidth,...box(e)})),
             subnav:subnav.map(e=>({text:text(e),...box(e),scrollWidth:e.scrollWidth,clientWidth:e.clientWidth})),
             clipped,overflow,rail,gold,overlap,images,disclosures,
             sales:links.filter(l=>/contact sales|enterprise sizing|book a demo|schedule a call|request a quote/i.test(l.text) ||

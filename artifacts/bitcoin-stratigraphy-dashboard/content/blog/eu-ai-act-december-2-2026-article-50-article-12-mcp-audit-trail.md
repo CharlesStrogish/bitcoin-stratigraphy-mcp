@@ -1,5 +1,5 @@
 ---
-title: "EU AI Act December 2, 2026: Article 50(2) Enforcement, the 12-Month Annex III Countdown, and Tamper-Evident MCP Audit Trails"
+title: "EU AI Act December 2, 2026: Article 50(2), Annex III & MCP Audit Trails"
 seoTitle: "EU AI Act December 2, 2026: Article 50(2), Annex III & MCP Audit Trails — Bitcoin Stratigraphy"
 date: "2026-11-29"
 dateModified: "2026-11-29"
@@ -94,8 +94,8 @@ import json
 import os
 import requests
 
-MCP_ENDPOINT = "[https://bitcoinstratigraphy.com/mcp](https://bitcoinstratigraphy.com/mcp)"
-INTEGRITY_URL = "[https://bitcoinstratigraphy.com/.well-known/integrity.json](https://bitcoinstratigraphy.com/.well-known/integrity.json)"
+MCP_ENDPOINT = "https://bitcoinstratigraphy.com/mcp"
+INTEGRITY_URL = "https://bitcoinstratigraphy.com/.well-known/integrity.json"
 PINNED_MANIFEST_SHA256 = os.environ["BS_PINNED_MANIFEST_SHA256"]
 L402_TOKEN = os.environ["BS_L402_MACRO_MACAROON"]  # "<macaroon>:<preimage>"
 

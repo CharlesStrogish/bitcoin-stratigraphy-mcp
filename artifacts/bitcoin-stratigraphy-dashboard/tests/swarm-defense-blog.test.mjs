@@ -100,7 +100,7 @@ test("swarm defense remains L05 below L06 and sitemap preserves older article ca
   assert.equal(posts[2].slug, slug);
   const index = renderBlogDocument(posts);
   const cards = [...index.matchAll(/data-testid="card-post-([^"]+)"/g)];
-  assert.equal(cards[1][1], slug);
+  assert.equal(cards[2][1], slug);
   const sitemap = blogSitemap(posts);
   assert.ok(sitemap.includes(`<loc>${canonical}</loc><lastmod>2026-11-19</lastmod>`));
   for (const previous of posts.filter((entry) => entry.date < post.date))

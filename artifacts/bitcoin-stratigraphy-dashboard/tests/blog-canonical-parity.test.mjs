@@ -83,7 +83,8 @@ test("every blog entry and a future entry have identical canonical/social/JSON-L
         assert.equal(html.match(/<meta name="twitter:url" content="([^"]+)"/)?.[1], canonical, post.slug);
         const scripts = [...html.matchAll(/<script id="blog-jsonld" type="application\/ld\+json">([^<]+)<\/script>/g)];
         assert.equal(scripts.length, 1);
-        const schema = JSON.parse(scripts[0][1]);
+        const document = JSON.parse(scripts[0][1]);
+        const schema = document["@graph"]?.find((node) => node["@type"] === "BlogPosting") ?? document;
         assert.equal(schema["@type"], "BlogPosting");
         assert.equal(schema.mainEntityOfPage["@id"], canonical, post.slug);
         assert.equal(schema.url, canonical, post.slug);

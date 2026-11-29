@@ -476,6 +476,26 @@ body.blog-document *::after {
   }
 }
 
+/* L07 preserves literal code bytes while wrapping their visual presentation. */
+[data-testid="article-eu-ai-act-december-2-2026-article-50-article-12-mcp-audit-trail"] .blog-prose pre code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+[data-testid="article-eu-ai-act-december-2-2026-article-50-article-12-mcp-audit-trail"] .blog-prose table {
+  display: table;
+  table-layout: fixed;
+  width: 100%;
+}
+[data-testid="article-eu-ai-act-december-2-2026-article-50-article-12-mcp-audit-trail"] .blog-prose :is(th, td) {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 767px) {
+  [data-testid="article-eu-ai-act-december-2-2026-article-50-article-12-mcp-audit-trail"] .blog-prose :is(th, td) {
+    padding: 8px 5px;
+    font-size: 12px;
+  }
+}
+
 .blog-article-foot {
   display: flex;
   flex-wrap: wrap;

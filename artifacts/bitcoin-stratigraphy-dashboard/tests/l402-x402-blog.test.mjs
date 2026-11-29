@@ -100,16 +100,16 @@ test("L06 renders the comparison table, Python example, date, and all required i
   assert.doesNotMatch(html, /type="module"|id="root"|<form\b/);
 });
 
-test("L06 leads the six-entry index above L05 with shared navigation and styling", () => {
-  assert.equal(posts.length, 6);
-  assert.equal(posts[0].slug, slug);
-  assert.equal(posts[1].slug, "defending-autonomous-ai-swarms-mcp-tool-poisoning-hijacking");
+test("L06 remains below L07 and above L05 with shared navigation and styling", () => {
+  assert.equal(posts.length, 7);
+  assert.equal(posts[1].slug, slug);
+  assert.equal(posts[2].slug, "defending-autonomous-ai-swarms-mcp-tool-poisoning-hijacking");
   const html = renderBlogDocument(posts);
   const cards = [...html.matchAll(/data-testid="card-post-([^"]+)"/g)];
-  assert.equal(cards.length, 6);
-  assert.equal(cards[0][1], slug);
-  assert.equal(cards[1][1], posts[1].slug);
-  assert.match(html, /data-testid="text-post-count">6 entries<\/p>/);
+  assert.equal(cards.length, 7);
+  assert.equal(cards[1][1], slug);
+  assert.equal(cards[2][1], posts[2].slug);
+  assert.match(html, /data-testid="text-post-count">7 entries<\/p>/);
   assert.match(html, /class="blog-layer" aria-hidden="true">L06<\/span>/);
   assert.match(html, /class="blog-layer" aria-hidden="true">L05<\/span>/);
   assert.ok(html.includes(`href="/blog/${slug}/"`));

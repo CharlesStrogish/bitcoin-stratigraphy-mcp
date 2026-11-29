@@ -60,6 +60,9 @@ export function parseBlogPost(
     "dateModified",
     "publisherLogo",
     "canonicalUrl",
+    "seoTitle",
+    "breadcrumbLabel",
+    "authorRole",
   ]) {
     if (
       metadata[field] !== undefined &&
@@ -113,6 +116,11 @@ export function parseBlogPost(
     description: description!.trim(),
     slug: slug!,
     html: markdown.render(frontmatter[2]!),
+    ...(metadata.seoTitle ? { seoTitle: metadata.seoTitle as string } : {}),
+    ...(metadata.breadcrumbLabel
+      ? { breadcrumbLabel: metadata.breadcrumbLabel as string }
+      : {}),
+    ...(metadata.authorRole ? { authorRole: metadata.authorRole as string } : {}),
     ...(metadata.canonicalUrl
       ? { canonicalUrl: metadata.canonicalUrl as string }
       : {}),

@@ -40,14 +40,14 @@ export function blogSchema(post?: BlogPost) {
       url: pageUrl("/blog"),
       publisher,
     };
-  return {
+  const article = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: post.title,
     description: post.description,
-    datePublished: `${post.date}T00:00:00Z`,
+    datePublished: post.breadcrumbLabel ? post.date : `${post.date}T00:00:00Z`,
     ...(post.dateModified
-      ? { dateModified: `${post.dateModified}T00:00:00Z` }
+      ? { dateModified: post.breadcrumbLabel ? post.dateModified : `${post.dateModified}T00:00:00Z` }
       : {}),
     mainEntityOfPage: {
       "@type": "WebPage",
@@ -71,6 +71,22 @@ export function blogSchema(post?: BlogPost) {
     inLanguage: "en",
     isPartOf: { "@type": "Blog", "@id": pageUrl("/blog") },
   };
+  if (!post.breadcrumbLabel) return article;
+  const { "@context": _context, ...posting } = article;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      posting,
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: siteUrl("/") },
+          { "@type": "ListItem", position: 2, name: "Blog", item: pageUrl("/blog") },
+          { "@type": "ListItem", position: 3, name: post.breadcrumbLabel, item: article.url },
+        ],
+      },
+    ],
+  };
 }
 
 /** A standalone document deliberately excludes the SPA and payment-client bundle. */
@@ -80,7 +96,7 @@ export function renderBlogDocument(
   base = "/",
 ) {
   const prefix = base.endsWith("/") ? base : `${base}/`;
-  const title = post?.title ?? BLOG_TITLE;
+  const title = post?.seoTitle ?? post?.title ?? BLOG_TITLE;
   const description = post?.description ?? BLOG_DESCRIPTION;
   const canonical =
     post?.canonicalUrl ?? pageUrl(post ? `/blog/${post.slug}` : "/blog");

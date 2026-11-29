@@ -13,6 +13,9 @@ export interface BlogPost {
   canonicalUrl?: string;
   keywords?: string[];
   schemaKeywords?: string[];
+  seoTitle?: string;
+  breadcrumbLabel?: string;
+  authorRole?: string;
 }
 
 function formatDate(date: string) {
@@ -92,6 +95,9 @@ export default function BlogContent({
               <h1 className="blog-title" data-testid="text-post-title">
                 {post.title}
               </h1>
+              {post.authorRole ? (
+                <p className="blog-count">{post.authorName} — {post.authorRole}</p>
+              ) : null}
               {post.description ? (
                 <p className="blog-lede">{post.description}</p>
               ) : null}

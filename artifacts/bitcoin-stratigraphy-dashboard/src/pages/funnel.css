@@ -203,7 +203,7 @@
   .fn-nav-mobile-label { display: inline; font-size: 18px; font-weight: 600; line-height: 1; }
   .fn-nav-choices {
     gap: 8px;
-    flex: 0 1 360px;
+    flex: 0 1 520px;
     min-width: 0;
     flex-wrap: nowrap;
     justify-content: center;

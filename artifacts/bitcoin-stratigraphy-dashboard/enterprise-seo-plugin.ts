@@ -40,10 +40,18 @@ import { pageUrl } from "./src/lib/site";
 import { FUNNEL_PAGES } from "./src/lib/funnel-seo";
 import DevelopersPage from "./src/pages/developers";
 import AuditCrawlerContent from "./src/pages/audit-content";
+import SandboxCrawlerContent from "./src/pages/sandbox-content";
+import { SANDBOX_DESCRIPTION, SANDBOX_TITLE, SANDBOX_URL } from "./src/lib/sandbox-seo";
 import { AGENT_STRUCTURED_DATA, AgentDiscoveryContent } from "./src/lib/agent-seo";
 
 const routes = [
   ...FUNNEL_PAGES,
+  {
+    path: "sandbox",
+    title: SANDBOX_TITLE,
+    description: SANDBOX_DESCRIPTION,
+    url: SANDBOX_URL,
+  },
   {
     path: "privacy",
     title: PRIVACY_TITLE,
@@ -130,12 +138,14 @@ function pageHead(html: string, page: (typeof routes)[number]): string {
     /<link\b(?=[^>]*\brel="canonical")[^>]*>/,
     `<link rel="canonical" href="${page.url}" />`,
   );
-  if (page.path === "developers" || page.path === "audit") {
+  if (page.path === "developers" || page.path === "audit" || page.path === "sandbox") {
     result = result.replace(
       /<script\b(?=[^>]*\bid="escrow-application-jsonld")[^>]*>[\s\S]*?<\/script>/g, "",
     );
     const content = renderToStaticMarkup(page.path === "developers"
       ? createElement(DevelopersPage, { base: "/" })
+      : page.path === "sandbox"
+      ? createElement(SandboxCrawlerContent)
       : createElement(AuditCrawlerContent));
     result = result.replace('<div id="root"></div>', `<div id="root">${content}</div>`);
     const schema = {
@@ -221,7 +231,7 @@ export function enterpriseSeoPlugin(): Plugin {
           .replace(/\/$/, "");
         const page = routes.find((page) => path.endsWith(`/${page.path}`));
         const rendered = page ? pageHead(html, page) : html;
-        return agentDiscoveryHtml(page?.path === "developers" || page?.path === "audit" ? rendered : escrowHead(rendered));
+        return agentDiscoveryHtml(page?.path === "developers" || page?.path === "audit" || page?.path === "sandbox" ? rendered : escrowHead(rendered));
       },
     },
     generateBundle: {

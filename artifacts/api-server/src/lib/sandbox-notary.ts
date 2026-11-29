@@ -1,7 +1,11 @@
 // Copyright (c) 2026 Charles R. Strogish. All Rights Reserved.
 // Dual-licensed under AGPLv3 and Commercial terms.
 import { createHash, createPublicKey, type KeyObject } from "node:crypto";
-import { canonical, issuerKeyId, signIssuerPayload } from "./article12-signature";
+import {
+  canonical,
+  issuerKeyId,
+  signIssuerPayload,
+} from "./article12-signature";
 import { canonicalUrl } from "./public-site";
 
 export const SANDBOX_NOTICE =
@@ -34,7 +38,8 @@ export function mintSandboxReceipt(
     attestation_tier: "sandbox_demo",
     bitcoin_finality: "none_sandbox_only",
     non_commercial_notice: SANDBOX_NOTICE,
-    proof_scope: "Single-leaf in-memory demo; not a persisted or public append-only log.",
+    proof_scope:
+      "Single-leaf in-memory demo; not a persisted or public append-only log.",
     payload_sha256: sha(Buffer.from(payload, "utf8")).toString("hex"),
     payload_utf8_bytes: bytes,
     label: (label ?? "").replace(/[<>\u0000-\u001f\u007f]/g, "").trim(),
@@ -67,7 +72,8 @@ export function mintSandboxReceipt(
     receipt: {
       bundle_type: "sandbox-notary-bundle-v1" as const,
       public_key_pem: createPublicKey(key)
-        .export({ type: "spki", format: "pem" }).toString(),
+        .export({ type: "spki", format: "pem" })
+        .toString(),
       receipt,
     },
     verification: {

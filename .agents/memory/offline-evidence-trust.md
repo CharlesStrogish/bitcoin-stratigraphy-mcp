@@ -1,6 +1,6 @@
 ---
 name: Offline evidence trust
-description: Distinguish historical receipt verification from current agent authorization and source-data truth.
+description: Distinguish historical and sandbox verification from current authorization, issuer trust and source-data truth.
 ---
 
 An offline verification pass is evidence about a signed historical record, not
@@ -35,3 +35,18 @@ or automatic trust in a new issuer.
 
 **How to apply:** Preserve domain-separated signatures and a distinct CRL check
 in the UI. Keep historical receipts inspectable without requiring a fresh CRL.
+
+The zero-wallet sandbox is strictly a non-commercial HTTP evaluation, never a
+paid-tool authorization, authenticated agent execution or Bitcoin anchor.
+Its self-contained bundled key establishes mathematical consistency only.
+Keep evaluation verification separate from production identity requirements;
+never invent a NIP-98 identity just to make a demo pass the production verifier.
+
+**Why:** The user requires a free offline-verifiable demonstration with no
+database, payment, wallet derivation or anchoring side effects, while retaining
+all production payment and evidence checks.
+
+**How to apply:** Keep sandbox signatures in a distinct evaluation domain,
+cryptographically bind the non-commercial/no-anchoring markers, and preserve
+the original production verifier checks. Do not automatically trust a key that
+arrives inside a downloaded evaluation bundle.

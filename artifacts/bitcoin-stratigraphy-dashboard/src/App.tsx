@@ -32,6 +32,7 @@ import { CommandCenter } from "@/components/command-center/command-center";
 import FunnelNavigation from "@/components/funnel-navigation";
 import DevelopersPage from "@/pages/developers";
 import AuditPage from "@/pages/audit";
+import SandboxPage from "@/pages/sandbox";
 import PrepaidApiAccess from "@/components/prepaid-api-access";
 import AnchorNavigation from "@/components/anchor-navigation";
 
@@ -242,6 +243,7 @@ function Router() {
         <Route path="/compliance" component={CompliancePage} />
         <Route path="/developers">{() => <DevelopersPage prepaidAccess={<PrepaidApiAccess />} />}</Route>
         <Route path="/audit">{() => <AuditPage />}</Route>
+        <Route path="/sandbox" component={SandboxPage} />
         <Route component={NotFound} />
       </Switch>
       <PublicRouteHead />

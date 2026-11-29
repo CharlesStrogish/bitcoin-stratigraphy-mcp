@@ -5,6 +5,7 @@ process.env.NOSTR_PRIVATE_KEY ??= "01".padStart(64, "0");
 process.env.NODE_ENV = "test";
 
 const outputs = [
+  "./dist/sandbox-notary.test.js",
   "./dist/mcp-registry.test.js",
   "./dist/mcp-finality-tasks.test.js",
   "./dist/mcp-url-elicitation.test.js",
@@ -185,6 +186,7 @@ await build({
 
 await build({
   entryPoints: {
+    "sandbox-notary.test": "./tests/unit/sandbox-notary.test.ts",
     "mcp-registry.test": "./src/routes/mcp-registry.test.ts",
     "mcp-finality-tasks.test": "./tests/unit/mcp-finality-tasks.test.ts",
     "mcp-url-elicitation.test": "./tests/unit/mcp-url-elicitation.test.ts",

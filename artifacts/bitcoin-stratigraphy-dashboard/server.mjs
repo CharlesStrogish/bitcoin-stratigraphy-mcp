@@ -48,6 +48,10 @@ export function createFrontendApp({
     if (!rewrite) return next();
     res.sendFile(rewrite.to.replace(/^\/+/, ""), { root: publicDirectory });
   });
+  // Sandbox canonical is the bare path; serve its prerendered page with HTTP 200.
+  app.get(["/sandbox", "/sandbox/"], (_req, res) => {
+    res.sendFile("sandbox/index.html", { root: publicDirectory });
+  });
   app.use(express.static(publicDirectory, { redirect: false, dotfiles: "deny" }));
   app.use((req, res) => {
     if (req.path.split("/").some((segment) => segment.startsWith(".")) ||

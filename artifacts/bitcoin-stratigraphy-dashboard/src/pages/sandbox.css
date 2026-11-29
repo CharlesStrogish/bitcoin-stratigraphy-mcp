@@ -339,3 +339,250 @@
     animation: none;
   }
 }
+
+/* Micro-Strike 3.3: solid amber primary CTA (dark ink on amber ~9:1) */
+.fn-page .sbx-mint {
+  background: hsl(var(--fn-amber));
+  border-color: hsl(var(--fn-amber));
+  color: hsl(var(--fn-ink));
+  font-weight: 700;
+}
+.fn-page .sbx-mint:hover:not(:disabled) {
+  background: hsl(36 96% 63%);
+  border-color: hsl(36 96% 63%);
+}
+.fn-page .sbx-mint:focus-visible {
+  outline: 2px solid hsl(var(--fn-text));
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px hsl(var(--fn-amber) / 0.35);
+}
+.fn-page .sbx-mint:disabled {
+  opacity: 1;
+  background: hsl(var(--fn-line));
+  border-color: hsl(var(--fn-line));
+  color: hsl(var(--fn-text));
+}
+
+/* Proof sections */
+.sbx-proof {
+  display: grid;
+  gap: 56px;
+  padding-top: 12px;
+  border-top: 1px solid hsl(var(--fn-line));
+}
+.sbx-proof-block {
+  min-width: 0;
+}
+.sbx-proof-h2 {
+  margin: 10px 0 0;
+  font-size: clamp(22px, 3.4vw, 28px);
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+  font-weight: 600;
+  max-width: 26ch;
+}
+.sbx-proof-intro {
+  margin: 14px 0 0;
+  max-width: 62ch;
+  font-size: 15px;
+  line-height: 1.6;
+  color: hsl(var(--fn-mute));
+}
+.sbx-cards {
+  list-style: none;
+  margin: 26px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 1px;
+  background: hsl(var(--fn-line));
+  border: 1px solid hsl(var(--fn-line));
+}
+.sbx-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px 20px 20px;
+  background: hsl(var(--fn-ink-2));
+  min-width: 0;
+}
+.sbx-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 2px;
+  background: hsl(var(--fn-amber));
+  transform: scaleX(0.12);
+  transform-origin: left;
+  transition: transform 0.4s var(--fn-ease);
+}
+.sbx-card:hover::before,
+.sbx-card:focus-within::before {
+  transform: scaleX(1);
+}
+.sbx-card-index {
+  font: 500 10px var(--app-font-mono);
+  letter-spacing: 0.12em;
+  color: hsl(var(--fn-mute));
+}
+.sbx-card h3 {
+  margin: 0;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+.sbx-card p {
+  margin: 0;
+  flex: 1;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: hsl(var(--fn-mute));
+  overflow-wrap: anywhere;
+}
+.sbx-card-link {
+  align-self: flex-start;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font: 500 12px var(--app-font-mono);
+  overflow-wrap: anywhere;
+}
+.sbx-card-link:hover {
+  color: hsl(36 96% 66%);
+}
+.sbx-matrix-wrap {
+  margin-top: 22px;
+  border: 1px solid hsl(var(--fn-line));
+  overflow-x: auto;
+}
+.sbx-matrix {
+  /* Override the dashboard-wide table minimum so mobile rows can stack. */
+  min-width: 0;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.sbx-matrix th,
+.sbx-matrix td {
+  text-align: left;
+  vertical-align: top;
+  padding: 14px 16px;
+  border-bottom: 1px solid hsl(var(--fn-line));
+  overflow-wrap: anywhere;
+}
+.sbx-matrix thead th {
+  font: 500 10px var(--app-font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: hsl(var(--fn-mute));
+  background: hsl(var(--fn-ink-2));
+}
+.sbx-matrix thead th:last-child {
+  color: hsl(var(--fn-amber));
+}
+.sbx-matrix tbody th {
+  font-weight: 600;
+  width: 24%;
+}
+.sbx-matrix td {
+  color: hsl(var(--fn-mute));
+}
+.sbx-matrix td.is-prod {
+  color: hsl(var(--fn-text));
+  border-left: 2px solid hsl(var(--fn-amber) / 0.55);
+}
+.sbx-matrix tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.sbx-guide {
+  list-style: none;
+  margin: 22px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+  border-left: 1px solid hsl(var(--fn-line));
+}
+.sbx-guide li {
+  position: relative;
+  padding: 4px 0 22px 22px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: hsl(var(--fn-mute));
+  overflow-wrap: anywhere;
+}
+.sbx-guide li:last-child {
+  padding-bottom: 4px;
+}
+.sbx-guide li::before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: 10px;
+  width: 9px;
+  height: 9px;
+  background: hsl(var(--fn-amber));
+}
+.sbx-guide strong {
+  color: hsl(var(--fn-text));
+  font-weight: 600;
+}
+@media (max-width: 767px) {
+  .sbx-cards {
+    grid-template-columns: 1fr;
+  }
+  .sbx-matrix-wrap {
+    border: 0;
+    overflow: visible;
+  }
+  .sbx-matrix thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .sbx-matrix,
+  .sbx-matrix tbody,
+  .sbx-matrix tr,
+  .sbx-matrix th,
+  .sbx-matrix td {
+    display: block;
+    width: 100%;
+  }
+  .sbx-matrix tr {
+    border: 1px solid hsl(var(--fn-line));
+    margin-bottom: 12px;
+    background: hsl(var(--fn-ink-2));
+  }
+  .sbx-matrix tbody th {
+    width: 100%;
+  }
+  .sbx-matrix td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 4px;
+    font: 500 10px var(--app-font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: hsl(var(--fn-mute));
+  }
+  .sbx-matrix td.is-prod::before {
+    color: hsl(var(--fn-amber));
+  }
+  .sbx-matrix tbody tr:last-child > * {
+    border-bottom: 1px solid hsl(var(--fn-line));
+  }
+  .sbx-matrix tbody tr > *:last-child {
+    border-bottom: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sbx-card::before {
+    transition: none;
+  }
+}

@@ -41,7 +41,7 @@ import { FUNNEL_PAGES } from "./src/lib/funnel-seo";
 import DevelopersPage from "./src/pages/developers";
 import AuditCrawlerContent from "./src/pages/audit-content";
 import SandboxCrawlerContent from "./src/pages/sandbox-content";
-import { SANDBOX_DESCRIPTION, SANDBOX_TITLE, SANDBOX_URL } from "./src/lib/sandbox-seo";
+import { SANDBOX_DESCRIPTION, SANDBOX_TITLE, SANDBOX_URL, SANDBOX_SCHEMA } from "./src/lib/sandbox-seo";
 import { AGENT_STRUCTURED_DATA, AgentDiscoveryContent } from "./src/lib/agent-seo";
 
 const routes = [
@@ -148,14 +148,15 @@ function pageHead(html: string, page: (typeof routes)[number]): string {
       ? createElement(SandboxCrawlerContent)
       : createElement(AuditCrawlerContent));
     result = result.replace('<div id="root"></div>', `<div id="root">${content}</div>`);
-    const schema = {
+    const schema = page.path === "sandbox" ? SANDBOX_SCHEMA : {
       "@context": "https://schema.org",
       "@type": "WebPage",
       name: page.title,
       description: page.description,
       url: page.url,
     };
-    result = result.replace("</head>", `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, "\\u003c")}</script>\n</head>`);
+    const id = page.path === "sandbox" ? ' id="sandbox-application-jsonld"' : "";
+    result = result.replace("</head>", `<script${id} type="application/ld+json">${JSON.stringify(schema).replace(/</g, "\\u003c")}</script>\n</head>`);
   }
   if (page.path === "compliance") {
     result = result.replace(

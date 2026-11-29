@@ -8,6 +8,7 @@ import {
   SANDBOX_UPGRADE_HEADING,
   SANDBOX_VERIFIER_LABEL,
 } from "../lib/sandbox-seo";
+import SandboxProofSections from "./sandbox-proof-sections";
 
 /** Shared public copy, safe to render at build time without API clients. */
 export function SandboxIntro() {
@@ -63,6 +64,7 @@ export default function SandboxCrawlerContent() {
           </p>
         </section>
         <SandboxUpgradeStrip base="/" />
+        <SandboxProofSections base="/" />
         <nav aria-label="Primary">
           <a href="/developers/">Developers</a>
           {" / "}

@@ -36,6 +36,7 @@ export async function registerNavigationApi(app) {
         export { registerStratigraphyRoutes } from "./src/routes/stratigraphy";
         export { mcpToolDefinitions } from "./src/routes/mcp";
         export { registerMcpDirectoryRoutes } from "./src/routes/mcp-directory";
+        export { registerMcpRegistryRoutes } from "./src/routes/mcp-registry";
         export { registerEnterpriseRoutes } from "./src/routes/enterprise";
         export { registerComplianceRoutes } from "./src/routes/compliance";
         export { registerFinalityRoutes } from "./src/routes/mcp-finality";
@@ -78,6 +79,7 @@ export async function registerNavigationApi(app) {
       "/.well-known/agent-card.json",
       "/.well-known/jwks.json",
       "/.well-known/integrity.json",
+      "/server.json",
       "/api/v1/cost",
       "/mcp",
       "/api/v1/enterprise/due-diligence-brief",
@@ -91,6 +93,7 @@ export async function registerNavigationApi(app) {
           if (allowed.has(route)) app.get(route, ...handlers);
       },
       head() {},
+      options() {},
       post() {},
       use() {},
       delete() {},
@@ -104,6 +107,7 @@ export async function registerNavigationApi(app) {
     routes.registerA2aDiscoveryRoutes(capture, key);
     routes.registerToolIntegrityRoute(capture, routes.mcpToolDefinitions, key);
     routes.registerMcpDirectoryRoutes(capture);
+    routes.registerMcpRegistryRoutes(capture, () => undefined);
     routes.registerEnterpriseRoutes(capture);
     routes.registerComplianceRoutes(
       capture,

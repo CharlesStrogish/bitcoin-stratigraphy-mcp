@@ -16,8 +16,8 @@ test("notary testbench preserves every locked public copy element verbatim", () 
     "Copy Receipt JSON",
     "Open Offline Verifier (/static/verify.html)",
     "Ready for Bitcoin L1 OpenTimestamps Anchoring?",
-    "Developer Docs (/docs)",
-    "Scanner Packs & Cold-Storage AGPLv3 Waivers (/#enterprise-licensing)",
+    "Explore Developer Docs & 19 MCP Tools",
+    "Scanner Packs & Cold-Storage AGPLv3 Waivers",
     "bitcoin-stratigraphy-sandbox-receipt.json",
   ]) assert.ok(copy.includes(text), text);
 });

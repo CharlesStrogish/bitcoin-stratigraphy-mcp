@@ -2,9 +2,9 @@ import { siteUrl } from "./site";
 
 export const SANDBOX_PATH = "/sandbox";
 export const SANDBOX_TITLE =
-  "30-Second Zero-Wallet Notary Sandbox | Bitcoin Stratigraphy";
+  "Zero-Wallet AI Notary Sandbox | Ed25519 & RFC 6962 Verifier — Bitcoin Stratigraphy";
 export const SANDBOX_DESCRIPTION =
-  "Mint a free Ed25519-signed evaluation receipt with an RFC 6962 Merkle inclusion proof, then verify it offline. Sandbox only: not anchored to Bitcoin L1.";
+  "Test Bitcoin Stratigraphy's enterprise MCP notary in 30 seconds with no wallet or signup. Mint a stateless Ed25519-signed receipt with an RFC 6962 Merkle proof and verify it completely offline.";
 /** Served directly with HTTP 200, so the canonical form has no trailing slash. */
 export const SANDBOX_URL = siteUrl(SANDBOX_PATH);
 
@@ -20,8 +20,42 @@ export const SANDBOX_VERIFIER_LABEL =
   "Open Offline Verifier (/static/verify.html)";
 export const SANDBOX_UPGRADE_HEADING =
   "Ready for Bitcoin L1 OpenTimestamps Anchoring?";
-export const SANDBOX_DOCS_LABEL = "Developer Docs (/docs)";
+export const SANDBOX_DOCS_LABEL = "Explore Developer Docs & 19 MCP Tools";
 export const SANDBOX_LICENSING_LABEL =
-  "Scanner Packs & Cold-Storage AGPLv3 Waivers (/#enterprise-licensing)";
+  "Scanner Packs & Cold-Storage AGPLv3 Waivers";
 export const SANDBOX_FILENAME = "bitcoin-stratigraphy-sandbox-receipt.json";
 export const SANDBOX_MAX_BYTES = 2048;
+
+/** The same graph is emitted in initial HTML and on client-side navigation. */
+export const SANDBOX_SCHEMA = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      name: "Bitcoin Stratigraphy Zero-Wallet Notary Sandbox",
+      url: SANDBOX_URL,
+      applicationCategory: "SecurityApplication",
+      operatingSystem: "Any",
+      isAccessibleForFree: true,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+      featureList: [
+        "Stateless SHA-256 hashing",
+        "Ed25519 cryptographic signing",
+        "RFC 6962 Merkle inclusion proofs",
+        "Offline browser receipt verification",
+      ],
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: siteUrl("/") },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Notary Sandbox",
+          item: SANDBOX_URL,
+        },
+      ],
+    },
+  ],
+};

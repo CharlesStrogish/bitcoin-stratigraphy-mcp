@@ -11,12 +11,26 @@ import {
 } from "@/lib/security-seo";
 import { CEREMONY_DESCRIPTION, CEREMONY_TITLE } from "@/lib/ceremony-seo";
 import { FUNNEL_PAGES } from "@/lib/funnel-seo";
-import { SANDBOX_DESCRIPTION, SANDBOX_TITLE, SANDBOX_URL } from "@/lib/sandbox-seo";
+import { SANDBOX_DESCRIPTION, SANDBOX_TITLE, SANDBOX_URL, SANDBOX_SCHEMA } from "@/lib/sandbox-seo";
 import { PRIVACY_DESCRIPTION, PRIVACY_TITLE } from "@/lib/privacy-seo";
 
 /** Keep crawler-facing URLs and escrow attribution correct after SPA navigation. */
 export function PublicRouteHead() {
   const [location] = useLocation();
+  useEffect(() => {
+    const id = "sandbox-application-jsonld";
+    const existing = document.getElementById(id);
+    if (location.split("?")[0]!.replace(/\/$/, "") !== "/sandbox") {
+      existing?.remove();
+      return;
+    }
+    const script = existing ?? document.createElement("script");
+    script.id = id;
+    script.setAttribute("type", "application/ld+json");
+    script.textContent = JSON.stringify(SANDBOX_SCHEMA);
+    if (!existing) document.head.appendChild(script);
+    return () => script.remove();
+  }, [location]);
   useEffect(() => {
     const path = location.split("?")[0]!.replace(/\/$/, "") || "/";
     const publicPaths = ["/", "/standard", "/enterprise", "/whitepaper", "/simulator", "/compliance", "/manifesto", "/security", "/ceremony", "/developers", "/audit", "/privacy", "/sandbox"];

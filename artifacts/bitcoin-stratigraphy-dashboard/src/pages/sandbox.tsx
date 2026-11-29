@@ -22,6 +22,7 @@ import {
   SANDBOX_MINT_LABEL,
   SANDBOX_VERIFIER_LABEL,
 } from "@/lib/sandbox-seo";
+import SandboxProofSections from "@/pages/sandbox-proof-sections";
 import "@/pages/funnel.css";
 import "@/pages/sandbox.css";
 
@@ -349,7 +350,7 @@ export default function SandboxPage() {
 
           <button
             type="button"
-            className="fn-btn sbx-mint"
+            className="fn-btn fn-btn-primary sbx-mint"
             onClick={onMint}
             disabled={disabled}
             aria-busy={busy}
@@ -536,6 +537,7 @@ export default function SandboxPage() {
         </div>
 
         <SandboxUpgradeStrip base={BASE} />
+        <SandboxProofSections base={BASE} />
       </div>
     </main>
   );

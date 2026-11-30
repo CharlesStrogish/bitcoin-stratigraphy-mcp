@@ -496,6 +496,32 @@ textarea {
 .muted {
   color: hsl(var(--muted-fg));
 }
+.sdk-guide {
+  margin-top: 20px;
+  overflow-wrap: anywhere;
+}
+.sdk-distributions {
+  padding-left: 20px;
+}
+.sdk-distributions li {
+  margin: 10px 0;
+}
+.sdk-trust {
+  border-left: 3px solid hsl(var(--primary));
+  padding: 10px 12px;
+  background: hsl(var(--muted) / 0.35);
+}
+.sdk-examples,
+.sdk-examples > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.sdk-code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  max-height: none;
+}
 .tags {
   display: flex;
   gap: 5px;

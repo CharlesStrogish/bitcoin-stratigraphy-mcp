@@ -1,4 +1,11 @@
 /* Copyright (c) 2026 Charles R. Strogish. Licensed under AGPLv3 (Commercial Licenses Available). */
+.sec-verification-card .sec-ots-hint {
+  color: #9ca3af;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.75rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
 .sec-verification-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

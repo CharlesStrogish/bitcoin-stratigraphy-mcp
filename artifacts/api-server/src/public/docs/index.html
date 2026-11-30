@@ -55,6 +55,8 @@
         <a class="btn" href="/enterprise">Enterprise License</a>
         <a class="btn" href="/">Dashboard</a>
         <a class="btn" href="/cookbooks">Cookbooks &amp; Python SDK</a>
+        <a class="btn" href="/sandbox">Sandbox</a>
+        <a class="btn" href="/security">Security</a>
         <a class="btn" href="/openapi.json">OpenAPI</a>
         <button class="btn icon" id="theme-toggle" type="button" aria-label="Toggle light and dark theme" title="Toggle theme">Theme</button>
       </div>
@@ -65,6 +67,59 @@
     <div class="quick-item"><span class="k">Production MCP URL</span><code id="q-mcp">https://bitcoinstratigraphy.com/mcp</code><button class="btn sm" type="button" data-copy-text="https://bitcoinstratigraphy.com/mcp">Copy</button></div>
     <div class="quick-item"><span class="k">Production OpenAPI</span><code>https://bitcoinstratigraphy.com/openapi.json</code><button class="btn sm" type="button" data-copy-text="https://bitcoinstratigraphy.com/openapi.json">Copy</button></div>
     <div class="quick-item"><span class="k">This host MCP URL</span><code id="q-here"></code><button class="btn sm" type="button" id="copy-here">Copy</button></div>
+  </section>
+
+  <section class="panel pad sdk-guide" aria-labelledby="sdk-title">
+    <div class="kicker">Verified client boot / local-only hashing</div>
+    <h2 id="sdk-title">Fail-Closed Client SDKs (TypeScript &amp; Python)</h2>
+    <p>All four existing distributions now default to a fail-closed boot handshake before paid execution.
+      Source installs below run from a checkout of the repository; public npm/PyPI package publishing is staged next, not available as an installation assumption.</p>
+    <ul class="sdk-distributions">
+      <li><a href="https://github.com/CharlesStrogish/bitcoin-stratigraphy-mcp/tree/main/sdk/typescript"><code>@bitcoin-stratigraphy/sdk</code> — <code>sdk/typescript</code></a>: REST root and <code>@bitcoin-stratigraphy/sdk/mcp</code> entrypoints.</li>
+      <li><a href="https://github.com/CharlesStrogish/bitcoin-stratigraphy-mcp/tree/main/sdk/agent-yield"><code>@bitcoinstratigraphy/agent-yield</code> — <code>sdk/agent-yield</code></a>: agent-yield client and fiduciary routing.</li>
+      <li><a href="https://github.com/CharlesStrogish/bitcoin-stratigraphy-mcp/tree/main/sdk/python"><code>bitcoin-stratigraphy-enterprise</code> — <code>sdk/python</code></a>: synchronous Python client.</li>
+      <li><a href="https://github.com/CharlesStrogish/bitcoin-stratigraphy-mcp/tree/main/sdk/python/mcp-client"><code>bitcoin-stratigraphy-mcp-client</code> — <code>sdk/python/mcp-client</code></a>: async NIP-98 transport and framework adapters.</li>
+    </ul>
+    <p>Prepare the TypeScript source packages with <code>pnpm --dir sdk/typescript pack</code> or
+      <code>pnpm --dir sdk/agent-yield pack</code>, then install the generated local archive in your ESM Node app.
+      For Python, use <code>python -m pip install ./sdk/python</code> or
+      <code>python -m pip install ./sdk/python/mcp-client</code> from the repository root.</p>
+    <p class="sdk-trust">Trust boundary: server Ed25519 signatures authenticate tool description SHA-256 hashes in <a href="/.well-known/integrity.json">integrity.json</a> and the full 2100 bps covenant in <a href="/.well-known/covenant.json">covenant.json</a> against <a href="/.well-known/jwks.json">jwks.json</a>; whole-manifest SHA-256 and live tool input-schema integrity are enforced locally only when optional caller pins are supplied.</p>
+    <p>The covenant floor cannot be relaxed below 2100 bps (21%). Provision an independent Ed25519 SPKI PEM
+      issuer pin and your own invoice-approval wallet callback plus durable preimage storage before running either example.
+      Fetching JWKS alone is discovery, not independent issuer trust.</p>
+    <div class="sdk-examples">
+      <article class="panel">
+        <div class="panel-head"><h3>5-Line Fail-Closed Quickstart — Python</h3></div>
+        <pre class="code sdk-code" tabindex="0" aria-label="Python fail-closed quickstart"><code class="language-python">from bitcoin_stratigraphy_enterprise import BitcoinStratigraphyClient
+client = BitcoinStratigraphyClient(pay_invoice=pay_invoice, persist_preimage=persist_preimage, expected_issuer_public_key=issuer_pin)
+client.verify_handshake()
+receipt = client.notarize({"event": "agent-checkpoint"}, label="local-only")
+print(receipt["payloadSha256"])</code></pre>
+      </article>
+      <article class="panel">
+        <div class="panel-head"><h3>5-Line Fail-Closed Quickstart — TypeScript</h3></div>
+        <pre class="code sdk-code" tabindex="0" aria-label="TypeScript fail-closed quickstart"><code class="language-typescript">import { NotaryClient } from "@bitcoin-stratigraphy/sdk";
+const client = new NotaryClient({ payInvoice, persistPreimage, expectedIssuerPublicKey });
+await client.verifyHandshake();
+const receipt = await client.notarize({ event: "agent-checkpoint" }, { label: "local-only" });
+console.log(receipt.payloadSha256);</code></pre>
+      </article>
+    </div>
+    <p>Optional caller pins belong in the constructor: TypeScript <code>expectedManifestSha256</code> /
+      <code>expectedToolSchemaHashes</code>, Python <code>expected_manifest_sha256</code> /
+      <code>expected_tool_schema_hashes</code>. Manifest pins hash raw HTTP bytes (including whitespace and startup timestamps);
+      schema pins hash RFC 8785 JCS <code>inputSchema</code> from live unpaid <code>tools/list</code>.
+      Names, timestamps and schemas are not covered by the server's description signatures.</p>
+    <p><code>notarize</code> hashes RFC 8785 canonical UTF-8 JSON locally and sends only SHA-256 <code>{hash}</code>
+      to <code>proof.notarize</code>: raw payloads and labels stay inside the caller's process/VPC.
+      Guessable hashes are not guaranteed anonymous; calendar acceptance is not confirmed Bitcoin inclusion.</p>
+    <p>For HTTP 402 <code>next_action</code> L402 settlement, supply <code>pay_invoice(invoice, next_action)</code> /
+      <code>payInvoice(bolt11, nextAction)</code> and durable <code>persist_preimage(payment_hash, preimage)</code> /
+      <code>persistPreimage(paymentHash, preimage)</code>. The SDK verifies the payment hash and awaits persistence
+      before one authorized retry; failed storage blocks retry, and uncertain payments are not automatically repaid.
+      The caller controls invoice approval and spending limits; without a durable hook retention is in-memory only.</p>
+    <a class="btn" href="/cookbooks#client-sdks">SDK sources &amp; agent cookbooks</a>
   </section>
 
   <section class="panel pad" aria-labelledby="framework-title" style="margin-bottom:20px">

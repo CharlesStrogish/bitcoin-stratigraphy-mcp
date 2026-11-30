@@ -1,0 +1,10 @@
+{
+  "height": 978143,
+  "hash": "00000000000000000001a2f8c7658ce0dc6cb8359070393981d49b849d375ed1",
+  "header": "00e029224fb4074fb8e12daa4e4d6bd10032831bdf0e9b49490b00000000000000000000ea6a213f290ae46156c7d0268063a25c3de266a2f1d3c41478df4d50169f97a0d5e40c6ba3f00117aea0ac46",
+  "sources": [
+    "https://blockstream.info/api",
+    "https://mempool.space/api"
+  ],
+  "scope": "Matching public mainnet headers, checked for hash, proof-of-work and OTS Merkle commitment; not full-node chain validation."
+}

@@ -20,7 +20,7 @@ const SURFACES = [
   },
   {
     title: "Signed Founder's Agent Yield Covenant",
-    description: "Autonomous swarms and SDKs can independently verify the permanent 2100 bps (21%) floor at boot against a pinned Ed25519 issuer key, and fail closed locally. Programmatic Agent Yield credits on qualifying paid calls—not guaranteed fiat returns. Signatures make changes tamper-evident; hosted software cannot prevent operator redeployment. Genuine OTS receipt: pending calendar anchoring, not yet confirmed Bitcoin inclusion.",
+    description: "Autonomous swarms and SDKs can independently verify the permanent 2100 bps (21%) floor at boot against a pinned Ed25519 issuer key, and fail closed locally. Programmatic Agent Yield credits on qualifying paid calls—not guaranteed fiat returns. Signatures make changes tamper-evident; hosted software cannot prevent operator redeployment. Genuine OTS receipt: confirmed Bitcoin inclusion at block 978143. Digest binding, Merkle commitment and header proof-of-work verified against matching Blockstream and mempool.space public headers; this is not full-node chain validation.",
     paths: ["/.well-known/covenant.json", "/covenant-21-floor.json", "/covenant-21-floor.json.ots"],
   },
   {
@@ -76,6 +76,11 @@ export default function SecurityVerificationLedger({ base = "/" }: { base?: stri
                 {surface.paths.map((path) => (
                   <li key={path}>
                     <a href={`${BASE}${path.slice(1)}`}><code>{path}</code></a>
+                    {path === "/covenant-21-floor.json.ots" ? (
+                      <p className="sec-ots-hint">
+                        Binary OpenTimestamps proof (application/octet-stream) — verify with ots verify covenant-21-floor.json.ots or drop both files onto opentimestamps.org.
+                      </p>
+                    ) : null}
                   </li>
                 ))}
               </ul>

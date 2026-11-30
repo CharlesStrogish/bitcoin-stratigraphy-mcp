@@ -1,5 +1,5 @@
 import { build } from "../artifacts/api-server/node_modules/esbuild/lib/main.js";
-import { generateKeyPairSync } from "node:crypto";
+import { createPublicKey, generateKeyPairSync } from "node:crypto";
 import { mkdtempSync, mkdirSync, cpSync, rmSync, symlinkSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -80,6 +80,7 @@ export async function registerNavigationApi(app) {
       "/.well-known/jwks.json",
       "/.well-known/integrity.json",
       "/server.json",
+      "/.well-known/mcp-registry-auth",
       "/api/v1/cost",
       "/mcp",
       "/api/v1/enterprise/due-diligence-brief",
@@ -107,7 +108,10 @@ export async function registerNavigationApi(app) {
     routes.registerA2aDiscoveryRoutes(capture, key);
     routes.registerToolIntegrityRoute(capture, routes.mcpToolDefinitions, key);
     routes.registerMcpDirectoryRoutes(capture);
-    routes.registerMcpRegistryRoutes(capture, () => undefined);
+    // Public navigation fixture only; never read the deployment's registry key.
+    const registryPublicKey = createPublicKey(key)
+      .export({ format: "der", type: "spki" }).subarray(-32).toString("base64");
+    routes.registerMcpRegistryRoutes(capture, () => registryPublicKey);
     routes.registerEnterpriseRoutes(capture);
     routes.registerComplianceRoutes(
       capture,

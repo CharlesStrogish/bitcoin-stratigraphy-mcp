@@ -1,0 +1,82 @@
+format=bitcoin-stratigraphy-regression-verification-v1
+snapshot_date=2026-11-29
+generated_at_utc=2026-11-29T23:55:28Z
+verified_baseline_commit=6617ed0c29f21a851d7b7fafc448c8827df54f60
+source_scope=Unmodified tracked source at the verified baseline commit; generated build/test outputs excluded.
+status=PASS
+automated_tests_total=1494
+
+node.command=pnpm test
+node.exit_code=0
+node.started=2026-11-29T23:50:40Z
+node.completed=2026-11-29T23:54:33Z
+node.tests=1186
+node.pass=1186
+node.fail=0
+node.cancelled=0
+node.skipped=0
+
+python.command=pnpm test:python
+python.exit_code=0
+python.started=2026-11-29T23:50:20Z
+python.completed=2026-11-29T23:50:44Z
+python.tests=280
+python.pass=280
+python.fail=0
+python.cancelled=0
+python.skipped=0
+
+pipeline.command=pnpm test:pipeline
+pipeline.exit_code=0
+pipeline.started=2026-11-29T23:50:44Z
+pipeline.completed=2026-11-29T23:50:46Z
+pipeline.tests=28
+pipeline.pass=28
+pipeline.fail=0
+pipeline.cancelled=0
+pipeline.skipped=0
+pipeline.coverage_percent=100.00
+
+typecheck.command=pnpm typecheck
+typecheck.exit_code=0
+typecheck.started=2026-11-29T23:50:20Z
+typecheck.completed=2026-11-29T23:50:32Z
+typecheck.checks_passed=1
+typecheck.checks_failed=0
+
+build.command=BASE_PATH=/ pnpm --filter @workspace/bitcoin-stratigraphy-dashboard build
+build.exit_code=0
+build.started=2026-11-29T23:50:32Z
+build.completed=2026-11-29T23:50:40Z
+build.checks_passed=1
+build.checks_failed=0
+
+responsive.command=node scripts/audit-site-integrity.mjs --responsive
+responsive.exit_code=0
+responsive.started=2026-11-29T23:54:33Z
+responsive.completed=2026-11-29T23:55:22Z
+responsive.checks_passed=1
+responsive.checks_failed=0
+responsive.routes=37
+responsive.links=907
+responsive.responsive_checks=37
+responsive.anchor_checks=22
+responsive.viewports_px=375,1440
+responsive.findings=0
+
+verification_endpoint.1=/.well-known/integrity.json
+verification_endpoint.2=/server.json
+verification_endpoint.3=/.well-known/mcp-registry-auth
+verification_endpoint.4=/.well-known/agent-card.json
+verification_endpoint.5=/.well-known/jwks.json
+verification_endpoint.6=/api/v1/compliance/revocation-snapshot
+verification_endpoint.7=/static/verify.html
+verification_endpoint.8=/sandbox
+
+historical_artifact=opus-max-audit-log-2026.txt
+historical_artifact_sha256=0af222f2cdce3f8681b2270217f1d7c9a166b852fc5ef444400a37fa663c68da
+historical_scope_tests=1064
+notice=This hashed artifact records automated regression output for the stated baseline commit and is strictly separate from the historical 1,064-test audit below. Automated test logs verify artifact integrity and regression coverage; they do not guarantee the absence of all vulnerabilities.
+integrity_note=This file contains no self-hash or later implementation commit; its SHA-256 is published separately on /security.
+counting_note=Node, Python and pipeline runner totals are reported separately. Pipeline coverage execution is counted once. Typecheck, build and site audit are checks, not additional unit tests.
+later_changes_note=The security ledger UI and its added tests are verified separately after this immutable baseline snapshot.

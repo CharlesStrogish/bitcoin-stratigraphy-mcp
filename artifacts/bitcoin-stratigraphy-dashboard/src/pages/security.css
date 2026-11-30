@@ -1,4 +1,44 @@
 /* Copyright (c) 2026 Charles R. Strogish. Licensed under AGPLv3 (Commercial Licenses Available). */
+.sec-verification-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  min-width: 0;
+}
+.sec-verification-grid .sec-verification-card {
+  min-width: 0;
+  margin-top: 0;
+}
+.sec-verification-card:focus-within {
+  border-color: rgba(240, 180, 40, 0.65);
+}
+.sec-verification-card h3 {
+  margin-top: 0;
+}
+.sec-verification-card p,
+.sec-verification-card ul {
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+.sec-verification-card ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.sec-verification-card li {
+  padding: 0;
+  margin-bottom: 10px;
+}
+.sec-verification-card code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 767px) {
+  .sec-verification-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .sec-meta {
   position: relative;
   z-index: 1;

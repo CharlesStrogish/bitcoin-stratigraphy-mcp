@@ -1,0 +1,15 @@
+{
+  "filename": "regression-verification-2026-11-29.txt",
+  "sha256": "14e535e462acc495cf70fefd59987781cc2be6d785ed11f42e16b946bc6fba61",
+  "baselineCommit": "6617ed0c29f21a851d7b7fafc448c8827df54f60",
+  "generatedAtUtc": "2026-11-29T23:55:28Z",
+  "totalTests": 1494,
+  "nodeTests": 1186,
+  "pythonTests": 280,
+  "pipelineTests": 28,
+  "pipelineCoveragePercent": 100.0,
+  "routes": 37,
+  "links": 907,
+  "responsiveChecks": 37,
+  "findings": 0
+}

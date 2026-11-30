@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Charles R. Strogish. Licensed under AGPLv3 (Commercial Licenses Available).
 import React from "react";
 import auditArtifact from "../lib/security-audit-artifact.json";
+import SecurityVerificationLedger, { RegressionArtifactReference } from "./security-verification-ledger";
 
 const NAV: [string, string, string][] = [
   ["dashboard", "Dashboard", ""],
@@ -12,6 +13,8 @@ const NAV: [string, string, string][] = [
 ];
 
 const SECTIONS = [
+  ["live-verification-surfaces", "01", "Live Verification Surfaces"],
+  ["current-regression-snapshot", "02", "Current Regression Snapshot"],
   ["executive-summary", "A", "Executive Summary"],
   ["audit-results", "B", "Audit Results: Zero Vulnerabilities"],
   ["fiduciary-armor", "1", "Fiduciary Armor"],
@@ -77,6 +80,7 @@ export default function SecurityContent({ base = "/" }: { base?: string }) {
             </nav>
 
             <article className="mf-article">
+              <SecurityVerificationLedger base={BASE} />
               <section id="executive-summary" className="sec-first">
                 <h2>Executive Summary</h2>
                 <p>
@@ -133,7 +137,9 @@ export default function SecurityContent({ base = "/" }: { base?: string }) {
                     </em>
                   </p>
                 </div>
+                <RegressionArtifactReference base={BASE} companion />
                 <div className="sec-artifact" data-testid="security-audit-artifact">
+                  <p><strong>Historical Audit Log (1,064-test scope)</strong></p>
                   <p>
                     <strong>Raw Audit Log:</strong>{" "}
                     <a

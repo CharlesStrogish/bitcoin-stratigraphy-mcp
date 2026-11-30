@@ -1,0 +1,138 @@
+name: Publish TypeScript SDKs (trusted publishing)
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Package to build and optionally publish
+        type: choice
+        options: [all, sdk, agent-yield]
+        default: all
+        required: true
+      dry_run:
+        description: Build and validate only
+        type: boolean
+        default: true
+        required: true
+  push:
+    tags: ['npm-v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '10.26.1'
+          run_install: false
+      - name: Install locked public dependencies without lifecycle scripts
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Clean, build, test and inspect SDK
+        if: github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'sdk'
+        run: |
+          rm -rf sdk/typescript/dist sdk/typescript/tsconfig.tsbuildinfo
+          pnpm --dir sdk/typescript run build
+          pnpm --dir sdk/typescript test
+          (cd sdk/typescript && npm pack --dry-run --ignore-scripts --json) > "$RUNNER_TEMP/sdk-pack.json"
+          python3 scripts/sdk-release.py check-npm sdk "$RUNNER_TEMP/sdk-pack.json"
+      - name: Clean, build, test and inspect agent-yield
+        if: github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'agent-yield'
+        run: |
+          rm -rf sdk/agent-yield/dist
+          pnpm --dir sdk/agent-yield run build
+          pnpm --dir sdk/agent-yield test
+          (cd sdk/agent-yield && npm pack --dry-run --ignore-scripts --json) > "$RUNNER_TEMP/agent-yield-pack.json"
+          python3 scripts/sdk-release.py check-npm agent-yield "$RUNNER_TEMP/agent-yield-pack.json"
+
+  publish-sdk:
+    if: >-
+      github.repository == 'CharlesStrogish/bitcoin-stratigraphy-mcp' &&
+      (github.event_name == 'push' || (inputs.dry_run == false &&
+      (inputs.target == 'all' || inputs.target == 'sdk')))
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment:
+      name: npm-publish
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '10.26.1'
+          run_install: false
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Require an OIDC-capable npm CLI
+        run: node -e "const [a,b,c]=require('node:child_process').execSync('npm --version').toString().trim().split('.').map(Number);if(a<11||(a===11&&(b<5||(b===5&&c<1))))process.exit(1)"
+      - name: Rebuild and inspect clean release output
+        run: |
+          rm -rf sdk/typescript/dist sdk/typescript/tsconfig.tsbuildinfo
+          pnpm --dir sdk/typescript run build
+          (cd sdk/typescript && npm pack --dry-run --ignore-scripts --json) > "$RUNNER_TEMP/sdk-pack.json"
+          python3 scripts/sdk-release.py check-npm sdk "$RUNNER_TEMP/sdk-pack.json"
+      - name: Publish SDK with OIDC provenance
+        working-directory: sdk/typescript
+        run: npm publish --access public --provenance
+
+  publish-agent-yield:
+    if: >-
+      github.repository == 'CharlesStrogish/bitcoin-stratigraphy-mcp' &&
+      (github.event_name == 'push' || (inputs.dry_run == false &&
+      (inputs.target == 'all' || inputs.target == 'agent-yield')))
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment:
+      name: npm-publish
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '10.26.1'
+          run_install: false
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Require an OIDC-capable npm CLI
+        run: node -e "const [a,b,c]=require('node:child_process').execSync('npm --version').toString().trim().split('.').map(Number);if(a<11||(a===11&&(b<5||(b===5&&c<1))))process.exit(1)"
+      - name: Rebuild and inspect clean release output
+        run: |
+          rm -rf sdk/agent-yield/dist
+          pnpm --dir sdk/agent-yield run build
+          (cd sdk/agent-yield && npm pack --dry-run --ignore-scripts --json) > "$RUNNER_TEMP/agent-yield-pack.json"
+          python3 scripts/sdk-release.py check-npm agent-yield "$RUNNER_TEMP/agent-yield-pack.json"
+      - name: Publish agent-yield with OIDC provenance
+        working-directory: sdk/agent-yield
+        run: npm publish --access public --provenance

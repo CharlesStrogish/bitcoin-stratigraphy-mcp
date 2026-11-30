@@ -1,0 +1,117 @@
+name: Publish Python SDKs (trusted publishing)
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Package to build and optionally publish
+        type: choice
+        options: [all, bitcoin-stratigraphy-enterprise, bitcoin-stratigraphy-mcp-client]
+        default: all
+        required: true
+      dry_run:
+        description: Build and validate only
+        type: boolean
+        default: true
+        required: true
+  push:
+    tags: ['pypi-v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pypi-publish
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install build tools and both SDK test dependencies
+        run: python -m pip install build twine ./sdk/python './sdk/python/mcp-client[langchain]'
+      - name: Test enterprise SDK
+        if: github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'bitcoin-stratigraphy-enterprise'
+        env:
+          PYTHONPATH: sdk/python:sdk/python/mcp-client/src:.
+        run: python -m unittest sdk.python.test_client
+      - name: Test standalone MCP client
+        if: github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'bitcoin-stratigraphy-mcp-client'
+        run: python -m unittest discover -s sdk/python/mcp-client/tests -p 'test_*.py'
+      - name: Build and validate enterprise distributions
+        if: github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'bitcoin-stratigraphy-enterprise'
+        run: |
+          python scripts/sdk-release.py build-python enterprise dist-enterprise
+          python -m twine check --strict dist-enterprise/*
+      - name: Build and validate MCP client distributions
+        if: github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'bitcoin-stratigraphy-mcp-client'
+        run: |
+          python scripts/sdk-release.py build-python mcp-client dist-mcp-client
+          python -m twine check --strict dist-mcp-client/*
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'bitcoin-stratigraphy-enterprise'
+        with:
+          name: dist-enterprise
+          path: dist-enterprise/
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'bitcoin-stratigraphy-mcp-client'
+        with:
+          name: dist-mcp-client
+          path: dist-mcp-client/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish-enterprise:
+    if: >-
+      github.repository == 'CharlesStrogish/bitcoin-stratigraphy-mcp' &&
+      (github.event_name == 'push' || (inputs.dry_run == false &&
+      (inputs.target == 'all' || inputs.target == 'bitcoin-stratigraphy-enterprise')))
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: pypi-publish
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist-enterprise
+          path: dist-enterprise/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist-enterprise/
+          attestations: true
+
+  publish-mcp-client:
+    if: >-
+      github.repository == 'CharlesStrogish/bitcoin-stratigraphy-mcp' &&
+      (github.event_name == 'push' || (inputs.dry_run == false &&
+      (inputs.target == 'all' || inputs.target == 'bitcoin-stratigraphy-mcp-client')))
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: pypi-publish
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist-mcp-client
+          path: dist-mcp-client/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist-mcp-client/
+          attestations: true

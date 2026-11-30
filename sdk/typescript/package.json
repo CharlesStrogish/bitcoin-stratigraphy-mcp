@@ -3,6 +3,11 @@
   "version": "0.1.0",
   "description": "L402 client SDK for the Bitcoin Stratigraphy Node",
   "license": "(AGPL-3.0-only OR LicenseRef-Commercial)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CharlesStrogish/bitcoin-stratigraphy-mcp.git",
+    "directory": "sdk/typescript"
+  },
   "type": "module",
   "publishConfig": {
     "access": "public"

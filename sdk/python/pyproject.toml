@@ -31,3 +31,9 @@ stratigraphy-audit = "bitcoin_stratigraphy_enterprise.audit_verifier:main"
 [tool.setuptools]
 packages = ["bitcoin_stratigraphy_enterprise"]
 include-package-data = false
+
+[project.urls]
+Homepage = "https://bitcoinstratigraphy.com"
+Documentation = "https://bitcoinstratigraphy.com/docs"
+Repository = "https://github.com/CharlesStrogish/bitcoin-stratigraphy-mcp"
+Source = "https://github.com/CharlesStrogish/bitcoin-stratigraphy-mcp/tree/main/sdk/python"

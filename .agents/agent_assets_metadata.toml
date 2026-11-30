@@ -196,3 +196,17 @@ mtime_ms = 1795576395897
 storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:0dee9e2c-20d4-4b54-9d7a-4035b113f10f/be246be5-28ef-4bb1-81bb-d9e663ed9164/ce205d39-7c66-49a1-9ee2-3ab87521bdbc"
 storage_version_token = "1795576404213801"
 content_type = "text/html"
+
+[[outputs]]
+id = "JYGFOL93xzqQrjktOkmXG"
+uri = "file://artifacts/bitcoin-stratigraphy-dashboard/public/regression-verification-2026-11-29.txt"
+type = "text"
+title = "Verified baseline regression snapshot"
+description = "Immutable 2026-11-29 snapshot: 1,494 successful test executions, exact baseline commit, command outcomes and verification endpoints."
+logical_id = "4424c9f0-1b3c-4e81-bbb6-783cce9f5bef"
+content_hash = "sha256:14e535e462acc495cf70fefd59987781cc2be6d785ed11f42e16b946bc6fba61"
+size = 3084
+mtime_ms = 1795996528681
+storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:0dee9e2c-20d4-4b54-9d7a-4035b113f10f/4424c9f0-1b3c-4e81-bbb6-783cce9f5bef/b1c133ad-ad20-4d7b-af04-aab476cce753"
+storage_version_token = "1795997020844233"
+content_type = "text/plain"

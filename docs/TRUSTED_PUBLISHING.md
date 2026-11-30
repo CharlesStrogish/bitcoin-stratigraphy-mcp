@@ -19,7 +19,7 @@ Use that exact case in publisher forms. npm manifests use the canonical
 | PyPI | `bitcoin-stratigraphy-enterprise` | `0.2.0` | `sdk/python` |
 | PyPI | `bitcoin-stratigraphy-mcp-client` | `0.1.0` | `sdk/python/mcp-client` |
 | npm | `@bitcoin-stratigraphy/sdk` | `0.1.0` | `sdk/typescript` |
-| npm | `@bitcoinstratigraphy/agent-yield` | `0.3.0` | `sdk/agent-yield` |
+| npm | `@bitcoinstratigraphy/agent-yield` | `0.4.0` | `sdk/agent-yield` |
 
 **These are two different npm scopes.** Retain the hyphen in
 `@bitcoin-stratigraphy/sdk`; do not insert one in `@bitcoinstratigraphy/agent-yield`.

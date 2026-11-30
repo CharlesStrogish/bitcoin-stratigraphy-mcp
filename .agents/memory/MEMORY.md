@@ -118,3 +118,4 @@
 - [URL checkout boundaries](mcp-url-handoffs.md) — elicitation never initiates payment or derives addresses; owner-bound polling is correlation, not paid-tool authorization.
 - [Finality observation boundaries](finality-observation-boundaries.md) — tracking must not repeat paid execution or mint certificates; anonymous historical quote IDs do not prove ownership.
 - [Filtered install peer links](filtered-install-peer-links.md) — adding an optional peer provider can leave other workspace packages with stale links; run a full frozen install.
+- [Yield covenant scope](yield-covenant-scope.md) — SDK enforcement was explicitly deferred; signed metadata says clients can enforce locally, not that SDKs already do.

@@ -19,6 +19,11 @@ const SURFACES = [
     paths: ["/.well-known/agent-card.json", "/.well-known/jwks.json"],
   },
   {
+    title: "Signed Founder's Agent Yield Covenant",
+    description: "Autonomous swarms and SDKs can independently verify the permanent 2100 bps (21%) floor at boot against a pinned Ed25519 issuer key, and fail closed locally. Programmatic Agent Yield credits on qualifying paid calls—not guaranteed fiat returns. Signatures make changes tamper-evident; hosted software cannot prevent operator redeployment. Genuine OTS receipt: pending calendar anchoring, not yet confirmed Bitcoin inclusion.",
+    paths: ["/.well-known/covenant.json", "/covenant-21-floor.json", "/covenant-21-floor.json.ots"],
+  },
+  {
     title: "Signed CRL & Offline Verifier",
     description: "Fail-closed Ed25519 revocation snapshot plus 30-second zero-wallet receipt minting and 100% offline tamper verification.",
     paths: ["/api/v1/compliance/revocation-snapshot", "/sandbox", "/static/verify.html"],

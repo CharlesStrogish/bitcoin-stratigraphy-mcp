@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Charles R. Strogish. Licensed under AGPLv3 (Commercial Licenses Available).
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash, createPublicKey, verify } from "node:crypto";
-import { agentYieldMsats, assertAgentYield, AgentYieldInvariantError } from "./agent-yield-invariant";
+import { agentYieldMsats, assertAgentYield, AgentYieldInvariantError, AGENT_YIELD_COVENANT } from "./agent-yield-invariant";
 import {
   canonical,
   loadArticle12IssuerKey,
@@ -17,6 +17,8 @@ import type {
 import type { SettlementRouter } from "../services/settlement";
 
 export const EXEMPTION_SECONDS = 365 * 24 * 60 * 60;
+const VERIFICATION_ORIGIN_PERCENT = AGENT_YIELD_COVENANT.origin_bps / 100;
+const VERIFICATION_CALLER_PERCENT = AGENT_YIELD_COVENANT.verifier_bps / 100;
 export const EXEMPTION_USD_CENTS = 25_000_000;
 type PriceReader = () => Promise<number | null>;
 export type EnterpriseContext = {
@@ -141,9 +143,9 @@ export class EnterpriseEconomics {
     const token = this.token(context.account);
     return {
       routing_kickback_percent: context.payout || context.verificationAllocation ? 21 : 0,
-      ...(context.verificationAllocation ? {upstream_allocation_percent: 15, allocation_policy: "upstream-verification-v1",
+      ...(context.verificationAllocation ? {upstream_allocation_percent: VERIFICATION_ORIGIN_PERCENT, allocation_policy: "upstream-verification-v1",
         verification_allocation: context.verificationAllocation} : {}),
-      direct_kickback_percent: context.verificationAllocation ? 6 : context.payout
+      direct_kickback_percent: context.verificationAllocation ? VERIFICATION_CALLER_PERCENT : context.payout
         ? context.parentPayout
           ? 14
           : 21
@@ -203,7 +205,7 @@ export class EnterpriseEconomics {
     // Floor the aggregate once. Keep the parent's 7% floor and give the direct
     // orchestrator the remainder, avoiding a one-msat loss from double flooring.
     const directKickback = verificationAllocation
-      ? (BigInt(allocationPool) - (BigInt(amount) * 15n) / 100n).toString() : context.parentPayout
+      ? (BigInt(allocationPool) - (BigInt(amount) * BigInt(VERIFICATION_ORIGIN_PERCENT)) / 100n).toString() : context.parentPayout
       ? (BigInt(allocationPool) - (BigInt(amount) * 7n) / 100n).toString()
       : allocationPool;
     const parentKickback = verificationAllocation ? "0" : context.parentPayout
@@ -211,7 +213,7 @@ export class EnterpriseEconomics {
       : "0";
     const totalKickback = (
       BigInt(directKickback) + BigInt(parentKickback) +
-      (verificationAllocation ? (BigInt(amount) * 15n) / 100n : 0n)
+      (verificationAllocation ? (BigInt(amount) * BigInt(VERIFICATION_ORIGIN_PERCENT)) / 100n : 0n)
     ).toString();
     if (context.payout || verificationAllocation)
       assertAgentYield(BigInt(amount), BigInt(totalKickback));
@@ -227,8 +229,8 @@ export class EnterpriseEconomics {
         ...(verificationAllocation ? {
           verification_allocation: verificationAllocation,
           direct_kickback_msats: directKickback,
-          upstream_allocation_msats: ((BigInt(amount) * 15n) / 100n).toString(),
-          upstream_allocation_percent: 15, verifying_agent_percent: 6,
+          upstream_allocation_msats: ((BigInt(amount) * BigInt(VERIFICATION_ORIGIN_PERCENT)) / 100n).toString(),
+          upstream_allocation_percent: VERIFICATION_ORIGIN_PERCENT, verifying_agent_percent: VERIFICATION_CALLER_PERCENT,
           allocation_policy: "upstream-verification-v1",
         } : {}),
         reward_policy: "21-cap-v1",
@@ -381,7 +383,7 @@ export class EnterpriseEconomics {
           const direct = BigInt(invoice.direct_kickback_msats!);
           if (direct < 0n || upstream < 0n) throw new AgentYieldInvariantError();
           assertAgentYield(gross, direct + upstream);
-          if (upstream !== gross * (invoice.verification_allocation ? 15n : 7n) / 100n)
+          if (upstream !== gross * (invoice.verification_allocation ? BigInt(VERIFICATION_ORIGIN_PERCENT) : 7n) / 100n)
             throw new AgentYieldInvariantError();
         }
       } else if (invoice.kickback_msats !== "0") throw new AgentYieldInvariantError();

@@ -53,6 +53,12 @@ export default defineConfig(({ command }) => {
       {
         name: "canonical-domain-redirect",
         configureServer(server) {
+          // OTS collides with the OpenDocument extension in MIME databases.
+          server.middlewares.use((req, res, next) => {
+            if (req.url?.split("?")[0] === "/covenant-21-floor.json.ots")
+              res.setHeader("Content-Type", "application/octet-stream");
+            next();
+          });
           server.middlewares.use(redirectLegacyDomain);
         },
         configurePreviewServer(server) {

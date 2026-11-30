@@ -115,6 +115,20 @@ export function buildA2aDiscovery(privateKey: KeyObject) {
       },
     ],
   };
+  return {
+    agentCard: {
+      ...unsignedCard,
+      signatures: [signA2aPayload(unsignedCard, privateKey)],
+    },
+    jwks,
+  };
+}
+
+/** Shared detached JWS format; callers must use the already-loaded integrity key. */
+export function signA2aPayload(payload: object, privateKey: KeyObject) {
+  if (privateKey.type !== "private" || privateKey.asymmetricKeyType !== "ed25519")
+    throw new TypeError("Detached discovery signatures require an Ed25519 private key.");
+  const kid = issuerKeyId(privateKey);
   const protectedHeader = {
     alg: "EdDSA",
     typ: "JOSE",
@@ -124,7 +138,7 @@ export function buildA2aDiscovery(privateKey: KeyObject) {
   const protectedB64 = Buffer.from(jcs(protectedHeader), "utf8").toString(
     "base64url",
   );
-  const payloadB64 = Buffer.from(jcs(unsignedCard), "utf8").toString(
+  const payloadB64 = Buffer.from(jcs(payload), "utf8").toString(
     "base64url",
   );
   const signature = sign(
@@ -132,11 +146,5 @@ export function buildA2aDiscovery(privateKey: KeyObject) {
     Buffer.from(`${protectedB64}.${payloadB64}`, "ascii"),
     privateKey,
   ).toString("base64url");
-  return {
-    agentCard: {
-      ...unsignedCard,
-      signatures: [{ protected: protectedB64, signature }],
-    },
-    jwks,
-  };
+  return { protected: protectedB64, signature };
 }

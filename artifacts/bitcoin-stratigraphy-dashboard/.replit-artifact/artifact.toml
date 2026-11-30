@@ -155,6 +155,11 @@ path = "/llms-full.txt"
 name = "Access-Control-Allow-Origin"
 value = "*"
 
+[[services.production.responseHeaders]]
+path = "/covenant-21-floor.json.ots"
+name = "Content-Type"
+value = "application/octet-stream"
+
 [services.env]
 PORT = "20948"
 BASE_PATH = "/"

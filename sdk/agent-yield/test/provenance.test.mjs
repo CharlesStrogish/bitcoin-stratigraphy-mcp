@@ -26,6 +26,11 @@ for (const mode of [
   test(`strict SDK payload provenance: ${mode}`, async (t) => {
     const dir = await mkdtemp(join(tmpdir(), "provenance-"));
     t.after(() => rm(dir, { recursive: true, force: true }));
+    // Provenance-only tests must not depend on ambient NWC configuration.
+    const payInvoice = t.mock.fn(async () => {
+      assert.fail("Provenance tests must never attempt a payment");
+    });
+    t.after(() => assert.equal(payInvoice.mock.callCount(), 0));
     const fetcher = signedFetch(
       async (request) => {
         const body = await request.json();
@@ -60,6 +65,7 @@ for (const mode of [
       maxPaymentSats: 1,
       maxTotalSats: 1,
       stateDirectory: dir,
+      wallet: { payInvoice },
       fetch: fetcher,
       serverPublicKey:
         mode === "no-pin"

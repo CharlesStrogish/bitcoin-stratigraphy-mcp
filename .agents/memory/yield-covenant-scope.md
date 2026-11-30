@@ -28,3 +28,13 @@ manifest signs only description digests.
 **How to apply:** Keep return types, errors and examples explicit about coverage.
 Without independent issuer pins, fetched JWKS keys provide consistency, not
 independently established trust.
+
+Provenance-only SDK tests must inject a non-paying wallet rather than inherit
+live wallet configuration. Validate release tests with an allowlisted, empty
+environment as well as the normal workspace suite.
+
+**Why:** Configured workspace wallet credentials masked a missing fixture;
+the same tests failed on a clean publishing runner before exercising signatures.
+
+**How to apply:** Keep production constructors fail closed, supply explicit test
+dependencies, and assert that provenance checks never attempt payment.

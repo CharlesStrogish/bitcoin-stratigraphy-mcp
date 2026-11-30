@@ -341,9 +341,17 @@ class Article12Tests(unittest.TestCase):
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:
-            notary = MacroNotarizer(
-                f"http://127.0.0.1:{server.server_port}/mcp", authorization
-            )
+            # This legacy fixture isolates batch headers; signed trust boot has
+            # its own real-key tests and is deliberately absent from this server.
+            with patch(
+                "cookbooks.article_12_compliance.BitcoinStratigraphyClient",
+                side_effect=lambda *args, **kwargs: BitcoinStratigraphyClient(
+                    *args, **kwargs, enforce_handshake=False
+                ),
+            ):
+                notary = MacroNotarizer(
+                    f"http://127.0.0.1:{server.server_port}/mcp", authorization
+                )
             result = notary.notarize("ab" * 32)
             self.assertEqual(result["hash"], "ab" * 32)
             self.assertEqual(

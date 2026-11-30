@@ -4,7 +4,10 @@ import { createHash } from "node:crypto";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { FiduciaryClient, CircuitBreakerError, TruthReceipt } from "../dist/sdk/agent-yield/src/index.js";
+import { FiduciaryClient as SecureClient, CircuitBreakerError, TruthReceipt } from "../dist/sdk/agent-yield/src/index.js";
+class FiduciaryClient extends SecureClient {
+  constructor(options) { super({...options,enforceHandshake:false}); }
+}
 import { SpendCircuit } from "../dist/sdk/agent-yield/src/armor.js";
 import { invoice, json, signedFetch, serverPublicKey } from "./fixtures.mjs";
 

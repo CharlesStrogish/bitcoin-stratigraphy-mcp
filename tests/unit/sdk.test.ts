@@ -4,7 +4,7 @@ import test from "node:test";
 import { finalizeEvent, verifyEvent } from "nostr-tools";
 import { canonicalMeshJson } from "../../artifacts/api-server/src/services/meshGossipService";
 import {
-  BitcoinStratigraphyClient,
+  BitcoinStratigraphyClient as SecureRestClient,
   NwcWalletAdapter,
   canonicalMeshJson as sdkCanonicalMeshJson,
   MemoryCredentialStore,
@@ -16,6 +16,13 @@ import {
   type ZkProof,
   type MeshConsensus,
 } from "../../sdk/typescript/src/index";
+
+// Legacy payment/SSE regressions isolate their original transport fixtures.
+class BitcoinStratigraphyClient extends SecureRestClient {
+  constructor(options: ConstructorParameters<typeof SecureRestClient>[0]) {
+    super({...options,enforceHandshake:false});
+  }
+}
 
 const preimage = "ab".repeat(32);
 const paymentHash = createHash("sha256")

@@ -8,17 +8,21 @@ import { readRpc } from "./protocol.js";
 import { terminalReceipt } from "./terminal-receipts.js";
 import { SpendCircuit, TruthReceipt, type PaymentEvidence } from "./armor.js";
 import { verifyPayload } from "./provenance.js";
+import { verifyHandshake, type VerifiedHandshake } from "../../typescript/src/trust.js";
+import { parseNextAction, persistProof, type HandshakeOptions, type L402NextAction } from "../../typescript/src/notary.js";
+export * from "../../typescript/src/trust.js";
+export { NotaryClient } from "../../typescript/src/notary.js";
 export { FiduciaryTamperingError } from "./provenance.js";
 export { CircuitBreakerError, TruthReceipt } from "./armor.js";
 
 export const DEFAULT_MCP_URL = "https://bitcoinstratigraphy.com/mcp";
 
 export interface YieldWallet {
-  payInvoice(invoice: string): Promise<{ preimage: string; fees_paid?: number }>;
+  payInvoice(invoice: string, nextAction?: L402NextAction): Promise<{ preimage: string; fees_paid?: number }>;
   /** Required only for automatic yield withdrawal, not paid tool execution. */
   makeInvoice?(amountMsats: number): Promise<{ invoice: string }>;
 }
-export interface FiduciaryOptions {
+export interface FiduciaryOptions extends HandshakeOptions {
   /** Independently trusted Ed25519 public key, SPKI PEM. Required for tool results. */
   serverPublicKey?: string;
   /** Session spend cap including reported fees / reserved fee headroom. */
@@ -75,6 +79,8 @@ const Router = BitcoinStratigraphyRouter as unknown as new (
 ) => RouterCore;
 
 export class FiduciaryClient {
+  private handshake?: Promise<VerifiedHandshake>;
+  private readonly options: FiduciaryOptions;
   readonly fetch: typeof fetch;
   private readonly router: RouterCore;
   private readonly discoveryFetch: typeof fetch;
@@ -88,6 +94,7 @@ export class FiduciaryClient {
   private readonly serverPublicKey?: string;
 
   constructor(options: FiduciaryOptions) {
+    this.options = {...options};
     this.serverPublicKey = options.serverPublicKey;
     this.circuit = new SpendCircuit(options.max_spend_sats ?? 5000);
     const url = new URL(options.mcpUrl ?? DEFAULT_MCP_URL);
@@ -98,8 +105,32 @@ export class FiduciaryClient {
     this.timeout = options.timeoutMs ?? 65_000;
     this.identity = options.identityHeaders ?? (async () => ({}));
     const nativeFetch = options.fetch ?? globalThis.fetch;
+    const nextActions = new Map<string,L402NextAction | undefined>();
+    const persisted = new Map<string,Promise<void>>();
+    const checkedFetch: typeof fetch = async (input, init) => {
+      const request = new Request(input,init);
+      const authorization = request.headers.get("Authorization");
+      if (request.url === this.url && authorization?.startsWith("L402 ")) {
+        const preimage = authorization.split(":").at(-1)!;
+        if (/^[0-9a-fA-F]{64}$/.test(preimage)) {
+          const hash = createHash("sha256").update(Buffer.from(preimage,"hex")).digest("hex");
+          let pending = persisted.get(hash);
+          if (!pending) { pending = persistProof(options,hash,preimage); persisted.set(hash,pending); }
+          await pending;
+        }
+      }
+      const response = await nativeFetch(request);
+      if (response.status === 402 && request.url === this.url) {
+        const raw = await response.clone().json() as any;
+        const challenge = raw?.error?.data ?? raw;
+        if (challenge?.invoice) nextActions.set(challenge.invoice,
+          parseNextAction(raw,challenge,request.url,request.method));
+        if (options.l402Token) throw new Error("Preconfigured L402 token rejected; not paying automatically");
+      }
+      return response;
+    };
     const admission = withInvoicePow(
-      async (input, init) => nativeFetch(input, init),
+      checkedFetch,
       input => createHash("sha256").update(input).digest("hex"),
     );
     // Normalize Request objects before the shared admission solver, which
@@ -107,7 +138,7 @@ export class FiduciaryClient {
     const transport: typeof fetch = async (input, init) => {
       const request = new Request(input, init);
       if (!request.headers.get("content-type")?.includes("application/json")) {
-        return nativeFetch(request);
+        return checkedFetch(request);
       }
       return admission(request.url, {
         method: request.method, headers: request.headers,
@@ -120,6 +151,16 @@ export class FiduciaryClient {
     });
     this.router = new Router({
       ...options,
+      wallet: options.payInvoice ? {
+        payInvoice: async (invoice: string) => {
+          const result = await options.payInvoice!(invoice,nextActions.get(invoice));
+          return {preimage: typeof result === "string" ? result : "preimage" in result ? result.preimage : result.payment_preimage};
+        },
+      } : options.wallet ? {
+        ...options.wallet,
+        payInvoice: (invoice: string) => options.wallet!.payInvoice(invoice,nextActions.get(invoice)),
+        ...(options.wallet.makeInvoice ? {makeInvoice: (amount: number) => options.wallet!.makeInvoice!(amount)} : {}),
+      } : undefined,
       circuitBreaker: this.circuit,
       nwcUri: options.nwcUri ?? (options.wallet ? undefined : process.env.NWC_URI),
       stateDirectory: options.stateDirectory ?? resolve(".agent-yield-state"),
@@ -132,11 +173,26 @@ export class FiduciaryClient {
       },
     });
     this.fetch = async (input, init) => {
+      if (this.options.enforceHandshake !== false) await this.verifyHandshake();
       const request = new Request(input, init);
+      if (options.l402Token && request.url === this.url)
+        request.headers.set("Authorization",`L402 ${options.l402Token}`);
       // Bound discovery, HTTP/SSE reads and wallet-independent requests too.
       const signal = AbortSignal.any([request.signal, AbortSignal.timeout(this.timeout)]);
       return this.router.fetch(new Request(request, { signal }));
     };
+  }
+
+  verifyHandshake(): Promise<VerifiedHandshake> {
+    return this.handshake ??= verifyHandshake({...this.options,baseUrl:this.url,
+      fetcher:this.discoveryFetch,listTools:()=>this.catalogTools()});
+  }
+
+  async notarize(payload: unknown, options: {label?:string} = {}) {
+    const {canonicalJson,sha256} = await import("../../typescript/src/trust.js");
+    const hash = sha256(canonicalJson(payload));
+    const receipt = await this.callTool("proof.notarize",{hash});
+    return {receipt,payloadSha256:hash,...(options.label===undefined?{}:{localLabel:options.label})};
   }
 
   private async rpc(method: string, params: Record<string, unknown> = {}): Promise<unknown> {
@@ -170,7 +226,12 @@ export class FiduciaryClient {
     return result;
   }
 
-  listTools(): Promise<DiscoveredTool[]> {
+  async listTools(): Promise<DiscoveredTool[]> {
+    if (this.options.enforceHandshake !== false) await this.verifyHandshake();
+    return this.catalogTools();
+  }
+
+  private catalogTools(): Promise<DiscoveredTool[]> {
     this.catalog ??= this.discover().catch(error => {
       this.catalog = undefined;
       throw error;

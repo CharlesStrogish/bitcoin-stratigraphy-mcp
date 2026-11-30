@@ -30,9 +30,15 @@ from crewai.tools import BaseTool
 from bitcoin_stratigraphy_mcp_client import L402Challenge, PaymentError
 from bitcoin_stratigraphy_mcp_client.crewai import (
     CrewAIMCPTool,
-    CrewAISwarmTools,
+    CrewAISwarmTools as SecureCrewAITools,
     CrewAIToolError,
 )
+
+
+class CrewAISwarmTools(SecureCrewAITools):
+    """These existing tests isolate framework adapters, not trust boot."""
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **{**kwargs, "enforce_handshake": False})
 
 # Public, unfunded fixture credentials only.
 KEY = "00" * 31 + "01"

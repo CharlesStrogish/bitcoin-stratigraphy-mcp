@@ -1,5 +1,55 @@
 # Bitcoin Stratigraphy: MCP Client SDK
 
+## Verified, digest-only notarization in five lines
+
+The existing `bitcoin-stratigraphy-enterprise` distribution includes this client;
+this strike does not create or publish another Python runtime/package. Install
+its declared `cryptography` and `rfc8785` dependencies. With your existing
+`pay_invoice`, durable `persist_preimage`, and independently trusted issuer SPKI
+PEM `issuer_pin`:
+
+```py
+from bitcoin_stratigraphy_enterprise import BitcoinStratigraphyClient
+client = BitcoinStratigraphyClient(pay_invoice=pay_invoice, persist_preimage=persist_preimage, expected_issuer_public_key=issuer_pin)
+client.verify_handshake()
+receipt = client.notarize({"event": "agent-checkpoint"}, label="local-only")
+print(receipt["payloadSha256"])
+```
+
+Legacy `sdk.python.client` imports retain canonical module identity. Existing
+positional constructor arguments and one-argument `wallet(invoice)` callbacks
+remain supported. New keyword-only options include `enforce_handshake=True`,
+`min_yield_bps`, `expected_issuer_public_key`, `expected_manifest_sha256`,
+`expected_tool_schema_hashes`, `l402_token`, and `pay_invoice(invoice, next_action)`.
+Only the explicit legacy opt-out `enforce_handshake=False` disables verification;
+there is no silent fallback when discovery fails. Crypto imports remain lazy
+so opting out does not require loading cryptographic dependencies.
+
+**Exact trust coverage:** signatures authenticate tool **description SHA-256
+bytes only**, and the **full covenant** through detached JCS/EdDSA. The yield
+floor cannot be relaxed below **2100 bps**. They do not authenticate manifest
+names, timestamps or input schemas. Optional `expected_manifest_sha256` pins raw
+HTTP bytes (including whitespace/startup timestamp); optional
+`expected_tool_schema_hashes` pins JCS(inputSchema) hashes from live unpaid
+`tools/list`. These checks fail closed with `IntegrityViolationError`; covenant
+failures raise `CovenantViolationError`. Results explicitly report
+`signatureCoverage="description_sha256_bytes_only"`, `wholeManifestPinned`,
+`inputSchemasPinned`, and `independentlyPinnedIssuer`. Fetching JWKS alone is
+not independent issuer pinning. A boot check does not prevent later redeployment.
+
+`notarize` sends only a locally computed canonical UTF-8 SHA-256 `{hash}`; raw
+payload and label never leave the process. Guessable payload hashes are not
+guaranteed anonymous. OTS calendar acceptance is not Bitcoin confirmation.
+The existing `proof.notarize` tool creates the receipt; the SDK fabricates no proof.
+`persist_preimage` (alias `on_preimage`) is invoked after verifying the challenged
+payment hash and **before one authorized retry**. A failed hook blocks retry;
+wallet uncertainty or retry rejection does not trigger another payment for the
+same invoice within this client's lifetime. A preconfigured token's rejection
+never silently enables wallet payment. Without a durable hook, proof retention
+is in-memory only; the caller owns recovery after process loss. Never log proofs.
+
+## Existing MCP usage and examples
+
 **The Central Bank for the Autonomous AI Machine Economy.**
 
 Bitcoin Stratigraphy is a production-ready, zero-latency data engine designed

@@ -66,12 +66,14 @@ class EnterprisePackageTests(unittest.TestCase):
                     self.assertFalse(
                         node.module.split(".")[0] in {"cookbooks", "sdk"}, path
                     )
-        # Until the base Python transport migrates too, do not let the packaged
-        # prepaid transport drift from its existing, tested implementation.
-        self.assertEqual(
-            (SDK / "client.py").read_text(),
-            (SDK / "bitcoin_stratigraphy_enterprise" / "client.py").read_text(),
+        # The base transport now delegates to the packaged implementation.
+        # Assert identity (including patch targets), not duplicated source bytes.
+        legacy = importlib.import_module("sdk.python.client")
+        canonical = importlib.import_module(
+            "sdk.python.bitcoin_stratigraphy_enterprise.client"
         )
+        self.assertIs(legacy, canonical)
+        self.assertIs(legacy.BitcoinStratigraphyClient, canonical.BitcoinStratigraphyClient)
 
     def test_public_recorder_and_article12_local_only_usage(self):
         from bitcoin_stratigraphy_enterprise import (

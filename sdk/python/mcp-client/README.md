@@ -1,5 +1,51 @@
 # Bitcoin Stratigraphy MCP Client
 
+## Verified, digest-only notarization in five lines
+
+This is the existing independent `bitcoin-stratigraphy-mcp-client` distribution,
+not a new runtime. In an async entrypoint, with your existing NIP-98 `private_key`,
+`pay_invoice`, durable async `persist_preimage`, and independent issuer PEM pin:
+
+```py
+from bitcoin_stratigraphy_mcp_client import L402Nip98Transport
+async with L402Nip98Transport(private_key, pay_invoice=pay_invoice, persist_preimage=persist_preimage, expected_issuer_public_key=issuer_pin) as client:
+    await client.verify_handshake()
+    receipt = await client.notarize({"event": "agent-checkpoint"}, label="local-only")
+    print(receipt["payloadSha256"])
+```
+
+Only the RFC 8785 canonical UTF-8 SHA-256 `{hash}` reaches the existing notarize
+tool. Raw payload and label stay local; hashes are not guaranteed anonymous.
+Calendar receipts are not confirmed Bitcoin inclusion. The official MCP session,
+fresh NIP-98 authorization and existing one-retry payment contract are preserved.
+Existing `wallet_handler(L402Challenge)` callbacks and exports remain supported.
+
+`enforce_handshake=True` is the default before paid execution. Explicit `False`
+opts out for legacy/custom hosts; unreachable discovery never silently bypasses
+verification. The package exports async `verify_covenant`, `verify_tool_integrity`,
+`verify_handshake`, and typed `CovenantViolationError` / `IntegrityViolationError`.
+The full signed covenant must meet the **2100 bps** minimum and split.
+
+**Honest coverage:** server signatures authenticate **description hash bytes**
+and the **full signed covenant**, not tool names, timestamps, schemas or the
+entire manifest. Optional `expected_manifest_sha256` pins the raw manifest bytes;
+optional `expected_tool_schema_hashes` pins live unpaid `tools/list`
+JCS(inputSchema) SHA-256 hashes. A mismatch fails closed; no schema or whole
+manifest guarantee is claimed without the respective pin. Results expose
+`signatureCoverage`, `wholeManifestPinned`, `inputSchemasPinned`, and
+`independentlyPinnedIssuer`. A JWKS fetched from the same host is discovery,
+not an independent pin; boot checks cannot prevent later redeployment.
+
+`pay_invoice(bolt11, next_action)` and `l402_token` are optional convenience
+interfaces. Async `persist_preimage(payment_hash, preimage)` / `on_preimage`
+runs after proof validation and **before** the single L402 retry; failure blocks
+retry. Conflicting deterministic next-action instructions fail before wallet
+access. Unknown payment outcomes and rejected retries never authorize a second
+automatic wallet payment for that invoice within this transport lifetime.
+Without a durable hook, cached proofs are in-memory only. Keep proofs out of logs.
+
+## Framework adapters and examples
+
 **Identity-bound Streamable HTTP for enterprise AI orchestration.**
 
 `bitcoin-stratigraphy-mcp-client` adds NIP-98 Schnorr authentication and an explicit

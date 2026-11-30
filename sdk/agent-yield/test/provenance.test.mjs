@@ -5,9 +5,12 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
-  FiduciaryClient,
+  FiduciaryClient as SecureClient,
   FiduciaryTamperingError,
 } from "../dist/sdk/agent-yield/src/index.js";
+class FiduciaryClient extends SecureClient {
+  constructor(options) { super({...options,enforceHandshake:false}); }
+}
 import { json, signedFetch, serverPublicKey } from "./fixtures.mjs";
 
 for (const mode of [

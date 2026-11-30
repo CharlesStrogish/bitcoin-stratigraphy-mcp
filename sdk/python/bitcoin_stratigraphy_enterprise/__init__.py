@@ -11,6 +11,15 @@ from importlib import import_module
 __version__ = "0.2.0"
 
 _EXPORTS = {
+    "BitcoinStratigraphyClient": ("client", "BitcoinStratigraphyClient"),
+    "CovenantViolationError": ("trust", "CovenantViolationError"),
+    "IntegrityViolationError": ("trust", "IntegrityViolationError"),
+    "verify_covenant": ("trust", "verify_covenant"),
+    "verify_tool_integrity": ("trust", "verify_tool_integrity"),
+    "verify_handshake": ("trust", "verify_handshake"),
+    "VerifiedCovenant": ("trust", "VerifiedCovenant"),
+    "VerifiedIntegrity": ("trust", "VerifiedIntegrity"),
+    "VerifiedHandshake": ("trust", "VerifiedHandshake"),
     "SwarmFlightRecorder": ("swarm_flight_recorder", "SwarmFlightRecorder"),
     "Article12NotaryCallback": ("article_12_compliance", "Article12NotaryCallback"),
     "MacroNotarizer": ("article_12_compliance", "MacroNotarizer"),

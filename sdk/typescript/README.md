@@ -1,5 +1,71 @@
 # Bitcoin Stratigraphy TypeScript SDK
 
+## Verified, digest-only notarization in five lines
+
+Use an ESM Node application with your existing funded-wallet `payInvoice`,
+durable `persistPreimage`, and independently provisioned Ed25519 SPKI PEM
+`expectedIssuerPublicKey`. The callback controls whether to approve an invoice;
+this SDK does not fund a wallet or impose a spending budget for you.
+
+```ts
+import { NotaryClient } from "@bitcoin-stratigraphy/sdk";
+const client = new NotaryClient({ payInvoice, persistPreimage, expectedIssuerPublicKey });
+await client.verifyHandshake();
+const receipt = await client.notarize({ event: "agent-checkpoint" }, { label: "local-only" });
+console.log(receipt.payloadSha256);
+```
+
+`notarize` hashes RFC 8785 canonical UTF-8 JSON **locally** and sends only
+`{hash}` to the existing `proof.notarize` MCP tool. Neither payload nor label
+is transmitted. A digest can still reveal low-entropy inputs through guessing;
+“zero-PII” here means raw payloads and labels stay local, not guaranteed anonymity.
+Calendar acceptance is not confirmed Bitcoin inclusion.
+
+All existing REST/MCP exports and positional constructor arguments remain.
+The MCP constructor accepts a fourth `HandshakeOptions` argument; `StratigraphyClient`
+and the REST client accept these fields in their existing options object.
+`enforceHandshake` defaults to **true** before paid execution. Legacy/custom
+hosts lacking these discovery documents must explicitly set it to `false`;
+that disables the boot guarantees, never an automatic fallback.
+The new helpers `verifyCovenant`, `verifyToolIntegrity`, and `verifyHandshake`
+are exported from both the root and `/mcp` entrypoints. A failed handshake
+is latched for that client; create a new client after correcting trust configuration.
+
+**Exact trust coverage:** Ed25519 server signatures cover **tool description
+SHA-256 bytes only**, not tool names, timestamps, input schemas or the whole
+manifest. The full covenant is verified as detached RFC 7515 EdDSA over
+RFC 8785 JCS, with a non-relaxable **2100 bps** floor and split check.
+`verifyToolIntegrity` returns `signedDescriptionHashes`, `signatureCoverage`,
+`manifestSha256`, and `wholeManifestPinned`; the handshake also reports
+`inputSchemasPinned` and `independentlyPinnedIssuer`. These are not security,
+legal-compliance, investment-return or data-truth guarantees.
+
+Optional independent pins:
+- `expectedIssuerPublicKey`: Ed25519 SPKI PEM matching the fetched JWKS issuer.
+  Fetching a key from the same untrusted host is discovery, not independent trust.
+- `expectedManifestSha256`: SHA-256 of **raw HTTP manifest bytes**, including
+  whitespace and startup timestamp; a restart can require deliberate re-pinning.
+- `expectedToolSchemaHashes`: `{ [toolName]: sha256(JCS(inputSchema)) }`, checked
+  against live, unpaid `tools/list`. Missing tools or mismatches raise
+  `IntegrityViolationError`. Without these pins, schemas are **not** authenticated.
+
+The handshake checks a boot snapshot; it does not physically prevent redeployment.
+All declared signed descriptions must match live discovery. It does not pretend
+the 17-entry signed manifest seals every tool in the larger runtime catalog.
+
+Payments accept `l402Token: "<macaroon>:<preimage>"` **or**
+`payInvoice(bolt11, nextAction)`. Existing one-argument wallet callbacks work.
+Conflicting deterministic `next_action` instructions are rejected before payment;
+legacy L402 challenges without that field remain supported. `persistPreimage`
+(alias `onPreimage`) is awaited **after hash verification and before the retry**.
+Without a hook, only in-memory proof retention is provided by `NotaryClient` and
+the MCP client; supply durable storage for crash recovery. A failed hook blocks
+retry. Wallet uncertainty and rejected retries do not trigger a second payment
+for that invoice within the client lifetime. A rejected preconfigured token
+never silently switches to a paying wallet. No wallet preimages are logged.
+
+## Existing REST API and examples
+
 ## Licensing, IP & Enterprise Terms
 
 Created & Architected by Charles R. Strogish.

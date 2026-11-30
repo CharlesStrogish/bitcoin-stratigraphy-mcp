@@ -16,9 +16,15 @@ import httpx
 from bitcoin_stratigraphy_mcp_client import (
     DEFAULT_MCP_URL,
     L402Challenge,
-    L402Nip98Transport,
+    L402Nip98Transport as SecureTransport,
     PaymentError,
 )
+
+
+class L402Nip98Transport(SecureTransport):
+    """Legacy transport fixtures explicitly isolate their original wire checks."""
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **{**kwargs, "enforce_handshake": False})
 
 KEY = "00" * 31 + "01"
 PREIMAGE = "ab" * 32

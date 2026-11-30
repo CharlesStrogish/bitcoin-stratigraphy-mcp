@@ -1,14 +1,16 @@
 # Bitcoin Stratigraphy MCP client SDK
 
-Small, zero-required-dependency MCP clients with generic tool calls and typed
+Existing Node and Python MCP clients with generic tool calls and typed
 convenience methods. The platform supports 19 MCP tools at full capacity,
 including `payment.get_escrow` and the host-enabled `clearing.*` namespace;
 discover the connected host's enabled catalog with `listTools`/`list_tools`
 (`tools/list` on the wire) rather than treating this guide as the catalog.
 Production clearing settlement and payouts remain disabled.
 TypeScript uses built-in `fetch` and Web Crypto APIs (Node 18+).
-Python uses the standard library, or `urllib3` automatically if already
-installed. Free discovery needs no wallet. The L402 examples below use a
+Python's synchronous transport uses the standard library, or `urllib3` when
+installed; default-on trust verification additionally requires the existing
+enterprise package's declared `cryptography` and `rfc8785` dependencies.
+Free discovery needs no wallet. The L402 examples below use a
 Lightning wallet callback that **pays the challenged BOLT11 invoice and returns
 its real 32-byte hex preimage**. For an ordinary Lightning preimage, the clients
 check the challenge hash and do not pay again after a rejected retry.

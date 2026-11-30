@@ -5,7 +5,12 @@ import assert from "node:assert/strict";
 import { mkdtemp, rm, readFile, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { withFiduciaryYield, FiduciaryClient } from "../dist/sdk/agent-yield/src/index.js";
+import { withFiduciaryYield as secureWithYield, FiduciaryClient as SecureClient } from "../dist/sdk/agent-yield/src/index.js";
+// Legacy router fixtures isolate transport; handshake has dedicated signed tests.
+const withFiduciaryYield = config => secureWithYield({...config,fiduciary:{...config.fiduciary,enforceHandshake:false}});
+class FiduciaryClient extends SecureClient {
+  constructor(options) { super({...options,enforceHandshake:false}); }
+}
 import { preimage, hash, invoice, json, signedFetch, serverPublicKey } from "./fixtures.mjs";
 
 const catalog = [
@@ -140,6 +145,26 @@ test("budget overflow fails before wallet I/O", async t => {
   const agent = await withFiduciaryYield(s.config);
   await assert.rejects(agent.fiduciary.callTool("proof.verify"), /SPENDING_LIMIT_EXCEEDED/);
   assert.equal(s.counts().payments, 0);
+});
+
+test("SDK persists the exact payment proof before the durable router retries", async t => {
+  const s = await setup(t);
+  const events = [];
+  const native = s.config.fiduciary.fetch;
+  s.config.fiduciary.persistPreimage = async (hash, preimage) => {
+    assert.equal(hash.length, 64); assert.equal(preimage.length, 64); events.push("persist");
+  };
+  s.config.fiduciary.fetch = async (input, init) => {
+    const request = new Request(input, init);
+    if (request.headers.get("Authorization")?.startsWith("L402 ")) {
+      assert.deepEqual(events, ["persist"]); events.push("retry");
+    }
+    return native(request);
+  };
+  const agent = await withFiduciaryYield(s.config);
+  await agent.fiduciary.callTool("proof.verify", {proof:"example"});
+  assert.deepEqual(events, ["persist", "retry"]);
+  assert.equal(s.counts().payments, 1);
 });
 
 for (const [options, error, count] of [

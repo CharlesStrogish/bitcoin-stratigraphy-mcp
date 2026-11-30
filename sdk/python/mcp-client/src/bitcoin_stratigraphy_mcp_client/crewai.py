@@ -206,6 +206,7 @@ class CrewAISwarmTools:
         endpoint: str = DEFAULT_MCP_URL,
         wallet_timeout: float = 120.0,
         transport: httpx.AsyncBaseTransport | None = None,
+        **trust_options: Any,
     ) -> None:
         self._transport = _CrewAITransport(
             private_key,
@@ -213,6 +214,7 @@ class CrewAISwarmTools:
             endpoint=endpoint,
             wallet_timeout=wallet_timeout,
             transport=transport,
+            **trust_options,
         )
         self._stack: ExitStack | None = None
         self._portal: BlockingPortal | None = None

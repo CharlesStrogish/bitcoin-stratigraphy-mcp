@@ -5,12 +5,17 @@
  * Each paid tool call has its own path-bound, single-use credential; do not cache it.
  */
 import { withInvoicePow } from "./invoice-pow.js";
+import { canonicalJson, sha256, verifyHandshake, type VerifiedHandshake } from "./src/trust.js";
+import { parseNextAction, persistProof, type HandshakeOptions, type L402NextAction } from "./src/notary.js";
+export * from "./src/trust.js";
+export { NotaryClient } from "./src/notary.js";
+export type { HandshakeOptions, L402NextAction } from "./src/notary.js";
 export const DEFAULT_MCP_SERVER_URL = "https://bitcoinstratigraphy.com/mcp";
 
 export type WalletPayment =
   string | { preimage: string } | { payment_preimage: string };
 /** Return a 32-byte Lightning preimage, or a CoinOS internal-payment UUID for server-side verification. */
-export type WalletHandler = (invoice: string) => Promise<WalletPayment>;
+export type WalletHandler = (invoice: string, nextAction?: L402NextAction) => Promise<WalletPayment>;
 
 export type X402PaymentRequirements = {
   scheme: "exact";
@@ -34,7 +39,7 @@ export type X402PaymentTerms = {
 };
 /** Agent signer returns the base64-encoded x402 PAYMENT-SIGNATURE envelope. */
 export type X402WalletHandler = (terms: X402PaymentTerms) => Promise<string>;
-export type StratigraphyClientOptions = {
+export type StratigraphyClientOptions = HandshakeOptions & {
   /** Optional legacy Lightning/CoinOS wallet, used for L402 challenges. */
   wallet?: WalletHandler;
   /** Agent signer used for x402 v2 exact payments. */
@@ -331,7 +336,7 @@ export type McpListedTool = {
   outputSchema?: Record<string, unknown>;
 };
 
-type Challenge = { macaroon: string; invoice: string; payment_hash: string };
+type Challenge = { macaroon: string; invoice: string; payment_hash: string; nextAction?: L402NextAction };
 type RpcResponse<T> = {
   jsonrpc: string;
   id: number;
@@ -341,12 +346,15 @@ type RpcResponse<T> = {
 
 export class BitcoinStratigraphyClient {
   private nextId = 0;
+  private handshake?: Promise<VerifiedHandshake>;
+  private readonly proofs = new Map<string, {binding:string;proof:Promise<string>}>();
   protected readonly serverUrl: string;
 
   constructor(
     serverUrl: string = DEFAULT_MCP_SERVER_URL,
     protected readonly wallet?: WalletHandler,
     protected readonly fetcher: typeof fetch = globalThis.fetch,
+    protected readonly trustOptions: HandshakeOptions = {},
   ) {
     this.fetcher = withInvoicePow(fetcher);
     const url = new URL(serverUrl);
@@ -354,6 +362,17 @@ export class BitcoinStratigraphyClient {
       throw new Error("MCP server URL must use HTTP or HTTPS");
     }
     this.serverUrl = url.toString();
+  }
+
+  verifyHandshake(): Promise<VerifiedHandshake> {
+    return this.handshake ??= verifyHandshake({...this.trustOptions,baseUrl:this.serverUrl,
+      fetcher:this.fetcher,listTools:()=>this.listTools()});
+  }
+
+  async notarize(payload: unknown, options: {label?:string} = {}) {
+    const hash = sha256(canonicalJson(payload));
+    const result = await this.callTool("proof.notarize", {hash});
+    return {result,payloadSha256:hash,...(options.label===undefined?{}:{localLabel:options.label})};
   }
 
   async listTools(): Promise<McpListedTool[]> {
@@ -455,6 +474,7 @@ export class BitcoinStratigraphyClient {
     method: string,
     params?: Record<string, unknown>,
   ): Promise<T> {
+    if (method === "tools/call" && this.trustOptions.enforceHandshake !== false) await this.verifyHandshake();
     const id = ++this.nextId;
     const body = JSON.stringify({
       jsonrpc: "2.0",
@@ -475,8 +495,9 @@ export class BitcoinStratigraphyClient {
         redirect: "error",
       });
 
-    let response = await send();
+    let response = await send(this.trustOptions.l402Token ? `L402 ${this.trustOptions.l402Token}` : undefined);
     if (response.status === 402) {
+      if (method !== "tools/call") throw new Error("Refusing payment for MCP discovery");
       response = await this.retryL402(response, method, send);
     }
     return parseRpcResponse<T>(response, id);
@@ -487,12 +508,20 @@ export class BitcoinStratigraphyClient {
     method: string,
     send: (authorization?: string) => Promise<Response>,
   ): Promise<Response> {
-    const challenge = await parseChallenge(response);
-    if (!this.wallet)
+    if (this.trustOptions.l402Token) throw new Error("Preconfigured L402 token rejected; not paying automatically");
+    const challenge = await parseChallenge(response, this.serverUrl);
+    const wallet = this.trustOptions.payInvoice ?? this.wallet;
+    if (!wallet)
       throw new Error(
         `L402 payment required for ${method}; provide a wallet callback`,
       );
-    const paid = await this.wallet(challenge.invoice);
+    const binding = JSON.stringify([challenge.invoice,challenge.macaroon]);
+    const hash = challenge.payment_hash.toLowerCase();
+    let prior = this.proofs.get(hash);
+    if (prior && prior.binding !== binding) throw new Error("Payment hash rebound");
+    if (!prior) {
+    const proof = Promise.resolve().then(async () => {
+    const paid = await wallet(challenge.invoice,challenge.nextAction);
     const preimage =
       typeof paid === "string"
         ? paid
@@ -517,9 +546,12 @@ export class BitcoinStratigraphyClient {
         "Wallet did not return a 32-byte hex payment preimage or CoinOS payment reference",
       );
     }
-    response = await send(
-      `L402 ${challenge.macaroon}:${preimage.toLowerCase()}`,
-    );
+    await persistProof(this.trustOptions,hash,preimage.toLowerCase());
+    return preimage.toLowerCase();
+    });
+    prior={binding,proof};this.proofs.set(hash,prior);
+    }
+    response = await send(`L402 ${challenge.macaroon}:${await prior.proof}`);
     if (response.status === 402)
       throw new Error("L402 payment was rejected; not paying again");
     return response;
@@ -539,7 +571,7 @@ export class StratigraphyClient extends BitcoinStratigraphyClient {
     serverUrl: string = DEFAULT_MCP_SERVER_URL,
     options: StratigraphyClientOptions = {},
   ) {
-    super(serverUrl, options.wallet, options.fetcher);
+    super(serverUrl, options.wallet, options.fetcher, options);
     this.x402Wallet = options.x402Wallet;
     if (options.maxPaymentMicroUsdc !== undefined) {
       const cap = String(options.maxPaymentMicroUsdc);
@@ -558,6 +590,7 @@ export class StratigraphyClient extends BitcoinStratigraphyClient {
     method: string,
     params?: Record<string, unknown>,
   ): Promise<T> {
+    if (method === "tools/call" && this.trustOptions.enforceHandshake !== false) await this.verifyHandshake();
     const id = ++this.nextStratigraphyId;
     const body = JSON.stringify({
       jsonrpc: "2.0",
@@ -574,7 +607,7 @@ export class StratigraphyClient extends BitcoinStratigraphyClient {
           "MCP-Protocol-Version": "2025-03-26",
           ...(paymentSignature
             ? { "PAYMENT-SIGNATURE": paymentSignature }
-            : {}),
+            : this.trustOptions.l402Token ? { Authorization: `L402 ${this.trustOptions.l402Token}` } : {}),
         },
         body,
         redirect: "error",
@@ -582,6 +615,8 @@ export class StratigraphyClient extends BitcoinStratigraphyClient {
 
     let response = await send();
     if (response.status === 402) {
+      if (method !== "tools/call") throw new Error("Refusing payment for MCP discovery");
+      if (this.trustOptions.l402Token) throw new Error("Preconfigured L402 token rejected; not paying automatically");
       const requiredHeader = response.headers.get("PAYMENT-REQUIRED");
       if (requiredHeader !== null && this.x402Wallet) {
         const terms = parseX402Requirements(
@@ -594,7 +629,7 @@ export class StratigraphyClient extends BitcoinStratigraphyClient {
         response = await send(signature);
         if (response.status === 402)
           throw new Error("x402 payment was rejected; not paying again");
-      } else if (this.wallet) {
+      } else if (this.wallet || this.trustOptions.payInvoice) {
         response = await this.retryL402(response, method, (authorization) => {
           // Use the standard Authorization header for the backward-compatible L402 retry.
           return this.fetcher(this.serverUrl, {
@@ -824,7 +859,7 @@ async function parseRpcResponse<T>(response: Response, id: number): Promise<T> {
   return envelope.result;
 }
 
-async function parseChallenge(response: Response): Promise<Challenge> {
+async function parseChallenge(response: Response, url: string): Promise<Challenge> {
   const header = response.headers.get("WWW-Authenticate") ?? "";
   const match =
     /^L402\s+macaroon="([^"\r\n]+)",\s*invoice="([^"\r\n]+)"$/i.exec(header);
@@ -832,7 +867,8 @@ async function parseChallenge(response: Response): Promise<Challenge> {
     throw new Error(
       "HTTP 402 did not include an L402 WWW-Authenticate challenge",
     );
-  const body = (await response.json()) as Partial<Challenge>;
+  const raw = await response.json() as any;
+  const body = (raw?.error?.data ?? raw) as Partial<Challenge>;
   if (
     body.macaroon !== match[1] ||
     body.invoice !== match[2] ||
@@ -841,5 +877,5 @@ async function parseChallenge(response: Response): Promise<Challenge> {
   ) {
     throw new Error("Invalid or conflicting L402 challenge");
   }
-  return body as Challenge;
+  return {...body, nextAction:parseNextAction(raw,body as Challenge,url,"POST")} as Challenge;
 }

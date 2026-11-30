@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Charles R. Strogish. All Rights Reserved.
 # Dual-licensed under AGPLv3 and Commercial terms.
-"""Zero-required-dependency MCP client; uses urllib3 when available, otherwise stdlib."""
+"""Synchronous MCP transport with lazy cryptographic boot verification."""
 
 from __future__ import annotations
 
@@ -13,6 +13,11 @@ import urllib.error
 import urllib.request
 from typing import Any, Callable, Mapping
 from urllib.parse import urlsplit
+import threading
+from .trust import (
+    CovenantViolationError, IntegrityViolationError, canonical_bytes,
+    verify_covenant, verify_tool_integrity, verify_handshake, parse_next_action,
+)
 
 try:
     import urllib3
@@ -43,11 +48,41 @@ class BitcoinStratigraphyClient:
         wallet: WalletHandler | None = None,
         timeout: float = 30.0,
         headers: Mapping[str, str] | None = None,
+        *,
+        enforce_handshake: bool = True,
+        expected_issuer_public_key: str | None = None,
+        expected_manifest_sha256: str | None = None,
+        expected_tool_schema_hashes: dict[str, str] | None = None,
+        min_yield_bps: int = 2100,
+        l402_token: str | None = None,
+        pay_invoice: Callable[..., Any] | None = None,
+        persist_preimage: Callable[[str, str], None] | None = None,
+        on_preimage: Callable[[str, str], None] | None = None,
+        fetch_document: Callable[[str], bytes] | None = None,
     ) -> None:
         if urlsplit(server_url).scheme not in ("http", "https"):
             raise ValueError("MCP server URL must use HTTP or HTTPS")
         self.server_url = server_url
         self.wallet = wallet
+        self.enforce_handshake = enforce_handshake
+        self.l402_token = l402_token
+        if l402_token is not None and not re.fullmatch(r"[^\s:]+:[0-9a-fA-F]{64}", l402_token):
+            raise ValueError("l402_token must be <macaroon>:<32-byte-hex-preimage>")
+        self.pay_invoice = pay_invoice
+        self.persist_preimage = persist_preimage
+        self.on_preimage = on_preimage
+        self._trust_options = {
+            "base_url": server_url, "min_yield_bps": min_yield_bps,
+            "expected_issuer_public_key": expected_issuer_public_key,
+            "expected_manifest_sha256": expected_manifest_sha256,
+            "expected_tool_schema_hashes": dict(expected_tool_schema_hashes or {}),
+            "fetch_document": fetch_document,
+        }
+        self._verified_handshake = None
+        self._handshake_error = None
+        self._trust_lock = threading.RLock()
+        self._payment_lock = threading.RLock()
+        self._payment_proofs = {}
         self.timeout = timeout
         self.headers = dict(headers or {})
         for name, value in self.headers.items():
@@ -71,6 +106,24 @@ class BitcoinStratigraphyClient:
         if not isinstance(tools, list):
             raise ValueError("Invalid MCP tools/list response")
         return tools
+
+    def verify_handshake(self) -> dict[str, Any]:
+        with self._trust_lock:
+            if self._handshake_error is not None:
+                raise self._handshake_error
+            if self._verified_handshake is None:
+                try:
+                    self._verified_handshake = verify_handshake(
+                        **self._trust_options, list_tools=self.list_tools)
+                except Exception as exc:
+                    self._handshake_error = exc
+                    raise
+            return self._verified_handshake
+
+    def notarize(self, payload: Any, *, label: str | None = None) -> dict[str, Any]:
+        digest = hashlib.sha256(canonical_bytes(payload)).hexdigest()
+        result = self.call_tool("proof.notarize", {"hash": digest})
+        return {"result": result, "payloadSha256": digest, "localLabel": label}
 
     def call_tool(self, name: str, arguments: Mapping[str, Any]) -> dict[str, Any]:
         result = self._request(
@@ -193,13 +246,16 @@ class BitcoinStratigraphyClient:
         )
 
     def _request(self, method: str, params: Mapping[str, Any] | None = None) -> Any:
+        if method == "tools/call" and self.enforce_handshake:
+            self.verify_handshake()
         self._next_id += 1
         request_id = self._next_id
         body: dict[str, Any] = {"jsonrpc": "2.0", "id": request_id, "method": method}
         if params is not None:
             body["params"] = dict(params)
         encoded = json.dumps(body, separators=(",", ":")).encode("utf-8")
-        status, headers, data = self._send(encoded)
+        initial_auth = f"L402 {self.l402_token}" if self.l402_token and method == "tools/call" else None
+        status, headers, data = self._send(encoded, initial_auth)
         if status == 400:
             try:
                 failure = json.loads(data)
@@ -217,23 +273,44 @@ class BitcoinStratigraphyClient:
                 proof_headers = self._solve_invoice_pow(pow_challenge)
                 status, headers, data = self._send(encoded, proof_headers=proof_headers)
         if status == 402:
+            if method != "tools/call":
+                raise RuntimeError("Refusing payment for MCP discovery")
+            if self.l402_token:
+                raise RuntimeError("Preconfigured L402 token rejected; not paying automatically")
             macaroon, invoice, payment_hash = self._parse_challenge(headers, data)
-            if self.wallet is None:
+            raw = json.loads(data)
+            action = parse_next_action(raw.get("error", {}).get("data", raw), macaroon, invoice,
+                                       payment_hash, urlsplit(self.server_url).path)
+            if self.wallet is None and self.pay_invoice is None:
                 raise RuntimeError(
                     f"L402 payment required for {method}; provide a wallet callback"
                 )
-            paid = self.wallet(invoice)
-            if isinstance(paid, str):
-                preimage = paid
-            elif isinstance(paid, Mapping):
-                preimage = paid.get("preimage") or paid.get("payment_preimage")
-            else:
-                preimage = None
-            if not isinstance(preimage, str) or not _PREIMAGE.fullmatch(preimage):
-                raise ValueError("Wallet did not return a 32-byte hex payment preimage")
-            digest = hashlib.sha256(bytes.fromhex(preimage)).hexdigest()
-            if digest != payment_hash.lower():
-                raise ValueError("Wallet preimage does not match the L402 payment hash")
+            with self._payment_lock:
+                prior = self._payment_proofs.get(payment_hash.lower())
+                if prior is not None:
+                    if prior[0] != (macaroon, invoice) or prior[1] is None:
+                        raise RuntimeError("Payment is uncertain or rebound; refusing to pay again")
+                    preimage = prior[1]
+                else:
+                    self._payment_proofs[payment_hash.lower()] = ((macaroon, invoice), None)
+                    paid = self.pay_invoice(invoice, action) if self.pay_invoice else self.wallet(invoice)
+                    if isinstance(paid, str):
+                        preimage = paid
+                    elif isinstance(paid, Mapping):
+                        preimage = paid.get("preimage") or paid.get("payment_preimage")
+                    else:
+                        preimage = None
+                    if not isinstance(preimage, str) or not _PREIMAGE.fullmatch(preimage):
+                        raise ValueError("Wallet did not return a 32-byte hex payment preimage")
+                    digest = hashlib.sha256(bytes.fromhex(preimage)).hexdigest()
+                    if digest != payment_hash.lower():
+                        raise ValueError("Wallet preimage does not match the L402 payment hash")
+                    preimage = preimage.lower()
+                    if self.persist_preimage:
+                        self.persist_preimage(payment_hash.lower(), preimage)
+                    if self.on_preimage and self.on_preimage is not self.persist_preimage:
+                        self.on_preimage(payment_hash.lower(), preimage)
+                    self._payment_proofs[payment_hash.lower()] = ((macaroon, invoice), preimage)
             status, _, data = self._send(encoded, f"L402 {macaroon}:{preimage.lower()}")
             if status == 402:
                 raise RuntimeError("L402 payment was rejected; not paying again")
@@ -279,6 +356,8 @@ class BitcoinStratigraphyClient:
             body = json.loads(data)
         except (ValueError, UnicodeDecodeError) as exc:
             raise ValueError("Invalid L402 challenge JSON") from exc
+        if isinstance(body, dict) and isinstance(body.get("error"), dict):
+            body = body["error"].get("data")
         if (
             not isinstance(body, dict)
             or body.get("macaroon") != match[1]
@@ -367,4 +446,6 @@ class BitcoinStratigraphyClient:
             return response.status, dict(response.headers), response.read()
 
 
-__all__ = ["BitcoinStratigraphyClient", "DEFAULT_MCP_SERVER_URL", "WalletHandler"]
+__all__ = ["BitcoinStratigraphyClient", "DEFAULT_MCP_SERVER_URL", "WalletHandler",
+           "CovenantViolationError", "IntegrityViolationError", "verify_covenant",
+           "verify_tool_integrity", "verify_handshake"]

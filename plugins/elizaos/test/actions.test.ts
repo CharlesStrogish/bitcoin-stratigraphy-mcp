@@ -11,6 +11,7 @@ import {
   verifyProofAction,
 } from "../src/index.js";
 import { rememberTelemetry } from "../src/provider.js";
+import { withSignedDiscovery } from "../../../sdk/typescript/signed-discovery.fixture.js";
 
 const preimage = "11".repeat(32);
 const hash = createHash("sha256")
@@ -56,11 +57,11 @@ function message(text: string, input?: Record<string, unknown>): Memory {
   return { content: { text, ...(input ? { input } : {}) } } as Memory;
 }
 
-function rpc(result: unknown) {
+function rpc(result: unknown, id: unknown = 1) {
   return new Response(
     JSON.stringify({
       jsonrpc: "2.0",
-      id: 1,
+      id,
       result: { structuredContent: result },
     }),
     { status: 200 },
@@ -166,7 +167,7 @@ test("telemetry pays through the runtime wallet and returns an ElizaOS action re
     responses.push(content.text ?? "");
     return [];
   };
-  globalThis.fetch = (async (_url, init) => {
+  globalThis.fetch = withSignedDiscovery(async (_url, init) => {
     const headers = init?.headers as Record<string, string>;
     sent.push({
       body: String(init?.body),
@@ -184,8 +185,8 @@ test("telemetry pays through the runtime wallet and returns an ElizaOS action re
               quantitative_alpha: { target_multiplier: 125.83 },
             },
           ],
-        });
-  }) as typeof fetch;
+        }, JSON.parse(String(init?.body)).id);
+  });
   try {
     const agent = runtime(async (requestedInvoice) => {
       assert.equal(requestedInvoice, invoice);
@@ -241,14 +242,14 @@ test("telemetry pays through the runtime wallet and returns an ElizaOS action re
 test("proof verification uses structured input and does not claim invalid proofs are valid", async () => {
   const originalFetch = globalThis.fetch;
   const sent: unknown[] = [];
-  globalThis.fetch = (async (_url, init) => {
+  globalThis.fetch = withSignedDiscovery(async (_url, init) => {
     sent.push(JSON.parse(String(init?.body)));
     return rpc({
       valid: false,
       verifiedAt: "2026-09-24T00:00:00Z",
       computationTimeMs: 2,
-    });
-  }) as typeof fetch;
+    }, JSON.parse(String(init?.body)).id);
+  });
   try {
     const input = {
       proof: "encoded",
@@ -312,7 +313,7 @@ test("malformed proof and undated mesh requests fail before paying", async () =>
 test("mesh action sends only the canonical date selector", async () => {
   const originalFetch = globalThis.fetch;
   let params: unknown;
-  globalThis.fetch = (async (_url, init) => {
+  globalThis.fetch = withSignedDiscovery(async (_url, init) => {
     params = JSON.parse(String(init?.body)).params;
     return rpc({
       signalType: "telemetry_snapshot",
@@ -322,8 +323,8 @@ test("mesh action sends only the canonical date selector", async () => {
       quorumThreshold: 2,
       merkleRoot: "cd".repeat(32),
       networkId: "mainnet",
-    });
-  }) as typeof fetch;
+    }, JSON.parse(String(init?.body)).id);
+  });
   try {
     const result = await broadcastMeshAction.handler(
       runtime(async () => preimage),

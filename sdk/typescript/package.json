@@ -31,7 +31,7 @@
     "build": "tsc -b && tsc -p tsconfig.mcp.json",
     "prepare": "pnpm run build",
     "prepack": "pnpm run build",
-    "test": "tsx --test ../../tests/unit/sdk.test.ts client.test.ts",
+    "test": "tsx --test ../../tests/unit/sdk.test.ts client.test.ts security.test.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.mcp.json --noEmit"
   },
   "devDependencies": {

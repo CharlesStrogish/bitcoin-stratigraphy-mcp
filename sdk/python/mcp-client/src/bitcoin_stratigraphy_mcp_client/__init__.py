@@ -3,6 +3,8 @@
 """Client-only authentication and payments for standard MCP Streamable HTTP."""
 
 from .nip98 import Nip98Signer
+from .trust import (CovenantViolationError, IntegrityViolationError, VerifiedCovenant, VerifiedIntegrity, VerifiedHandshake,
+                    verify_covenant, verify_tool_integrity, verify_handshake)
 from .transport import (
     DEFAULT_MCP_URL,
     L402Challenge,
@@ -12,6 +14,8 @@ from .transport import (
 )
 
 __all__ = [
+    "CovenantViolationError", "IntegrityViolationError", "VerifiedCovenant", "VerifiedIntegrity", "VerifiedHandshake",
+    "verify_covenant", "verify_tool_integrity", "verify_handshake",
     "DEFAULT_MCP_URL",
     "L402Challenge",
     "L402Nip98Transport",

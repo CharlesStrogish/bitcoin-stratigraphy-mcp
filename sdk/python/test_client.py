@@ -9,7 +9,14 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from sdk.python.client import BitcoinStratigraphyClient
+from sdk.python.client import BitcoinStratigraphyClient as SecureClient
+from sdk.python.test_security import TrustTests, AsyncTrustTests
+
+
+class BitcoinStratigraphyClient(SecureClient):
+    """Legacy payment fixtures opt out explicitly; signed boot has separate tests."""
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **{**kwargs, "enforce_handshake": False})
 
 
 PREIMAGE = "11" * 32

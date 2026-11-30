@@ -1,5 +1,51 @@
 # @bitcoinstratigraphy/agent-yield
 
+## Verified, digest-only notarization in five lines
+
+With your existing `wallet`, independent payload `serverPublicKey`, and
+independently provisioned issuer SPKI PEM `expectedIssuerPublicKey`:
+
+```ts
+import { FiduciaryClient } from "@bitcoinstratigraphy/agent-yield";
+const client = new FiduciaryClient({ wallet, serverPublicKey, expectedIssuerPublicKey, maxPaymentSats: 250, maxTotalSats: 1000 });
+await client.verifyHandshake();
+const receipt = await client.notarize({ event: "agent-checkpoint" }, { label: "local-only" });
+await client.drain();
+```
+
+Only RFC 8785 canonical UTF-8 SHA-256 `{hash}` is sent to `proof.notarize`;
+the raw payload and label stay local. Hashes are not guaranteed anonymous
+(especially for guessable payloads). An OTS calendar receipt is not confirmed
+Bitcoin inclusion. Existing durable spending reservations and receipt/payout
+verification remain unchanged. `serverPublicKey` authenticates payload receipts;
+do not replace it with the separate discovery issuer pin.
+
+`enforceHandshake` defaults to **true** before paid execution, including raw
+client `fetch`. Explicit `false` is a legacy/custom-host opt-out, not a silent
+fallback. The shared `verifyCovenant`, `verifyToolIntegrity`, and `verifyHandshake`
+helpers and `CovenantViolationError` / `IntegrityViolationError` are exported.
+The non-relaxable covenant floor is **2100 bps**.
+
+**Coverage is explicit:** manifest signatures cover tool **description hash
+bytes**, not names, schemas, timestamps or the entire document. The **full
+covenant** has a verified detached JCS/EdDSA signature. Optional
+`expectedManifestSha256` pins the raw HTTP manifest bytes; optional
+`expectedToolSchemaHashes` pins each selected live `tools/list` input schema's
+JCS SHA-256. Mismatch fails closed. No schema/whole-manifest guarantee is claimed
+without the respective caller pins. Verification results report
+`signatureCoverage`, `wholeManifestPinned`, `inputSchemasPinned`, and
+`independentlyPinnedIssuer`. This is a boot snapshot, not prevention of operator
+redeployment, proof of data truth, or guaranteed financial returns.
+
+An optional `persistPreimage(paymentHash, preimage)` / `onPreimage` hook is
+awaited before the paid retry, in addition to the existing durable router
+storage. Hook failure blocks retry. Deterministic `next_action` payment and retry
+fields are checked before wallet access; `payInvoice(bolt11, nextAction)` can
+also be supplied in options. A preconfigured `l402Token` is supported; rejection
+does not authorize a fallback wallet payment. Keep proofs out of logs.
+
+## Agent integration and spending controls
+
 Node.js 22+ / TypeScript middleware for Bitcoin Stratigraphy's Central Bank.
 The package ships the existing Fiduciary Router payment core, not a second
 implementation: signed BOLT11 validation, durable invoice-bound tokens,

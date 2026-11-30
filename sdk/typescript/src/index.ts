@@ -1,6 +1,10 @@
 // Copyright (c) 2026 Charles R. Strogish. All Rights Reserved.
 // Dual-licensed under AGPLv3 and Commercial terms.
 import { Buffer } from "node:buffer";
+import { verifyHandshake, type VerifiedHandshake } from "./trust.js";
+import { NotaryClient, persistProof, type HandshakeOptions } from "./notary.js";
+export * from "./trust.js";
+export * from "./notary.js";
 export type SubscriptionTier = "1-day" | "30-day";
 export type AgentTier = "STANDARD" | "VIP" | "SWARM";
 export type SettlementAsset = "btc-lightning" | "l-btc" | "taproot-assets";
@@ -242,7 +246,7 @@ export type StreamSubscription = {
   readonly closed: boolean;
 };
 
-export type BitcoinStratigraphyClientOptions = {
+export type BitcoinStratigraphyClientOptions = HandshakeOptions & {
   baseUrl: string;
   wallet: L402WalletAdapter;
   tier?: SubscriptionTier;
@@ -290,6 +294,10 @@ type L402Challenge = {
 };
 
 export class BitcoinStratigraphyClient {
+  private handshake?: Promise<VerifiedHandshake>;
+  private readonly trustOptions: BitcoinStratigraphyClientOptions;
+  private notary?: NotaryClient;
+  private readonly attemptedPayments = new Map<string,Promise<CachedL402Credential>>();
   private readonly baseUrl: string;
   private readonly wallet: L402WalletAdapter;
   private readonly tier: SubscriptionTier;
@@ -307,6 +315,9 @@ export class BitcoinStratigraphyClient {
   private paymentInFlight?: Promise<CachedL402Credential>;
 
   constructor(options: BitcoinStratigraphyClientOptions) {
+    this.trustOptions = {...options};
+    if (options.l402Token !== undefined && !/^[^\s:]+:[0-9a-fA-F]{64}$/.test(options.l402Token))
+      throw new Error("l402Token must be <macaroon>:<32-byte-hex-preimage>");
     this.baseUrl = options.baseUrl.replace(/\/+$/, "");
     this.wallet = options.wallet;
     this.tier = options.tier ?? "1-day";
@@ -327,6 +338,16 @@ export class BitcoinStratigraphyClient {
 
   async getCost(): Promise<CostDiscovery> {
     return this.fetchJson<CostDiscovery>("/api/v1/cost");
+  }
+
+  verifyHandshake(): Promise<VerifiedHandshake> {
+    return this.handshake ??= verifyHandshake({...this.trustOptions,baseUrl:this.baseUrl,fetcher:this.fetcher});
+  }
+
+  notarize(payload: unknown, options: {label?:string} = {}) {
+    this.notary ??= new NotaryClient({...this.trustOptions,baseUrl:this.baseUrl,fetcher:this.fetcher,
+      payInvoice:this.trustOptions.payInvoice ?? (invoice=>this.wallet.payInvoice(invoice))});
+    return this.notary.notarize(payload,options);
   }
 
   async getLatest(): Promise<PaidStratigraphyResponse> {
@@ -476,6 +497,14 @@ export class BitcoinStratigraphyClient {
     path: string,
     signal?: AbortSignal,
   ): Promise<Response> {
+    if (this.trustOptions.enforceHandshake !== false) await this.verifyHandshake();
+    if (this.trustOptions.l402Token) {
+      const response = await this.fetcher(`${this.baseUrl}${path}`, {
+        headers: {...await this.requestHeaders(path),Authorization:`L402 ${this.trustOptions.l402Token}`},signal,
+      });
+      if (!response.ok) throw await httpError(response);
+      return response;
+    }
     let credential = this.currentCredential();
     let sentAuthorization = credential
       ? this.authorization(credential)
@@ -535,6 +564,9 @@ export class BitcoinStratigraphyClient {
     ) {
       throw new Error(`L402 challenge did not include tier ${this.tier}`);
     }
+    const attemptKey = selected.payment_hash.toLowerCase();
+    const prior = this.attemptedPayments.get(attemptKey);
+    if (prior) return prior;
     this.paymentInFlight = this.wallet
       .payInvoice(selected.invoice)
       .then(async (result) => {
@@ -561,12 +593,14 @@ export class BitcoinStratigraphyClient {
           tier: selected.tier,
           paymentAsset: selected.payment_asset,
         };
+        await persistProof(this.trustOptions, selected.payment_hash.toLowerCase(), preimage);
         this.credentials.set(this.credentialKey(), credential);
         return credential;
       })
       .finally(() => {
         this.paymentInFlight = undefined;
       });
+    this.attemptedPayments.set(attemptKey,this.paymentInFlight);
     return this.paymentInFlight;
   }
 

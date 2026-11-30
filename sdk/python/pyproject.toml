@@ -11,6 +11,7 @@ requires-python = ">=3.10"
 license = "AGPL-3.0-only OR LicenseRef-Commercial"
 license-files = ["LICENSE.md"]
 dependencies = [
+  "rfc8785>=0.1.4,<0.2",
   "cryptography>=50.0.2,<51",
   "opentimestamps==0.4.5",
   "opentimestamps-client>=0.7.2,<0.8",

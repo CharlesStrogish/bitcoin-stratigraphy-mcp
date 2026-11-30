@@ -5,10 +5,23 @@ import { withInvoicePow } from "./invoice-pow";
 import { createHash } from "node:crypto";
 import { test } from "node:test";
 import {
-  BitcoinStratigraphyClient,
-  StratigraphyClient,
+  BitcoinStratigraphyClient as SecureMcpClient,
+  StratigraphyClient as SecureStratigraphyClient,
   type X402PaymentTerms,
 } from "./client.js";
+
+// These existing wire/payment regressions intentionally isolate legacy transport.
+// Default-on handshake and real signed discovery are covered in security.test.ts.
+class BitcoinStratigraphyClient extends SecureMcpClient {
+  constructor(url?: string, wallet?: ConstructorParameters<typeof SecureMcpClient>[1], fetcher?: typeof fetch) {
+    super(url,wallet,fetcher,{enforceHandshake:false});
+  }
+}
+class StratigraphyClient extends SecureStratigraphyClient {
+  constructor(url?: string, options: ConstructorParameters<typeof SecureStratigraphyClient>[1] = {}) {
+    super(url,{...options,enforceHandshake:false});
+  }
+}
 
 const preimage = "11".repeat(32);
 const paymentHash = createHash("sha256")

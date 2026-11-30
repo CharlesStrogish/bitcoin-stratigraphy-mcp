@@ -285,9 +285,18 @@ class B2BSettlementTests(unittest.TestCase):
         thread.start()
         try:
             token = "L402 synthetic-macaroon:" + "01" * 32
-            adapter = PrepaidMacroNotarizer(
-                token, f"http://127.0.0.1:{server.server_port}/mcp"
-            )
+            from sdk.python.client import BitcoinStratigraphyClient
+            # Preserve the original offline transport test independently of the
+            # new default-on signed-discovery gate.
+            with patch(
+                "cookbooks.b2b_settlement.BitcoinStratigraphyClient",
+                side_effect=lambda *args, **kwargs: BitcoinStratigraphyClient(
+                    *args, **kwargs, enforce_handshake=False
+                ),
+            ):
+                adapter = PrepaidMacroNotarizer(
+                    token, f"http://127.0.0.1:{server.server_port}/mcp"
+                )
             receipt = self.settle(adapter)
             self.assertEqual(
                 "pending", verify_contract_settlement(receipt, self.payload)["status"]

@@ -22,14 +22,22 @@ test("enterprise README preserves value propositions and links the audit report 
   ]) assert.ok(readme.includes(`[${label}](https://bitcoinstratigraphy.com${route})`));
 });
 
-test("hosted MCP quickstart precedes the workspace wrapper without promising unpaid or unreleased access", () => {
+test("hosted MCP quickstart precedes the published wrapper without promising unpaid access", () => {
   const install = section("1-Line Installation");
   assert.ok(install);
   assert.ok(install.indexOf("npx add-mcp 'https://bitcoinstratigraphy.com/mcp'") <
     install.indexOf("npm install @bitcoinstratigraphy/agent-yield"));
   assert.match(install, /live now for immediate Streamable HTTP/);
-  assert.match(install, /workspace-built/);
-  assert.match(install, /separate\s+npm registry release/);
+  assert.match(install, /is live on npm at \*\*0\.4\.0\*\*/);
+  assert.ok(install.includes("https://www.npmjs.com/package/@bitcoinstratigraphy/agent-yield"));
+  assert.match(install, /`@bitcoin-stratigraphy\/sdk` is a different package: it remains source\/workspace-installed\s+and is not yet published to npm/);
+  assert.doesNotMatch(install, /workspace-built|separate\s+npm registry release/);
+  assert.doesNotMatch(readme, /npm install @bitcoin-stratigraphy\/sdk/);
+  for (const name of ["bitcoin-stratigraphy-enterprise", "bitcoin-stratigraphy-mcp-client"]) {
+    assert.ok(readme.includes(`pip install ${name}`));
+    assert.ok(readme.includes(`https://pypi.org/project/${name}/`));
+  }
+  assert.match(readme, /OIDC Trusted Publishing: zero long-lived registry tokens, with cryptographic build\s+provenance attestations/);
   assert.match(install, /paid calls still require authorized\s+L402 settlement/);
   assert.match(install, /serverPublicKey: independentlyTrustedServerPublicKeyPem/);
 });

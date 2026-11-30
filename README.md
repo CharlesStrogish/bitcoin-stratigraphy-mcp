@@ -86,9 +86,8 @@ Free discovery is available immediately; paid calls still require authorized
 L402 settlement. `npx` runs the client-registration utility, not a local copy
 of the hosted server.
 
-**Node integration:** `@bitcoinstratigraphy/agent-yield` is the workspace-built
-Node wrapper; its installation command becomes available after its separate
-npm registry release:
+**Node integration:** [`@bitcoinstratigraphy/agent-yield`](https://www.npmjs.com/package/@bitcoinstratigraphy/agent-yield)
+is live on npm at **0.4.0**:
 
 ```sh
 npm install @bitcoinstratigraphy/agent-yield
@@ -111,8 +110,9 @@ Pass the returned configuration to your agent framework. Use
 Wallet authorization and spending limits remain explicit; no global patch or
 unlimited payment permission is installed. Node.js 22+ is required.
 See the [SDK setup and framework adapters](https://github.com/CharlesStrogish/bitcoin-stratigraphy-mcp/blob/main/sdk/agent-yield/README.md).
-The package is built in this workspace; the command above becomes available
-after its separate npm registry release.
+The published package installs without a repository checkout or compiler.
+`@bitcoin-stratigraphy/sdk` is a different package: it remains source/workspace-installed
+and is not yet published to npm.
 
 ## v2.1.3 — 19 Fiduciary-grade MCP Tools
 
@@ -403,10 +403,10 @@ legal review. Previously issued paid tokens are not retroactively invalidated.
 
 ## Enterprise SDK and Swarm Flight Simulator
 
-Install the self-contained enterprise suite from the checkout or a built wheel:
+Install the self-contained [enterprise suite from PyPI](https://pypi.org/project/bitcoin-stratigraphy-enterprise/):
 
 ```bash
-pip install ./sdk/python
+pip install bitcoin-stratigraphy-enterprise
 ```
 
 ```python
@@ -416,8 +416,16 @@ from bitcoin_stratigraphy_enterprise import SwarmFlightRecorder, Article12Notary
 The package also provides bilateral settlement and independent offline auditing.
 See the [enterprise SDK guide](https://github.com/CharlesStrogish/bitcoin-stratigraphy-mcp/blob/main/sdk/python/README.md) for prepaid anchoring,
 LangChain/CrewAI integration, console commands and distribution builds.
-It is not yet published to PyPI. Legacy cookbook imports and CLI paths remain
-compatible.
+For async NIP-98 transport and framework adapters, install the separate
+[MCP client from PyPI](https://pypi.org/project/bitcoin-stratigraphy-mcp-client/):
+
+```bash
+pip install bitcoin-stratigraphy-mcp-client
+```
+
+Both Python packages and `@bitcoinstratigraphy/agent-yield` ship via GitHub Actions
+OIDC Trusted Publishing: zero long-lived registry tokens, with cryptographic build
+provenance attestations. Legacy cookbook imports and CLI paths remain compatible.
 
 Open **`/simulator`** on the dashboard for the **Enterprise Swarm Control Room**:
 50 synthetic agents stream 1,000 traces into a real, salted SHA-256 Merkle tree.

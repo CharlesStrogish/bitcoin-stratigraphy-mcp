@@ -1,10 +1,20 @@
 # Bitcoin Stratigraphy: MCP Client SDK
 
+## Install from PyPI
+
+```bash
+pip install bitcoin-stratigraphy-enterprise
+```
+
+[`bitcoin-stratigraphy-enterprise` 0.2.0](https://pypi.org/project/bitcoin-stratigraphy-enterprise/)
+ships via GitHub Actions OIDC Trusted Publishing: zero long-lived registry tokens,
+with cryptographic build provenance attestations.
+
 ## Verified, digest-only notarization in five lines
 
-The existing `bitcoin-stratigraphy-enterprise` distribution includes this client;
-this strike does not create or publish another Python runtime/package. Install
-its declared `cryptography` and `rfc8785` dependencies. With your existing
+The `bitcoin-stratigraphy-enterprise` distribution includes this client;
+the registry install includes its declared `cryptography` and `rfc8785`
+dependencies. With your existing
 `pay_invoice`, durable `persist_preimage`, and independently trusted issuer SPKI
 PEM `issuer_pin`:
 
@@ -86,7 +96,9 @@ pip install "bitcoin-stratigraphy-mcp-client[crewai,langchain]" langchain
 ```
 
 The transport package is defined in `sdk/python/mcp-client/pyproject.toml`.
-To install directly from this repository instead, run from the repository root:
+It is separately published as
+[`bitcoin-stratigraphy-mcp-client`](https://pypi.org/project/bitcoin-stratigraphy-mcp-client/).
+For local development only, install directly from the repository root instead:
 
 ```bash
 pip install "./sdk/python/mcp-client[crewai,langchain]" langchain

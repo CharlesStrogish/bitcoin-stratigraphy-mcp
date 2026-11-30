@@ -56,15 +56,23 @@ fleet routing, treasury limits, or settlement policy.
 
 ## Install
 
-Python 3.10 or newer is required. This distribution is supplied as source; it has
-not been published to PyPI.
+Python 3.10 or newer is required. Install
+[`bitcoin-stratigraphy-mcp-client` 0.1.0 from PyPI](https://pypi.org/project/bitcoin-stratigraphy-mcp-client/):
 
 ```bash
-python -m pip install './sdk/python/mcp-client[langchain]'
+pip install bitcoin-stratigraphy-mcp-client
 ```
 
-The existing `bitcoin-stratigraphy-enterprise` distribution in `sdk/python`
-remains independently installable. Both packages can coexist.
+This package ships via GitHub Actions OIDC Trusted Publishing: zero long-lived
+registry tokens, with cryptographic build provenance attestations.
+For the optional LangChain adapter, install the extra:
+
+```bash
+pip install "bitcoin-stratigraphy-mcp-client[langchain]"
+```
+
+The separate [`bitcoin-stratigraphy-enterprise` distribution](https://pypi.org/project/bitcoin-stratigraphy-enterprise/)
+is also live on PyPI. Both packages can coexist.
 
 ## LangChain integration: four lines
 
@@ -88,7 +96,7 @@ not a replacement agent or a mock tool catalog.
 Install the optional integration in your orchestration application:
 
 ```bash
-python -m pip install './sdk/python/mcp-client[crewai]'
+pip install "bitcoin-stratigraphy-mcp-client[crewai]"
 ```
 
 With `private_key`, `wallet_handler` and a configured CrewAI `llm`, this is the

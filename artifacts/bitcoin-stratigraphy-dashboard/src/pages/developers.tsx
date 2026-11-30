@@ -96,6 +96,18 @@ export default function DevelopersPage({ base = import.meta.env.BASE_URL, prepai
             <p className="fn-step">02</p>
             <h2 className="fn-h2">Install</h2>
             <Code label="shell" id="install">pip install bitcoin-stratigraphy-mcp-client</Code>
+            <Code label="shell" id="enterprise-install">pip install bitcoin-stratigraphy-enterprise</Code>
+            <Code label="shell" id="agent-yield-install">npm install @bitcoinstratigraphy/agent-yield</Code>
+            <p className="fn-note">
+              Live registry packages:{" "}
+              <a href="https://pypi.org/project/bitcoin-stratigraphy-mcp-client/">MCP client 0.1.0</a>,{" "}
+              <a href="https://pypi.org/project/bitcoin-stratigraphy-enterprise/">Enterprise 0.2.0</a>, and{" "}
+              <a href="https://www.npmjs.com/package/@bitcoinstratigraphy/agent-yield">agent-yield 0.4.0</a>.
+              {" "}All three ship via GitHub Actions OIDC Trusted Publishing: zero long-lived
+              registry tokens, with cryptographic build provenance attestations.
+              {" "}<code>@bitcoin-stratigraphy/sdk</code> remains source/workspace-installed,
+              not yet published to npm; see the <a href={join(base, "docs")}>source setup guide</a>.
+            </p>
             <h3 className="fn-h3">Self-host the MCP server</h3>
             <Code label="shell" id="server-install">{`npm install @bitcoin-stratigraphy/mcp-server@2.1.3
 npx bitcoin-stratigraphy-mcp-server --help`}</Code>

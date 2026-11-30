@@ -4,6 +4,7 @@ import { once } from "node:events";
 import { cp, mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { runInNewContext } from "node:vm";
 import { after, before, test } from "node:test";
 import { tsImport } from "tsx/esm/api";
 import express from "../artifacts/bitcoin-stratigraphy-dashboard/node_modules/express/index.js";
@@ -45,7 +46,7 @@ after(async () => {
 });
 
 for (const route of ["/docs", "/cookbooks"]) {
-  test(`${route} serves all source SDKs and live Sandbox/Security navigation`, async () => {
+  test(`${route} serves three registry SDKs, the source-only SDK and live navigation`, async () => {
     const response = await fetch(origin + route);
     assert.equal(response.status, 200);
     const html = await response.text();
@@ -61,10 +62,23 @@ for (const route of ["/docs", "/cookbooks"]) {
     }
     for (const distribution of ["@bitcoin-stratigraphy/sdk", "@bitcoinstratigraphy/agent-yield", "bitcoin-stratigraphy-enterprise", "bitcoin-stratigraphy-mcp-client"])
       assert.ok(html.includes(distribution));
-    assert.match(html, /public npm\/PyPI package publishing is staged next/i);
+    assert.doesNotMatch(html, /public npm\/PyPI package publishing is staged next/i);
+    for (const [command, registry] of [
+      ["pip install bitcoin-stratigraphy-enterprise", "https://pypi.org/project/bitcoin-stratigraphy-enterprise/"],
+      ["pip install bitcoin-stratigraphy-mcp-client", "https://pypi.org/project/bitcoin-stratigraphy-mcp-client/"],
+      ["npm install @bitcoinstratigraphy/agent-yield", "https://www.npmjs.com/package/@bitcoinstratigraphy/agent-yield"],
+    ]) {
+      assert.ok(html.includes(`<code>${command}</code>`), command);
+      assert.ok(html.includes(`data-copy-text="${command}"`), `copy ${command}`);
+      assert.ok(html.includes(`href="${registry}"`), registry);
+    }
+    assert.match(html, /npm 0\.4\.0/);
+    assert.match(html, /GitHub Actions OIDC Trusted Publishing/);
+    assert.match(html, /zero long-lived registry tokens, with cryptographic build provenance attestations/);
+    assert.match(html, /source\/workspace-installed and is not yet published to npm/);
+    assert.ok(html.includes("pnpm --dir sdk/typescript pack"));
     const visible = html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
-    assert.doesNotMatch(visible, /(?:npm|pnpm|yarn)\s+(?:install|add)\s+["']?@bitcoin(?:-stratigraphy|stratigraphy)\//i);
-    assert.doesNotMatch(visible, /pip(?:3)?\s+install\s+["']?bitcoin-stratigraphy-/i);
+    assert.doesNotMatch(visible, /(?:npm|pnpm|yarn)\s+(?:install|add)\s+["']?@bitcoin-stratigraphy\/sdk(?:\s|["']|$)/i);
   });
 
   test(`${route} reuses the shipped five-line SDK APIs and honest trust boundaries`, async () => {
@@ -87,6 +101,55 @@ for (const route of ["/docs", "/cookbooks"]) {
     ]) assert.ok(text.includes(claim), claim);
   });
 }
+
+test("cookbook install buttons copy exact registry commands and report clipboard failures", async () => {
+  const script = await (await fetch(origin + "/docs/assets/install-copy.js")).text();
+  const html = await (await fetch(origin + "/cookbooks")).text();
+  assert.ok(html.includes('<script src="/docs/assets/install-copy.js"></script>'));
+  const commands = [
+    "pip install bitcoin-stratigraphy-enterprise",
+    "pip install bitcoin-stratigraphy-mcp-client",
+    "npm install @bitcoinstratigraphy/agent-yield",
+  ];
+  for (const mode of ["native", "fallback", "denied", "fallback-denied"]) {
+    const copied = [], fields = [];
+    const status = { textContent: "" };
+    const buttons = commands.map((command) => ({
+      getAttribute: () => command,
+      addEventListener(_, handler) { this.click = handler; },
+      focus() {},
+    }));
+    runInNewContext(script, {
+      navigator: mode === "native" || mode === "denied" ? {
+        clipboard: { async writeText(command) {
+          if (mode === "denied") throw new Error("Clipboard denied");
+          copied.push(command);
+        } },
+      } : {},
+      document: {
+        querySelectorAll: () => buttons,
+        getElementById: () => status,
+        createElement: () => {
+          const field = { style: {}, select() {}, remove() { this.removed = true; } };
+          fields.push(field);
+          return field;
+        },
+        body: { append() {} },
+        execCommand: () => {
+          if (mode === "fallback-denied") return false;
+          copied.push(fields.at(-1).value);
+          return true;
+        },
+      },
+    });
+    for (const button of buttons) await button.click();
+    assert.deepEqual(copied, mode.includes("denied") ? [] : commands, mode);
+    assert.equal(status.textContent, mode.includes("denied")
+      ? "Copy failed. Select the command and copy manually."
+      : "Install command copied to clipboard.", mode);
+    assert.ok(fields.every((field) => field.removed), "temporary fields must be removed");
+  }
+});
 
 test("security serves the binary proof with an adjacent verification hint and real confirmed status", async () => {
   const html = await (await fetch(origin + "/security")).text();

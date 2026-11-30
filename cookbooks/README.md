@@ -6,18 +6,36 @@ The Article 12, B2B settlement, Swarm Flight Recorder and audit-verifier
 implementations now ship as a self-contained Python distribution:
 
 ```bash
-pip install ./sdk/python
+pip install bitcoin-stratigraphy-enterprise
 ```
 
 ```python
 from bitcoin_stratigraphy_enterprise import SwarmFlightRecorder, Article12NotaryCallback
 ```
 
-Run this install command from a repository checkout. The package has not yet
-been published to PyPI; built wheels can also be installed directly.
+Install directly from [PyPI](https://pypi.org/project/bitcoin-stratigraphy-enterprise/) (0.2.0);
+no repository checkout is needed. Built wheels can also be installed directly.
 See `sdk/python/README.md` for packaging and framework integration.
 The original cookbook paths are compatible entry points, including their
 mock/patch bindings. No changes are required to older examples.
+
+For async NIP-98 and framework adapters, use the separate
+[MCP client on PyPI](https://pypi.org/project/bitcoin-stratigraphy-mcp-client/) (0.1.0):
+
+```bash
+pip install bitcoin-stratigraphy-mcp-client
+```
+
+For Node agents, [agent-yield is live on npm](https://www.npmjs.com/package/@bitcoinstratigraphy/agent-yield) (0.4.0):
+
+```bash
+npm install @bitcoinstratigraphy/agent-yield
+```
+
+All three registry packages ship via GitHub Actions OIDC Trusted Publishing:
+zero long-lived registry tokens, with cryptographic build provenance attestations.
+`@bitcoin-stratigraphy/sdk` remains source/workspace-installed, not yet published
+to npm; prepare its local archive with `pnpm --dir sdk/typescript pack`.
 
 The dashboard's `/simulator` route demonstrates 50 synthetic agents, real
 salted Merkle hashing and selectable inclusion proofs. Its L402/OTS anchor is

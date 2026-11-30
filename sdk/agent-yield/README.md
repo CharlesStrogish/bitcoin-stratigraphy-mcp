@@ -1,5 +1,15 @@
 # @bitcoinstratigraphy/agent-yield
 
+## Install from npm
+
+```sh
+npm install @bitcoinstratigraphy/agent-yield
+```
+
+[`@bitcoinstratigraphy/agent-yield` 0.4.0](https://www.npmjs.com/package/@bitcoinstratigraphy/agent-yield)
+ships via GitHub Actions OIDC Trusted Publishing: zero long-lived registry tokens,
+with cryptographic build provenance attestations.
+
 ## Verified, digest-only notarization in five lines
 
 With your existing `wallet`, independent payload `serverPublicKey`, and
@@ -207,6 +217,6 @@ pnpm --filter @bitcoinstratigraphy/agent-yield pack --out generated-artifacts/ag
 
 The compiler extracts the existing router and admission solver into `dist`.
 Consumers do not need this repository, a workspace link or a compiler.
-The npm install command above is the intended public package name;
-building/committing does not publish it. Registry publication is a separate
-release step.
+Version 0.4.0 is live on npm under the exact package name above.
+Building or committing locally does not publish subsequent updates; registry
+publication is a separate release step.

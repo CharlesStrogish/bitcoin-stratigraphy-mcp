@@ -232,10 +232,10 @@ export default function ManifestoContent({ base = "/" }: { base?: string }) {
                 </p>
                 <p>
                   By running a single command (
-                  <code>npm install @bitcoinstratigraphy/agent-yield</code> or{" "}
-                  <code>pip install bitcoinstratigraphy-agent-yield</code>),
-                  developers can wrap their existing agent configurations in our
-                  Fiduciary Yield wrapper.
+                  <code>npm install @bitcoinstratigraphy/agent-yield</code>),
+                  developers can wrap their existing Node agent configurations in our
+                  Fiduciary Yield wrapper. Python integrations are available with{" "}
+                  <code>pip install bitcoin-stratigraphy-enterprise</code>.
                 </p>
                 <h3>The 21% Yield Incentive:</h3>
                 <p>

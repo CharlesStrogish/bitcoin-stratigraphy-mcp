@@ -210,3 +210,17 @@ mtime_ms = 1795996528681
 storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:0dee9e2c-20d4-4b54-9d7a-4035b113f10f/4424c9f0-1b3c-4e81-bbb6-783cce9f5bef/b1c133ad-ad20-4d7b-af04-aab476cce753"
 storage_version_token = "1795997020844233"
 content_type = "text/plain"
+
+[[outputs]]
+id = "pFSVmn5JEYXX48l8Vnk7y"
+uri = "file://generated-artifacts/micro-strike-5-1-verification.txt"
+type = "text"
+title = "Micro-Strike 5.1 Verification Receipt"
+description = "Local commit, full changed-file statistics, canonical JWKS signature confirmation, and all verification gate results."
+logical_id = "ca2be51a-6fd7-4415-84f3-dc0f78efa980"
+content_hash = "sha256:c08920116b8ba66ba8539e58d3206212cfe0b743c5c8c80f3ff111bf04fb4db4"
+size = 5507
+mtime_ms = 1796091131491
+storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:0dee9e2c-20d4-4b54-9d7a-4035b113f10f/ca2be51a-6fd7-4415-84f3-dc0f78efa980/ef114c67-8d53-45b3-9244-b29670805307"
+storage_version_token = "1796091140972295"
+content_type = "text/plain"

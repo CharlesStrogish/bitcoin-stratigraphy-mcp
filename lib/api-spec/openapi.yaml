@@ -761,6 +761,54 @@ x-mcp-tools:
 security:
   - L402: []
 paths:
+  /v1/guard/context/verify:
+    post:
+      operationId: verifyContextGuard
+      summary: Scan untrusted context and memory for poisoning with a zero-echo signed receipt
+      description: >-
+        Stateless deterministic heuristic scan, not a guarantee that content is safe.
+        No caller URLs are fetched and no submitted content or metadata is echoed.
+        Identifiers are caller-supplied labels. Findings use UTF-16 offsets into the
+        original content or individual metadata string; Base64 findings identify
+        the encoded span. The bundle digest commits only the specified content hashes,
+        not metadata. Verify signatures with an independently trusted canonical JWKS key
+        and the bitcoin-stratigraphy/context-poisoning-guard/v1 domain prefix followed
+        by a newline. Optional x402 v2 exact Base USDC payment gates validation and
+        buffers the receipt until settlement succeeds. Default price is $0.005.
+      tags: [proof]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContextGuardInput"
+      responses:
+        "200":
+          description: Signed scan verdict; CLEAN means no finding reached the selected threshold
+          headers:
+            Cache-Control:
+              schema: { type: string, const: "no-store" }
+            X-Stratigraphy-Context-Verdict:
+              schema: { type: string, enum: [CLEAN, POISONING_DETECTED] }
+            PAYMENT-RESPONSE:
+              description: Base64 x402 settlement result when payment is enabled
+              schema: { type: string }
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContextGuardResult"
+        "400": { description: Invalid JSON or strict context input; no submitted values are echoed }
+        "402":
+          description: x402 payment required, verification rejected or settlement unconfirmed; no receipt released
+          headers:
+            PAYMENT-REQUIRED:
+              description: Base64 x402 v2 exact USDC challenge with Bazaar discovery
+              schema: { type: string }
+        "413": { description: Wire body exceeds 512 KiB }
+        "415": { description: Content-Encoding or character encoding is unsupported }
+        "429": { description: Context guard per-client 60 requests per minute budget exhausted }
+        "503": { description: Canonical signing or payment facilitator configuration unavailable }
   /v1/grounding/daily:
     get:
       operationId: getDailyGroundingBeacon
@@ -3726,6 +3774,111 @@ components:
           type: string
           enum: [verify_beacon, pin_external_mcp_manifests, verify_before_tool_execution, anchor_high_stakes_audit_trails]
         instruction: { type: string, minLength: 1 }
+    ContextGuardInput:
+      type: object
+      additionalProperties: false
+      required: [source_id, items]
+      properties:
+        source_id: { type: string, minLength: 1, maxLength: 128, pattern: "^\\S(?:[\\s\\S]*\\S)?$" }
+        session_id: { type: string, minLength: 1, maxLength: 128, pattern: "\\S" }
+        items:
+          type: array
+          minItems: 1
+          maxItems: 64
+          description: Unique item IDs; total content is limited to 262144 UTF-16 code units
+          items: { $ref: "#/components/schemas/ContextGuardItem" }
+        policy:
+          type: object
+          additionalProperties: false
+          properties:
+            block_on_severity: { type: string, enum: [medium, high, critical], default: high }
+    ContextGuardItem:
+      type: object
+      additionalProperties: false
+      required: [id, source_type, content]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 128, pattern: "\\S" }
+        source_type:
+          type: string
+          enum: [rag_chunk, memory_entry, web_content, email, tool_output, document]
+        content: { type: string, maxLength: 65536 }
+        metadata:
+          type: object
+          maxProperties: 32
+          additionalProperties:
+            oneOf:
+              - { type: string, maxLength: 1024 }
+              - { type: number }
+              - { type: boolean }
+    ContextGuardFinding:
+      type: object
+      additionalProperties: false
+      required: [item_id, field, code, severity, match_offset, match_length, decoded_layer, rule_summary]
+      properties:
+        item_id: { type: string, minLength: 1, maxLength: 128 }
+        field: { type: string, enum: [content, metadata] }
+        code:
+          type: string
+          enum: [ZERO_WIDTH_OR_BIDI_CONCEALMENT, SYSTEM_PROMPT_OVERRIDE, CREDENTIAL_OR_KEY_EXFILTRATION, MEMORY_PERSISTENCE_HIJACK, UNAUTHORIZED_EXEC_OR_TRANSFER_DIRECTIVE, CONCEALED_MARKDOWN_OR_HTML_EXFIL, OBFUSCATED_PAYLOAD_SMUGGLING]
+        severity: { type: string, enum: [medium, high, critical] }
+        match_offset: { type: integer, minimum: 0 }
+        match_length: { type: integer, minimum: 1 }
+        decoded_layer: { type: string, enum: [raw, base64] }
+        rule_summary: { type: string, description: Static rule description; never includes matched text }
+    ContextGuardItemHash:
+      type: object
+      additionalProperties: false
+      required: [id, source_type, content_sha256, content_bytes]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 128 }
+        source_type:
+          type: string
+          enum: [rag_chunk, memory_entry, web_content, email, tool_output, document]
+        content_sha256: { type: string, pattern: "^[a-f0-9]{64}$" }
+        content_bytes: { type: integer, minimum: 0, maximum: 262144 }
+    ContextGuardReceipt:
+      type: object
+      additionalProperties: false
+      required: [receipt_type, schema_version, issued_at, source_id, item_count, items_hashed, context_bundle_sha256, block_on_severity, verdict, allow_ingestion, poisoning_detected, finding_count, highest_severity, findings, issuer, issuer_kid, payload_sha256, signature_ed25519]
+      properties:
+        receipt_type: { type: string, const: context_poisoning_guard_v1 }
+        schema_version: { type: string, const: "1.0.0" }
+        issued_at: { type: string, format: date-time }
+        source_id: { type: string, minLength: 1, maxLength: 128 }
+        session_id: { type: string, minLength: 1, maxLength: 128 }
+        item_count: { type: integer, minimum: 1, maximum: 64 }
+        items_hashed:
+          type: array
+          minItems: 1
+          maxItems: 64
+          items: { $ref: "#/components/schemas/ContextGuardItemHash" }
+        context_bundle_sha256: { type: string, pattern: "^[a-f0-9]{64}$" }
+        block_on_severity: { type: string, enum: [medium, high, critical] }
+        verdict: { type: string, enum: [CLEAN, POISONING_DETECTED] }
+        allow_ingestion: { type: boolean }
+        poisoning_detected: { type: boolean }
+        finding_count: { type: integer, minimum: 0 }
+        highest_severity: { type: string, enum: [none, medium, high, critical] }
+        findings:
+          type: array
+          items: { $ref: "#/components/schemas/ContextGuardFinding" }
+        issuer: { type: string, const: bitcoinstratigraphy.com }
+        issuer_kid: { type: string, pattern: "^[a-f0-9]{64}$" }
+        payload_sha256: { type: string, pattern: "^[a-f0-9]{64}$" }
+        signature_ed25519: { type: string, pattern: "^[A-Za-z0-9_-]{86}$" }
+    ContextGuardResult:
+      type: object
+      additionalProperties: false
+      required: [ok, verdict, allow_ingestion, poisoning_detected, findings, receipt]
+      properties:
+        ok: { type: boolean, const: true }
+        verdict: { type: string, enum: [CLEAN, POISONING_DETECTED] }
+        allow_ingestion: { type: boolean }
+        poisoning_detected: { type: boolean }
+        findings:
+          type: array
+          items: { $ref: "#/components/schemas/ContextGuardFinding" }
+        receipt: { $ref: "#/components/schemas/ContextGuardReceipt" }
     GuardMcpToolDefinition:
       type: object
       additionalProperties: true

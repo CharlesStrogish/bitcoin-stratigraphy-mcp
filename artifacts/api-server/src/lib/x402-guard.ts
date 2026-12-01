@@ -191,3 +191,57 @@ export function createGuardPaymentMiddleware(
     return middleware(req, res, next);
   };
 }
+
+// Additive context registration: the manifest configuration and middleware above
+// remain unchanged, including their exact failure envelopes and route table.
+import { contextGuardDescription, contextGuardDiscovery } from "./context-guard-discovery";
+
+export function createContextGuardPaymentMiddleware(
+  env: Environment = process.env,
+): RequestHandler {
+  const config = parseGuardPaymentConfig(env);
+  if (!config.enabled) return (_req, _res, next) => next();
+  const contextPrice = price(env.X402_GUARD_CONTEXT_PRICE, "X402_GUARD_CONTEXT_PRICE");
+  const facilitatorConfig = guardFacilitatorConfig(config);
+  if (!facilitatorConfig) {
+    return (_req, res) => {
+      res.status(503).json({ error: "X402_FACILITATOR_UNCONFIGURED" });
+    };
+  }
+  const server = new x402ResourceServer(
+    new HTTPFacilitatorClient({ ...facilitatorConfig, timeoutMs: 10_000 }),
+  )
+    .register(config.network, new ExactEvmScheme())
+    .registerExtension(bazaarResourceServerExtension)
+    .onVerifyFailure(async () => ({
+      recovered: true,
+      result: { isValid: false, invalidReason: "facilitator_verification_unavailable" },
+    }))
+    .onSettleFailure(async () => ({
+      recovered: true,
+      result: { success: false, errorReason: "facilitator_settlement_unconfirmed", transaction: "", network: config.network },
+    }));
+  const middleware = paymentMiddleware({
+    "POST /verify": {
+      accepts: { scheme: "exact", network: config.network, payTo: config.payTo, price: contextPrice },
+      description: contextGuardDescription, mimeType: "application/json",
+      extensions: contextGuardDiscovery(),
+    },
+  }, server);
+  return (req, res, next) => {
+    // The SDK adds "private" after settlement. Retain this route's stricter
+    // exact no-store contract for both successful and failed payment responses.
+    const setHeader = res.setHeader.bind(res);
+    res.setHeader = (name, value) =>
+      setHeader(name, name.toLowerCase() === "cache-control" ? "no-store" : value);
+    const status = res.status.bind(res);
+    res.status = (code) => {
+      if (code >= 400) {
+        res.removeHeader("X-Stratigraphy-Context-Verdict");
+        res.removeHeader("ETag");
+      }
+      return status(code);
+    };
+    return middleware(req, res, next);
+  };
+}

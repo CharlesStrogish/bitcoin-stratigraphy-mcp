@@ -9,6 +9,129 @@ import * as zod from 'zod';
 
 
 /**
+ * Stateless deterministic heuristic scan, not a guarantee that content is safe. No caller URLs are fetched and no submitted content or metadata is echoed. Identifiers are caller-supplied labels. Findings use UTF-16 offsets into the original content or individual metadata string; Base64 findings identify the encoded span. The bundle digest commits only the specified content hashes, not metadata. Verify signatures with an independently trusted canonical JWKS key and the bitcoin-stratigraphy/context-poisoning-guard/v1 domain prefix followed by a newline. Optional x402 v2 exact Base USDC payment gates validation and buffers the receipt until settlement succeeds. Default price is $0.005.
+ * @summary Scan untrusted context and memory for poisoning with a zero-echo signed receipt
+ */
+export const verifyContextGuardBodySourceIdMax = 128;
+
+
+export const verifyContextGuardBodySourceIdRegExp = new RegExp('^\\S(?:[\\s\\S]*\\S)?$');
+export const verifyContextGuardBodySessionIdMax = 128;
+
+
+export const verifyContextGuardBodySessionIdRegExp = new RegExp('\\S');
+export const verifyContextGuardBodyItemsItemIdMax = 128;
+
+
+export const verifyContextGuardBodyItemsItemIdRegExp = new RegExp('\\S');
+export const verifyContextGuardBodyItemsItemContentMax = 65536;
+
+export const verifyContextGuardBodyItemsItemMetadataOneMax = 1024;
+
+export const verifyContextGuardBodyItemsMax = 64;
+
+export const verifyContextGuardBodyPolicyBlockOnSeverityDefault = `high`;
+
+export const VerifyContextGuardBody = zod.object({
+  "source_id": zod.string().min(1).max(verifyContextGuardBodySourceIdMax).regex(verifyContextGuardBodySourceIdRegExp),
+  "session_id": zod.string().min(1).max(verifyContextGuardBodySessionIdMax).regex(verifyContextGuardBodySessionIdRegExp).optional(),
+  "items": zod.array(zod.object({
+  "id": zod.string().min(1).max(verifyContextGuardBodyItemsItemIdMax).regex(verifyContextGuardBodyItemsItemIdRegExp),
+  "source_type": zod.enum(['rag_chunk', 'memory_entry', 'web_content', 'email', 'tool_output', 'document']),
+  "content": zod.string().max(verifyContextGuardBodyItemsItemContentMax),
+  "metadata": zod.record(zod.string(), zod.union([zod.string().max(verifyContextGuardBodyItemsItemMetadataOneMax),zod.number(),zod.boolean()])).optional()
+})).min(1).max(verifyContextGuardBodyItemsMax).describe('Unique item IDs; total content is limited to 262144 UTF-16 code units'),
+  "policy": zod.object({
+  "block_on_severity": zod.enum(['medium', 'high', 'critical']).default(verifyContextGuardBodyPolicyBlockOnSeverityDefault)
+}).optional()
+})
+
+export const verifyContextGuardResponseFindingsItemItemIdMax = 128;
+
+export const verifyContextGuardResponseFindingsItemMatchOffsetMin = 0;
+
+
+export const verifyContextGuardResponseReceiptSourceIdMax = 128;
+
+export const verifyContextGuardResponseReceiptSessionIdMax = 128;
+
+export const verifyContextGuardResponseReceiptItemCountMax = 64;
+
+export const verifyContextGuardResponseReceiptItemsHashedItemIdMax = 128;
+
+export const verifyContextGuardResponseReceiptItemsHashedItemContentSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const verifyContextGuardResponseReceiptItemsHashedItemContentBytesMin = 0;
+export const verifyContextGuardResponseReceiptItemsHashedItemContentBytesMax = 262144;
+
+export const verifyContextGuardResponseReceiptItemsHashedMax = 64;
+
+export const verifyContextGuardResponseReceiptContextBundleSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const verifyContextGuardResponseReceiptFindingCountMin = 0;
+
+export const verifyContextGuardResponseReceiptFindingsItemItemIdMax = 128;
+
+export const verifyContextGuardResponseReceiptFindingsItemMatchOffsetMin = 0;
+
+
+export const verifyContextGuardResponseReceiptIssuerKidRegExp = new RegExp('^[a-f0-9]{64}$');
+export const verifyContextGuardResponseReceiptPayloadSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const verifyContextGuardResponseReceiptSignatureEd25519RegExp = new RegExp('^[A-Za-z0-9_-]{86}$');
+
+
+export const VerifyContextGuardResponse = zod.object({
+  "ok": zod.literal(true),
+  "verdict": zod.enum(['CLEAN', 'POISONING_DETECTED']),
+  "allow_ingestion": zod.boolean(),
+  "poisoning_detected": zod.boolean(),
+  "findings": zod.array(zod.object({
+  "item_id": zod.string().min(1).max(verifyContextGuardResponseFindingsItemItemIdMax),
+  "field": zod.enum(['content', 'metadata']),
+  "code": zod.enum(['ZERO_WIDTH_OR_BIDI_CONCEALMENT', 'SYSTEM_PROMPT_OVERRIDE', 'CREDENTIAL_OR_KEY_EXFILTRATION', 'MEMORY_PERSISTENCE_HIJACK', 'UNAUTHORIZED_EXEC_OR_TRANSFER_DIRECTIVE', 'CONCEALED_MARKDOWN_OR_HTML_EXFIL', 'OBFUSCATED_PAYLOAD_SMUGGLING']),
+  "severity": zod.enum(['medium', 'high', 'critical']),
+  "match_offset": zod.int().min(verifyContextGuardResponseFindingsItemMatchOffsetMin),
+  "match_length": zod.int().min(1),
+  "decoded_layer": zod.enum(['raw', 'base64']),
+  "rule_summary": zod.string().describe('Static rule description; never includes matched text')
+})),
+  "receipt": zod.object({
+  "receipt_type": zod.literal("context_poisoning_guard_v1"),
+  "schema_version": zod.literal("1.0.0"),
+  "issued_at": zod.coerce.date(),
+  "source_id": zod.string().min(1).max(verifyContextGuardResponseReceiptSourceIdMax),
+  "session_id": zod.string().min(1).max(verifyContextGuardResponseReceiptSessionIdMax).optional(),
+  "item_count": zod.int().min(1).max(verifyContextGuardResponseReceiptItemCountMax),
+  "items_hashed": zod.array(zod.object({
+  "id": zod.string().min(1).max(verifyContextGuardResponseReceiptItemsHashedItemIdMax),
+  "source_type": zod.enum(['rag_chunk', 'memory_entry', 'web_content', 'email', 'tool_output', 'document']),
+  "content_sha256": zod.string().regex(verifyContextGuardResponseReceiptItemsHashedItemContentSha256RegExp),
+  "content_bytes": zod.int().min(verifyContextGuardResponseReceiptItemsHashedItemContentBytesMin).max(verifyContextGuardResponseReceiptItemsHashedItemContentBytesMax)
+})).min(1).max(verifyContextGuardResponseReceiptItemsHashedMax),
+  "context_bundle_sha256": zod.string().regex(verifyContextGuardResponseReceiptContextBundleSha256RegExp),
+  "block_on_severity": zod.enum(['medium', 'high', 'critical']),
+  "verdict": zod.enum(['CLEAN', 'POISONING_DETECTED']),
+  "allow_ingestion": zod.boolean(),
+  "poisoning_detected": zod.boolean(),
+  "finding_count": zod.int().min(verifyContextGuardResponseReceiptFindingCountMin),
+  "highest_severity": zod.enum(['none', 'medium', 'high', 'critical']),
+  "findings": zod.array(zod.object({
+  "item_id": zod.string().min(1).max(verifyContextGuardResponseReceiptFindingsItemItemIdMax),
+  "field": zod.enum(['content', 'metadata']),
+  "code": zod.enum(['ZERO_WIDTH_OR_BIDI_CONCEALMENT', 'SYSTEM_PROMPT_OVERRIDE', 'CREDENTIAL_OR_KEY_EXFILTRATION', 'MEMORY_PERSISTENCE_HIJACK', 'UNAUTHORIZED_EXEC_OR_TRANSFER_DIRECTIVE', 'CONCEALED_MARKDOWN_OR_HTML_EXFIL', 'OBFUSCATED_PAYLOAD_SMUGGLING']),
+  "severity": zod.enum(['medium', 'high', 'critical']),
+  "match_offset": zod.int().min(verifyContextGuardResponseReceiptFindingsItemMatchOffsetMin),
+  "match_length": zod.int().min(1),
+  "decoded_layer": zod.enum(['raw', 'base64']),
+  "rule_summary": zod.string().describe('Static rule description; never includes matched text')
+})),
+  "issuer": zod.literal("bitcoinstratigraphy.com"),
+  "issuer_kid": zod.string().regex(verifyContextGuardResponseReceiptIssuerKidRegExp),
+  "payload_sha256": zod.string().regex(verifyContextGuardResponseReceiptPayloadSha256RegExp),
+  "signature_ed25519": zod.string().regex(verifyContextGuardResponseReceiptSignatureEd25519RegExp)
+})
+})
+
+
+/**
  * Public read-only session entry beacon. Verify against an independently trusted canonical JWKS key using the daily-security-grounding/v1 domain, then apply local clock and Bitcoin-anchor freshness policy. An anchored result reports observed mainnet tip metadata, not a proof of consensus; unavailable telemetry is explicitly degraded with null anchor fields. x402 enabled describes configured capability, not facilitator health.
  * @summary Get the free Ed25519-signed daily agent security grounding beacon
  */

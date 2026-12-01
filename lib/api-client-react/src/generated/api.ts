@@ -28,6 +28,8 @@ import type {
   ClaimAgplWaiverBody,
   CloseEnterpriseCreditTab200,
   CloseEnterpriseCreditTab402,
+  ContextGuardInput,
+  ContextGuardResult,
   CreateAgplWaiverQuote200,
   CreateAgplWaiverQuoteBody,
   CreateFiatMintCheckout200,
@@ -162,6 +164,78 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getVerifyContextGuardUrl = () => {
+
+
+
+
+  return `/api/v1/guard/context/verify`
+}
+
+/**
+ * Stateless deterministic heuristic scan, not a guarantee that content is safe. No caller URLs are fetched and no submitted content or metadata is echoed. Identifiers are caller-supplied labels. Findings use UTF-16 offsets into the original content or individual metadata string; Base64 findings identify the encoded span. The bundle digest commits only the specified content hashes, not metadata. Verify signatures with an independently trusted canonical JWKS key and the bitcoin-stratigraphy/context-poisoning-guard/v1 domain prefix followed by a newline. Optional x402 v2 exact Base USDC payment gates validation and buffers the receipt until settlement succeeds. Default price is $0.005.
+ * @summary Scan untrusted context and memory for poisoning with a zero-echo signed receipt
+ */
+export const verifyContextGuard = async (contextGuardInput: ContextGuardInput, options?: Parameters<typeof customFetch>[1]): Promise<ContextGuardResult> => {
+
+  return customFetch<ContextGuardResult>(getVerifyContextGuardUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(contextGuardInput)
+  }
+);}
+
+
+
+
+
+export const getVerifyContextGuardMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyContextGuard>>, TError,{data: BodyType<ContextGuardInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof verifyContextGuard>>, TError,{data: BodyType<ContextGuardInput>}, TContext> => {
+
+const mutationKey = ['verifyContextGuard'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof verifyContextGuard>>, {data: BodyType<ContextGuardInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  verifyContextGuard(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type VerifyContextGuardMutationResult = NonNullable<Awaited<ReturnType<typeof verifyContextGuard>>>
+    export type VerifyContextGuardMutationBody = BodyType<ContextGuardInput>
+    export type VerifyContextGuardMutationError = ErrorType<void>
+
+    /**
+ * @summary Scan untrusted context and memory for poisoning with a zero-echo signed receipt
+ */
+export const useVerifyContextGuard = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyContextGuard>>, TError,{data: BodyType<ContextGuardInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof verifyContextGuard>>,
+        TError,
+        {data: BodyType<ContextGuardInput>},
+        TContext
+      > => {
+      return useMutation(getVerifyContextGuardMutationOptions(options));
+    }
 
 export const getGetDailyGroundingBeaconUrl = () => {
 

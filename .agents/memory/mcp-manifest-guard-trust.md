@@ -1,6 +1,6 @@
 ---
-name: Universal MCP guard trust boundaries
-description: Fail-closed concealment policy and limits of hash-only baselines for third-party tool definitions.
+name: Guard receipt trust boundaries
+description: Manifest versus context policy, zero-echo evidence limits, canonical identity and isolated guard payments.
 ---
 
 The unconditional fail-closed verdict contract takes precedence over the optional `fail_on_concealment` flag: observed concealment must not authorize execution.
@@ -15,14 +15,32 @@ A whole-tool hash cannot reveal which individual field changed. Precise field mu
 
 **How to apply:** Keep signed baselines self-contained and verify them against the host's independently trusted issuer, not caller-provided keys or fetched URLs. A pin commits supplied definitions; it does not prove the third-party server's safety or future behavior.
 
-Guard monetization is confined to the two manifest REST routes. It must remain dormant without a public receive address and must not change the existing MCP/L402 payment behavior or require a wallet private key on the server.
+Guard monetization is confined to the manifest and context REST guards. It must remain dormant without a public receive address and must not change the existing MCP/L402 payment behavior or require a wallet private key on the server.
 
 **Why:** The user explicitly required an isolated, self-custody x402 layer with secret-free compatibility, while protecting existing payments and guard cryptography.
 
 **How to apply:** Keep facilitator credentials distinct from wallet signing authority. Public Bazaar output examples are documentation, not paid results: use clearly invalid signature placeholders rather than minting genuine receipts for unpaid discovery. Release request receipts only after confirmed settlement; an indeterminate settlement is not evidence that funds did not move.
+
+A failed x402 settlement may include `PAYMENT-RESPONSE` with `success: false`; this is failure metadata, not delivery of a signed guard receipt.
+
+**Why:** The official middleware deliberately preserves this negative settlement response while discarding the buffered result.
+
+**How to apply:** Require successful status and verified receipt before ingestion. Failure tests must check receipt/verdict non-delivery rather than assuming every payment-response header is absent.
 
 The daily agent security beacon must reuse the canonical JWKS Ed25519 identity without rotation, with its own explicit daily-security-grounding domain prefix. It stays free even when manifest guard payments are active.
 
 **Why:** The user requires a public session-entry trust anchor using the existing canonical key, with no new keypair or secret, and cross-protocol replay resistance. Bitcoin-tip observation is not consensus verification or payment evidence.
 
 **How to apply:** Keep offline signature integrity separate from consumer freshness policy and independently pinned key trust. Cache both successful and failed tip reads briefly; unavailable telemetry must be explicitly degraded, never replaced by synthetic or expired successful data.
+
+The context guard follows its explicit severity threshold, unlike the manifest guard's unconditional concealment prohibition. Bounded inspection must not report a clean default verdict after its Base64 candidate budget is exhausted.
+
+**Why:** The user specified a separate context-ingestion policy with medium warnings allowed by the default high threshold. Silently skipping excess candidates would let padding bypass the bounded scan.
+
+**How to apply:** Keep the contracts separate and preserve a high-severity exhaustion finding. Treat clean verdicts as bounded heuristic assessments, not a proof of complete injection resistance.
+
+The context bundle digest deliberately excludes metadata; signed findings do not authenticate unrecorded metadata bytes. Caller-supplied identifiers remain labels, not authenticated identities.
+
+**Why:** The user specified a content-only bundle formula together with zero-echo findings.
+
+**How to apply:** Preserve that formula and distinguish exact content commitment from metadata assessment. Do not claim full-input binding, source authenticity, freshness or source safety from the offline signature alone.

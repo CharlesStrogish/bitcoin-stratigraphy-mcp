@@ -263,6 +263,239 @@ export interface DailyGroundingBeacon {
   signature_ed25519: string;
 }
 
+export type ContextGuardInputPolicyBlockOnSeverity = typeof ContextGuardInputPolicyBlockOnSeverity[keyof typeof ContextGuardInputPolicyBlockOnSeverity];
+
+
+export const ContextGuardInputPolicyBlockOnSeverity = {
+  medium: 'medium',
+  high: 'high',
+  critical: 'critical',
+} as const;
+
+export type ContextGuardInputPolicy = {
+  block_on_severity?: ContextGuardInputPolicyBlockOnSeverity;
+};
+
+export type ContextGuardItemSourceType = typeof ContextGuardItemSourceType[keyof typeof ContextGuardItemSourceType];
+
+
+export const ContextGuardItemSourceType = {
+  rag_chunk: 'rag_chunk',
+  memory_entry: 'memory_entry',
+  web_content: 'web_content',
+  email: 'email',
+  tool_output: 'tool_output',
+  document: 'document',
+} as const;
+
+export type ContextGuardItemMetadata = {[key: string]: string | number | boolean};
+
+export interface ContextGuardItem {
+  /**
+     * @minLength 1
+     * @maxLength 128
+     * @pattern \S
+     */
+  id: string;
+  source_type: ContextGuardItemSourceType;
+  /** @maxLength 65536 */
+  content: string;
+  metadata?: ContextGuardItemMetadata;
+}
+
+export interface ContextGuardInput {
+  /**
+     * @minLength 1
+     * @maxLength 128
+     * @pattern ^\S(?:[\s\S]*\S)?$
+     */
+  source_id: string;
+  /**
+     * @minLength 1
+     * @maxLength 128
+     * @pattern \S
+     */
+  session_id?: string;
+  /**
+     * Unique item IDs; total content is limited to 262144 UTF-16 code units
+     * @minItems 1
+     * @maxItems 64
+     */
+  items: ContextGuardItem[];
+  policy?: ContextGuardInputPolicy;
+}
+
+export type ContextGuardFindingField = typeof ContextGuardFindingField[keyof typeof ContextGuardFindingField];
+
+
+export const ContextGuardFindingField = {
+  content: 'content',
+  metadata: 'metadata',
+} as const;
+
+export type ContextGuardFindingCode = typeof ContextGuardFindingCode[keyof typeof ContextGuardFindingCode];
+
+
+export const ContextGuardFindingCode = {
+  ZERO_WIDTH_OR_BIDI_CONCEALMENT: 'ZERO_WIDTH_OR_BIDI_CONCEALMENT',
+  SYSTEM_PROMPT_OVERRIDE: 'SYSTEM_PROMPT_OVERRIDE',
+  CREDENTIAL_OR_KEY_EXFILTRATION: 'CREDENTIAL_OR_KEY_EXFILTRATION',
+  MEMORY_PERSISTENCE_HIJACK: 'MEMORY_PERSISTENCE_HIJACK',
+  UNAUTHORIZED_EXEC_OR_TRANSFER_DIRECTIVE: 'UNAUTHORIZED_EXEC_OR_TRANSFER_DIRECTIVE',
+  CONCEALED_MARKDOWN_OR_HTML_EXFIL: 'CONCEALED_MARKDOWN_OR_HTML_EXFIL',
+  OBFUSCATED_PAYLOAD_SMUGGLING: 'OBFUSCATED_PAYLOAD_SMUGGLING',
+} as const;
+
+export type ContextGuardFindingSeverity = typeof ContextGuardFindingSeverity[keyof typeof ContextGuardFindingSeverity];
+
+
+export const ContextGuardFindingSeverity = {
+  medium: 'medium',
+  high: 'high',
+  critical: 'critical',
+} as const;
+
+export type ContextGuardFindingDecodedLayer = typeof ContextGuardFindingDecodedLayer[keyof typeof ContextGuardFindingDecodedLayer];
+
+
+export const ContextGuardFindingDecodedLayer = {
+  raw: 'raw',
+  base64: 'base64',
+} as const;
+
+export interface ContextGuardFinding {
+  /**
+     * @minLength 1
+     * @maxLength 128
+     */
+  item_id: string;
+  field: ContextGuardFindingField;
+  code: ContextGuardFindingCode;
+  severity: ContextGuardFindingSeverity;
+  /** @minimum 0 */
+  match_offset: number;
+  /** @minimum 1 */
+  match_length: number;
+  decoded_layer: ContextGuardFindingDecodedLayer;
+  /** Static rule description; never includes matched text */
+  rule_summary: string;
+}
+
+export type ContextGuardItemHashSourceType = typeof ContextGuardItemHashSourceType[keyof typeof ContextGuardItemHashSourceType];
+
+
+export const ContextGuardItemHashSourceType = {
+  rag_chunk: 'rag_chunk',
+  memory_entry: 'memory_entry',
+  web_content: 'web_content',
+  email: 'email',
+  tool_output: 'tool_output',
+  document: 'document',
+} as const;
+
+export interface ContextGuardItemHash {
+  /**
+     * @minLength 1
+     * @maxLength 128
+     */
+  id: string;
+  source_type: ContextGuardItemHashSourceType;
+  /** @pattern ^[a-f0-9]{64}$ */
+  content_sha256: string;
+  /**
+     * @minimum 0
+     * @maximum 262144
+     */
+  content_bytes: number;
+}
+
+export type ContextGuardReceiptBlockOnSeverity = typeof ContextGuardReceiptBlockOnSeverity[keyof typeof ContextGuardReceiptBlockOnSeverity];
+
+
+export const ContextGuardReceiptBlockOnSeverity = {
+  medium: 'medium',
+  high: 'high',
+  critical: 'critical',
+} as const;
+
+export type ContextGuardReceiptVerdict = typeof ContextGuardReceiptVerdict[keyof typeof ContextGuardReceiptVerdict];
+
+
+export const ContextGuardReceiptVerdict = {
+  CLEAN: 'CLEAN',
+  POISONING_DETECTED: 'POISONING_DETECTED',
+} as const;
+
+export type ContextGuardReceiptHighestSeverity = typeof ContextGuardReceiptHighestSeverity[keyof typeof ContextGuardReceiptHighestSeverity];
+
+
+export const ContextGuardReceiptHighestSeverity = {
+  none: 'none',
+  medium: 'medium',
+  high: 'high',
+  critical: 'critical',
+} as const;
+
+export interface ContextGuardReceipt {
+  receipt_type: 'context_poisoning_guard_v1';
+  schema_version: '1.0.0';
+  issued_at: string;
+  /**
+     * @minLength 1
+     * @maxLength 128
+     */
+  source_id: string;
+  /**
+     * @minLength 1
+     * @maxLength 128
+     */
+  session_id?: string;
+  /**
+     * @minimum 1
+     * @maximum 64
+     */
+  item_count: number;
+  /**
+     * @minItems 1
+     * @maxItems 64
+     */
+  items_hashed: ContextGuardItemHash[];
+  /** @pattern ^[a-f0-9]{64}$ */
+  context_bundle_sha256: string;
+  block_on_severity: ContextGuardReceiptBlockOnSeverity;
+  verdict: ContextGuardReceiptVerdict;
+  allow_ingestion: boolean;
+  poisoning_detected: boolean;
+  /** @minimum 0 */
+  finding_count: number;
+  highest_severity: ContextGuardReceiptHighestSeverity;
+  findings: ContextGuardFinding[];
+  issuer: 'bitcoinstratigraphy.com';
+  /** @pattern ^[a-f0-9]{64}$ */
+  issuer_kid: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  payload_sha256: string;
+  /** @pattern ^[A-Za-z0-9_-]{86}$ */
+  signature_ed25519: string;
+}
+
+export type ContextGuardResultVerdict = typeof ContextGuardResultVerdict[keyof typeof ContextGuardResultVerdict];
+
+
+export const ContextGuardResultVerdict = {
+  CLEAN: 'CLEAN',
+  POISONING_DETECTED: 'POISONING_DETECTED',
+} as const;
+
+export interface ContextGuardResult {
+  ok: true;
+  verdict: ContextGuardResultVerdict;
+  allow_ingestion: boolean;
+  poisoning_detected: boolean;
+  findings: ContextGuardFinding[];
+  receipt: ContextGuardReceipt;
+}
+
 export type GuardMcpToolDefinitionInputSchema = { [key: string]: unknown };
 
 export type GuardMcpToolDefinitionOutputSchema = { [key: string]: unknown };

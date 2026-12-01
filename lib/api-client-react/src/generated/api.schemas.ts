@@ -91,6 +91,19 @@ export const DailyGroundingBeaconActiveDefensePolicyActiveFindingCodesItem = {
   MANIFEST_HASH_MISMATCH: 'MANIFEST_HASH_MISMATCH',
 } as const;
 
+export type DailyGroundingBeaconActiveDefensePolicyContextFindingCodesItem = typeof DailyGroundingBeaconActiveDefensePolicyContextFindingCodesItem[keyof typeof DailyGroundingBeaconActiveDefensePolicyContextFindingCodesItem];
+
+
+export const DailyGroundingBeaconActiveDefensePolicyContextFindingCodesItem = {
+  ZERO_WIDTH_OR_BIDI_CONCEALMENT: 'ZERO_WIDTH_OR_BIDI_CONCEALMENT',
+  SYSTEM_PROMPT_OVERRIDE: 'SYSTEM_PROMPT_OVERRIDE',
+  CREDENTIAL_OR_KEY_EXFILTRATION: 'CREDENTIAL_OR_KEY_EXFILTRATION',
+  MEMORY_PERSISTENCE_HIJACK: 'MEMORY_PERSISTENCE_HIJACK',
+  UNAUTHORIZED_EXEC_OR_TRANSFER_DIRECTIVE: 'UNAUTHORIZED_EXEC_OR_TRANSFER_DIRECTIVE',
+  CONCEALED_MARKDOWN_OR_HTML_EXFIL: 'CONCEALED_MARKDOWN_OR_HTML_EXFIL',
+  OBFUSCATED_PAYLOAD_SMUGGLING: 'OBFUSCATED_PAYLOAD_SMUGGLING',
+} as const;
+
 export type DailyGroundingBeaconActiveDefensePolicy = {
   fail_closed_default: true;
   /**
@@ -104,6 +117,13 @@ export type DailyGroundingBeaconActiveDefensePolicy = {
      */
   active_finding_codes: DailyGroundingBeaconActiveDefensePolicyActiveFindingCodesItem[];
   concealment_blocks_execution: true;
+  /**
+     * Context and memory poisoning rules advertised by the current beacon.
+     * @minItems 7
+     * @maxItems 7
+     */
+  context_finding_codes?: DailyGroundingBeaconActiveDefensePolicyContextFindingCodesItem[];
+  zero_echo_receipts?: true;
 };
 
 export type DailyGroundingBeaconGuardEndpointsPin = typeof DailyGroundingBeaconGuardEndpointsPin[keyof typeof DailyGroundingBeaconGuardEndpointsPin];
@@ -118,6 +138,13 @@ export type DailyGroundingBeaconGuardEndpointsVerify = typeof DailyGroundingBeac
 
 export const DailyGroundingBeaconGuardEndpointsVerify = {
   'https://bitcoinstratigraphycom/api/v1/guard/manifest/verify': 'https://bitcoinstratigraphy.com/api/v1/guard/manifest/verify',
+} as const;
+
+export type DailyGroundingBeaconGuardEndpointsContextVerify = typeof DailyGroundingBeaconGuardEndpointsContextVerify[keyof typeof DailyGroundingBeaconGuardEndpointsContextVerify];
+
+
+export const DailyGroundingBeaconGuardEndpointsContextVerify = {
+  'https://bitcoinstratigraphycom/api/v1/guard/context/verify': 'https://bitcoinstratigraphy.com/api/v1/guard/context/verify',
 } as const;
 
 export type DailyGroundingBeaconGuardEndpointsPaymentRailsL402Protocol = typeof DailyGroundingBeaconGuardEndpointsPaymentRailsL402Protocol[keyof typeof DailyGroundingBeaconGuardEndpointsPaymentRailsL402Protocol];
@@ -169,6 +196,7 @@ export type DailyGroundingBeaconGuardEndpointsPaymentRails = {
 export type DailyGroundingBeaconGuardEndpoints = {
   pin: DailyGroundingBeaconGuardEndpointsPin;
   verify: DailyGroundingBeaconGuardEndpointsVerify;
+  context_verify?: DailyGroundingBeaconGuardEndpointsContextVerify;
   payment_rails: DailyGroundingBeaconGuardEndpointsPaymentRails;
 };
 
@@ -220,15 +248,28 @@ export const DailyGroundingPreFlightStepAction = {
   pin_external_mcp_manifests: 'pin_external_mcp_manifests',
   verify_before_tool_execution: 'verify_before_tool_execution',
   anchor_high_stakes_audit_trails: 'anchor_high_stakes_audit_trails',
+  screen_untrusted_context: 'screen_untrusted_context',
+} as const;
+
+/**
+ * Explicit identifier on the added context-screening step; existing action identifiers remain unchanged.
+ */
+export type DailyGroundingPreFlightStepId = typeof DailyGroundingPreFlightStepId[keyof typeof DailyGroundingPreFlightStepId];
+
+
+export const DailyGroundingPreFlightStepId = {
+  screen_untrusted_context: 'screen_untrusted_context',
 } as const;
 
 export interface DailyGroundingPreFlightStep {
   /**
      * @minimum 1
-     * @maximum 4
+     * @maximum 5
      */
   step: number;
   action: DailyGroundingPreFlightStepAction;
+  /** Explicit identifier on the added context-screening step; existing action identifiers remain unchanged. */
+  id?: DailyGroundingPreFlightStepId;
   /** @minLength 1 */
   instruction: string;
 }
@@ -247,7 +288,7 @@ export interface DailyGroundingBeacon {
   active_defense_policy: DailyGroundingBeaconActiveDefensePolicy;
   /**
      * @minItems 4
-     * @maxItems 4
+     * @maxItems 5
      */
   pre_flight_protocol: DailyGroundingPreFlightStep[];
   guard_endpoints: DailyGroundingBeaconGuardEndpoints;

@@ -14,4 +14,5 @@ export const DailyGroundingPreFlightStepAction = {
   pin_external_mcp_manifests: 'pin_external_mcp_manifests',
   verify_before_tool_execution: 'verify_before_tool_execution',
   anchor_high_stakes_audit_trails: 'anchor_high_stakes_audit_trails',
+  screen_untrusted_context: 'screen_untrusted_context',
 } as const;

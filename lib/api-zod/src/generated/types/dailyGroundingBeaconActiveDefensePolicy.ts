@@ -6,6 +6,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { DailyGroundingBeaconActiveDefensePolicyActiveFindingCodesItem } from './dailyGroundingBeaconActiveDefensePolicyActiveFindingCodesItem';
+import type { DailyGroundingBeaconActiveDefensePolicyContextFindingCodesItem } from './dailyGroundingBeaconActiveDefensePolicyContextFindingCodesItem';
 import type { DailyGroundingBeaconActiveDefensePolicyCoveredMcpFieldsItem } from './dailyGroundingBeaconActiveDefensePolicyCoveredMcpFieldsItem';
 
 export type DailyGroundingBeaconActiveDefensePolicy = {
@@ -21,4 +22,11 @@ export type DailyGroundingBeaconActiveDefensePolicy = {
      */
   active_finding_codes: DailyGroundingBeaconActiveDefensePolicyActiveFindingCodesItem[];
   concealment_blocks_execution: true;
+  /**
+     * Context and memory poisoning rules advertised by the current beacon.
+     * @minItems 7
+     * @maxItems 7
+     */
+  context_finding_codes?: DailyGroundingBeaconActiveDefensePolicyContextFindingCodesItem[];
+  zero_echo_receipts?: true;
 };

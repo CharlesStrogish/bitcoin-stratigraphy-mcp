@@ -27,7 +27,7 @@ export interface DailyGroundingBeacon {
   active_defense_policy: DailyGroundingBeaconActiveDefensePolicy;
   /**
      * @minItems 4
-     * @maxItems 4
+     * @maxItems 5
      */
   pre_flight_protocol: DailyGroundingPreFlightStep[];
   guard_endpoints: DailyGroundingBeaconGuardEndpoints;

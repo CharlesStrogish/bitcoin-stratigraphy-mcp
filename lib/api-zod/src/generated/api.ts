@@ -147,11 +147,14 @@ export const getDailyGroundingBeaconResponseActiveDefensePolicyCoveredMcpFieldsM
 export const getDailyGroundingBeaconResponseActiveDefensePolicyActiveFindingCodesMin = 9;
 export const getDailyGroundingBeaconResponseActiveDefensePolicyActiveFindingCodesMax = 9;
 
-export const getDailyGroundingBeaconResponsePreFlightProtocolItemStepMax = 4;
+export const getDailyGroundingBeaconResponseActiveDefensePolicyContextFindingCodesMin = 7;
+export const getDailyGroundingBeaconResponseActiveDefensePolicyContextFindingCodesMax = 7;
+
+export const getDailyGroundingBeaconResponsePreFlightProtocolItemStepMax = 5;
 
 
 export const getDailyGroundingBeaconResponsePreFlightProtocolMin = 4;
-export const getDailyGroundingBeaconResponsePreFlightProtocolMax = 4;
+export const getDailyGroundingBeaconResponsePreFlightProtocolMax = 5;
 
 export const getDailyGroundingBeaconResponsePayloadSha256RegExp = new RegExp('^[a-f0-9]{64}$');
 export const getDailyGroundingBeaconResponseSignatureEd25519RegExp = new RegExp('^[A-Za-z0-9_-]{86}$');
@@ -183,16 +186,20 @@ export const GetDailyGroundingBeaconResponse = zod.object({
   "fail_closed_default": zod.literal(true),
   "covered_mcp_fields": zod.array(zod.enum(['name', 'title', 'description', 'inputSchema', 'outputSchema', 'annotations'])).min(getDailyGroundingBeaconResponseActiveDefensePolicyCoveredMcpFieldsMin).max(getDailyGroundingBeaconResponseActiveDefensePolicyCoveredMcpFieldsMax),
   "active_finding_codes": zod.array(zod.enum(['ADDED_TOOL', 'REMOVED_TOOL', 'DESCRIPTION_MUTATION', 'INPUT_SCHEMA_MUTATION', 'OUTPUT_SCHEMA_MUTATION', 'TITLE_MUTATION', 'ANNOTATION_PRIVILEGE_SHIFT', 'ZERO_WIDTH_OR_BIDI_CONCEALMENT', 'MANIFEST_HASH_MISMATCH'])).min(getDailyGroundingBeaconResponseActiveDefensePolicyActiveFindingCodesMin).max(getDailyGroundingBeaconResponseActiveDefensePolicyActiveFindingCodesMax),
-  "concealment_blocks_execution": zod.literal(true)
+  "concealment_blocks_execution": zod.literal(true),
+  "context_finding_codes": zod.array(zod.enum(['ZERO_WIDTH_OR_BIDI_CONCEALMENT', 'SYSTEM_PROMPT_OVERRIDE', 'CREDENTIAL_OR_KEY_EXFILTRATION', 'MEMORY_PERSISTENCE_HIJACK', 'UNAUTHORIZED_EXEC_OR_TRANSFER_DIRECTIVE', 'CONCEALED_MARKDOWN_OR_HTML_EXFIL', 'OBFUSCATED_PAYLOAD_SMUGGLING'])).min(getDailyGroundingBeaconResponseActiveDefensePolicyContextFindingCodesMin).max(getDailyGroundingBeaconResponseActiveDefensePolicyContextFindingCodesMax).optional().describe('Context and memory poisoning rules advertised by the current beacon.'),
+  "zero_echo_receipts": zod.literal(true).optional()
 }),
   "pre_flight_protocol": zod.array(zod.object({
   "step": zod.int().min(1).max(getDailyGroundingBeaconResponsePreFlightProtocolItemStepMax),
-  "action": zod.enum(['verify_beacon', 'pin_external_mcp_manifests', 'verify_before_tool_execution', 'anchor_high_stakes_audit_trails']),
+  "action": zod.enum(['verify_beacon', 'pin_external_mcp_manifests', 'verify_before_tool_execution', 'anchor_high_stakes_audit_trails', 'screen_untrusted_context']),
+  "id": zod.enum(['screen_untrusted_context']).optional().describe('Explicit identifier on the added context-screening step; existing action identifiers remain unchanged.'),
   "instruction": zod.string().min(1)
 })).min(getDailyGroundingBeaconResponsePreFlightProtocolMin).max(getDailyGroundingBeaconResponsePreFlightProtocolMax),
   "guard_endpoints": zod.object({
   "pin": zod.enum(['https://bitcoinstratigraphy.com/api/v1/guard/manifest/pin']),
   "verify": zod.enum(['https://bitcoinstratigraphy.com/api/v1/guard/manifest/verify']),
+  "context_verify": zod.enum(['https://bitcoinstratigraphy.com/api/v1/guard/context/verify']).optional(),
   "payment_rails": zod.object({
   "l402": zod.object({
   "enabled": zod.literal(true),

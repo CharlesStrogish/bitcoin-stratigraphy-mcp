@@ -5,6 +5,7 @@
  * Enterprise L402 Data Engine & MCP Server providing State-Anchored AI data layers, EU AI Act Article 12 compliance, and 21% algorithmic yield.
  * OpenAPI spec version: 1.0.0
  */
+import type { DailyGroundingBeaconGuardEndpointsContextVerify } from './dailyGroundingBeaconGuardEndpointsContextVerify';
 import type { DailyGroundingBeaconGuardEndpointsPaymentRails } from './dailyGroundingBeaconGuardEndpointsPaymentRails';
 import type { DailyGroundingBeaconGuardEndpointsPin } from './dailyGroundingBeaconGuardEndpointsPin';
 import type { DailyGroundingBeaconGuardEndpointsVerify } from './dailyGroundingBeaconGuardEndpointsVerify';
@@ -12,5 +13,6 @@ import type { DailyGroundingBeaconGuardEndpointsVerify } from './dailyGroundingB
 export type DailyGroundingBeaconGuardEndpoints = {
   pin: DailyGroundingBeaconGuardEndpointsPin;
   verify: DailyGroundingBeaconGuardEndpointsVerify;
+  context_verify?: DailyGroundingBeaconGuardEndpointsContextVerify;
   payment_rails: DailyGroundingBeaconGuardEndpointsPaymentRails;
 };

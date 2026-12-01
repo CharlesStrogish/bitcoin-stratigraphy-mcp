@@ -3708,10 +3708,19 @@ components:
                 type: string
                 enum: [ADDED_TOOL, REMOVED_TOOL, DESCRIPTION_MUTATION, INPUT_SCHEMA_MUTATION, OUTPUT_SCHEMA_MUTATION, TITLE_MUTATION, ANNOTATION_PRIVILEGE_SHIFT, ZERO_WIDTH_OR_BIDI_CONCEALMENT, MANIFEST_HASH_MISMATCH]
             concealment_blocks_execution: { type: boolean, enum: [true] }
+            context_finding_codes:
+              type: array
+              minItems: 7
+              maxItems: 7
+              description: Context and memory poisoning rules advertised by the current beacon.
+              items:
+                type: string
+                enum: [ZERO_WIDTH_OR_BIDI_CONCEALMENT, SYSTEM_PROMPT_OVERRIDE, CREDENTIAL_OR_KEY_EXFILTRATION, MEMORY_PERSISTENCE_HIJACK, UNAUTHORIZED_EXEC_OR_TRANSFER_DIRECTIVE, CONCEALED_MARKDOWN_OR_HTML_EXFIL, OBFUSCATED_PAYLOAD_SMUGGLING]
+            zero_echo_receipts: { type: boolean, enum: [true] }
         pre_flight_protocol:
           type: array
           minItems: 4
-          maxItems: 4
+          maxItems: 5
           items:
             $ref: "#/components/schemas/DailyGroundingPreFlightStep"
         guard_endpoints:
@@ -3721,6 +3730,7 @@ components:
           properties:
             pin: { type: string, enum: ["https://bitcoinstratigraphy.com/api/v1/guard/manifest/pin"] }
             verify: { type: string, enum: ["https://bitcoinstratigraphy.com/api/v1/guard/manifest/verify"] }
+            context_verify: { type: string, enum: ["https://bitcoinstratigraphy.com/api/v1/guard/context/verify"] }
             payment_rails:
               type: object
               additionalProperties: false
@@ -3769,10 +3779,14 @@ components:
       additionalProperties: false
       required: [step, action, instruction]
       properties:
-        step: { type: integer, minimum: 1, maximum: 4 }
+        step: { type: integer, minimum: 1, maximum: 5 }
         action:
           type: string
-          enum: [verify_beacon, pin_external_mcp_manifests, verify_before_tool_execution, anchor_high_stakes_audit_trails]
+          enum: [verify_beacon, pin_external_mcp_manifests, verify_before_tool_execution, anchor_high_stakes_audit_trails, screen_untrusted_context]
+        id:
+          type: string
+          enum: [screen_untrusted_context]
+          description: Explicit identifier on the added context-screening step; existing action identifiers remain unchanged.
         instruction: { type: string, minLength: 1 }
     ContextGuardInput:
       type: object

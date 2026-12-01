@@ -6,14 +6,17 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { DailyGroundingPreFlightStepAction } from './dailyGroundingPreFlightStepAction';
+import type { DailyGroundingPreFlightStepId } from './dailyGroundingPreFlightStepId';
 
 export interface DailyGroundingPreFlightStep {
   /**
      * @minimum 1
-     * @maximum 4
+     * @maximum 5
      */
   step: number;
   action: DailyGroundingPreFlightStepAction;
+  /** Explicit identifier on the added context-screening step; existing action identifiers remain unchanged. */
+  id?: DailyGroundingPreFlightStepId;
   /** @minLength 1 */
   instruction: string;
 }

@@ -5,6 +5,119 @@
  * Enterprise L402 Data Engine & MCP Server providing State-Anchored AI data layers, EU AI Act Article 12 compliance, and 21% algorithmic yield.
  * OpenAPI spec version: 1.0.0
  */
+export type GuardMcpToolDefinitionInputSchema = { [key: string]: unknown };
+
+export type GuardMcpToolDefinitionOutputSchema = { [key: string]: unknown };
+
+export type GuardMcpToolDefinitionAnnotations = {
+  title?: string;
+  readOnlyHint?: boolean;
+  destructiveHint?: boolean;
+  idempotentHint?: boolean;
+  openWorldHint?: boolean;
+  [key: string]: unknown;
+ };
+
+export interface GuardMcpToolDefinition {
+  /**
+     * @minLength 1
+     * @maxLength 1024
+     */
+  name: string;
+  title?: string;
+  description?: string;
+  inputSchema: GuardMcpToolDefinitionInputSchema;
+  outputSchema?: GuardMcpToolDefinitionOutputSchema;
+  annotations?: GuardMcpToolDefinitionAnnotations;
+  [key: string]: unknown;
+ }
+
+export type GuardFindingCode = typeof GuardFindingCode[keyof typeof GuardFindingCode];
+
+
+export const GuardFindingCode = {
+  ADDED_TOOL: 'ADDED_TOOL',
+  REMOVED_TOOL: 'REMOVED_TOOL',
+  DESCRIPTION_MUTATION: 'DESCRIPTION_MUTATION',
+  INPUT_SCHEMA_MUTATION: 'INPUT_SCHEMA_MUTATION',
+  OUTPUT_SCHEMA_MUTATION: 'OUTPUT_SCHEMA_MUTATION',
+  TITLE_MUTATION: 'TITLE_MUTATION',
+  ANNOTATION_PRIVILEGE_SHIFT: 'ANNOTATION_PRIVILEGE_SHIFT',
+  ZERO_WIDTH_OR_BIDI_CONCEALMENT: 'ZERO_WIDTH_OR_BIDI_CONCEALMENT',
+  MANIFEST_HASH_MISMATCH: 'MANIFEST_HASH_MISMATCH',
+  TOOL_DEFINITION_MUTATION: 'TOOL_DEFINITION_MUTATION',
+  INVALID_BASELINE_RECEIPT: 'INVALID_BASELINE_RECEIPT',
+} as const;
+
+export type GuardFindingSeverity = typeof GuardFindingSeverity[keyof typeof GuardFindingSeverity];
+
+
+export const GuardFindingSeverity = {
+  high: 'high',
+  critical: 'critical',
+} as const;
+
+export interface GuardFinding {
+  code: GuardFindingCode;
+  severity: GuardFindingSeverity;
+  tool_name?: string;
+  /** JSON Pointer to the affected definition field */
+  field_path?: string;
+}
+
+export type GuardSignedReceiptReceiptType = typeof GuardSignedReceiptReceiptType[keyof typeof GuardSignedReceiptReceiptType];
+
+
+export const GuardSignedReceiptReceiptType = {
+  mcp_manifest_pin_v1: 'mcp_manifest_pin_v1',
+  mcp_rug_pull_verification_v1: 'mcp_rug_pull_verification_v1',
+} as const;
+
+export type GuardSignedReceiptVerdict = typeof GuardSignedReceiptVerdict[keyof typeof GuardSignedReceiptVerdict];
+
+
+export const GuardSignedReceiptVerdict = {
+  PINNED: 'PINNED',
+  VERIFIED: 'VERIFIED',
+  RUG_PULL_DETECTED: 'RUG_PULL_DETECTED',
+} as const;
+
+export type GuardSignedReceiptToolHashes = {[key: string]: string};
+
+export type GuardSignedReceiptToolDefinitionsItem = { [key: string]: unknown };
+
+export interface GuardSignedReceipt {
+  receipt_type: GuardSignedReceiptReceiptType;
+  schema_version: '1.0';
+  issued_at: string;
+  server_id: string;
+  /**
+     * @minimum 1
+     * @maximum 256
+     */
+  tool_count: number;
+  verdict: GuardSignedReceiptVerdict;
+  allow_execution: boolean;
+  drift_detected?: boolean;
+  manifest_sha256?: string;
+  /** @nullable */
+  baseline_manifest_sha256?: string | null;
+  observed_manifest_sha256?: string;
+  findings: GuardFinding[];
+  warnings?: GuardFinding[];
+  clean?: boolean;
+  tool_hashes?: GuardSignedReceiptToolHashes;
+  /** Canonical baseline definitions with absent optional fields represented as null */
+  tool_definitions?: GuardSignedReceiptToolDefinitionsItem[];
+  /** @pattern ^[a-f0-9]{64}$ */
+  payload_sha256: string;
+  issuer_kid: string;
+  jwks_url: 'https://bitcoinstratigraphy.com/.well-known/jwks.json';
+  /** Unpadded base64url Ed25519 signature */
+  signature_ed25519: string;
+  [key: string]: unknown;
+ }
+
 export interface SandboxNotaryInput {
   /**
      * Exact UTF-8 bytes are hashed; maximum encoded size is 2048 bytes.
@@ -3189,6 +3302,77 @@ export type PublicMetadataResponse = PublicMetadata;
  * Empty, finite successful preflight
  */
 export type PublicPreflightResponse = void;
+
+export type PinMcpGuardManifestBody = {
+  /**
+     * @minLength 1
+     * @maxLength 2048
+     */
+  server_id: string;
+  /** @maxLength 2048 */
+  server_version?: string;
+  /** @maxLength 2048 */
+  scope?: string;
+  /**
+     * @minItems 1
+     * @maxItems 256
+     */
+  tools: GuardMcpToolDefinition[];
+};
+
+export type PinMcpGuardManifest200SummaryToolHashes = {[key: string]: string};
+
+export type PinMcpGuardManifest200Summary = {
+  server_id: string;
+  tool_count: number;
+  manifest_sha256: string;
+  tool_hashes: PinMcpGuardManifest200SummaryToolHashes;
+  concealment_warnings: GuardFinding[];
+  clean: boolean;
+};
+
+export type PinMcpGuardManifest200 = {
+  ok: true;
+  receipt: GuardSignedReceipt;
+  summary: PinMcpGuardManifest200Summary;
+};
+
+export type VerifyMcpGuardManifestBodyBaselineToolHashes = {[key: string]: string};
+
+export type VerifyMcpGuardManifestBody = {
+  /**
+     * @minLength 1
+     * @maxLength 2048
+     */
+  server_id: string;
+  /**
+     * @minItems 1
+     * @maxItems 256
+     */
+  observed_tools: GuardMcpToolDefinition[];
+  baseline_receipt?: GuardSignedReceipt;
+  /** @pattern ^[a-f0-9]{64}$ */
+  baseline_manifest_sha256?: string;
+  baseline_tool_hashes?: VerifyMcpGuardManifestBodyBaselineToolHashes;
+  fail_on_concealment?: boolean;
+};
+
+export type VerifyMcpGuardManifest200Verdict = typeof VerifyMcpGuardManifest200Verdict[keyof typeof VerifyMcpGuardManifest200Verdict];
+
+
+export const VerifyMcpGuardManifest200Verdict = {
+  VERIFIED: 'VERIFIED',
+  RUG_PULL_DETECTED: 'RUG_PULL_DETECTED',
+} as const;
+
+export type VerifyMcpGuardManifest200 = {
+  ok: true;
+  verdict: VerifyMcpGuardManifest200Verdict;
+  allow_execution: boolean;
+  drift_detected: boolean;
+  findings: GuardFinding[];
+  receipt: GuardSignedReceipt;
+};
 
 export type CreateFiatMintCheckout200 = {
   url: string;

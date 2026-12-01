@@ -22,6 +22,7 @@ import { registerMcpRegistryRoutes } from "./routes/mcp-registry";
 import { registerSandboxRoutes } from "./routes/sandbox";
 import { loadArticle12IssuerKey } from "./lib/article12-signature";
 import { registerA2aDiscoveryRoutes } from "./routes/a2a-discovery";
+import { registerRugPullGuardRoutes } from "./routes/rug-pull-guard";
 import { registerYieldCovenantRoute } from "./routes/yield-covenant";
 import { pool as clearingPool } from "@workspace/db";
 import { ClearingContracts } from "./services/clearingContracts";
@@ -152,6 +153,7 @@ registerPublicCors(app, createPublicWebRateLimitMiddleware(publicRateLimiter));
 // Reuse the existing integrity/webhook identity for public A2A discovery.
 const toolIntegrityKey = loadToolIntegrityKey();
 registerA2aDiscoveryRoutes(app, toolIntegrityKey);
+registerRugPullGuardRoutes(app, toolIntegrityKey);
 registerYieldCovenantRoute(app, toolIntegrityKey);
 registerSep2127DiscoveryRoutes(app);
 registerMcpRequestGuard(app);

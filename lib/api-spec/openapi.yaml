@@ -761,6 +761,126 @@ x-mcp-tools:
 security:
   - L402: []
 paths:
+  /v1/guard/manifest/pin:
+    post:
+      operationId: pinMcpGuardManifest
+      security: []
+      summary: Pin caller-supplied MCP tool definitions without fetching a server
+      description: >-
+        Stateless local JSON processing only; server_id is an opaque label, never
+        a fetch target. Maximum 256 tools and 512 KiB uncompressed request body.
+        Signatures use the existing canonical JWKS issuer. Concealment is reported
+        as warnings with clean=false. Receipt payload_sha256 hashes canonical JCS
+        of all fields except payload_sha256 and signature_ed25519. The base64url
+        Ed25519 signature covers UTF-8 bitcoin-stratigraphy/mcp-manifest-guard/v1
+        followed by a newline and canonical JCS of all fields except signature_ed25519.
+        Trust the issuer key independently; an initial pin does not establish safety.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [server_id, tools]
+              properties:
+                server_id: { type: string, minLength: 1, maxLength: 2048 }
+                server_version: { type: string, maxLength: 2048 }
+                scope: { type: string, maxLength: 2048 }
+                tools:
+                  type: array
+                  minItems: 1
+                  maxItems: 256
+                  items: { $ref: "#/components/schemas/GuardMcpToolDefinition" }
+      responses:
+        "200":
+          description: Signed baseline and manifest hash summary
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, receipt, summary]
+                properties:
+                  ok: { type: boolean, const: true }
+                  receipt: { $ref: "#/components/schemas/GuardSignedReceipt" }
+                  summary:
+                    type: object
+                    required: [server_id, tool_count, manifest_sha256, tool_hashes, concealment_warnings, clean]
+                    properties:
+                      server_id: { type: string }
+                      tool_count: { type: integer }
+                      manifest_sha256: { type: string }
+                      tool_hashes: { type: object, additionalProperties: { type: string } }
+                      concealment_warnings:
+                        type: array
+                        items: { $ref: "#/components/schemas/GuardFinding" }
+                      clean: { type: boolean }
+        "400": { description: "Invalid JSON, duplicate names, invalid types or manifest size" }
+        "413": { description: Request exceeds 512 KiB }
+        "415": { description: Compressed bodies or unsupported charset }
+        "429": { description: Shared per-client guard limit of 60 requests per minute }
+        "503": { description: Guard signing unavailable; execution not authorized }
+  /v1/guard/manifest/verify:
+    post:
+      operationId: verifyMcpGuardManifest
+      security: []
+      summary: Fail-closed comparison of supplied MCP definitions against a pin
+      description: >-
+        Supply either a signed baseline_receipt or baseline_manifest_sha256 with
+        an optional baseline_tool_hashes map. Signed pins retain complete definitions
+        for exact field classifications. Raw hashes detect drift but cannot identify
+        changed fields. Invalid signed baselines return a signed RUG_PULL_DETECTED
+        result; malformed requests return 400. Hash maps must agree with their root.
+        Observed concealment always denies execution, even if fail_on_concealment
+        is false; this compatibility flag cannot weaken the fail-closed contract.
+        These are deterministic drift findings and concealment heuristics, not a
+        guarantee of tool behavior or safety. No supplied URL is fetched.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [server_id, observed_tools]
+              properties:
+                server_id: { type: string, minLength: 1, maxLength: 2048 }
+                observed_tools:
+                  type: array
+                  minItems: 1
+                  maxItems: 256
+                  items: { $ref: "#/components/schemas/GuardMcpToolDefinition" }
+                baseline_receipt: { $ref: "#/components/schemas/GuardSignedReceipt" }
+                baseline_manifest_sha256: { type: string, pattern: "^[a-f0-9]{64}$" }
+                baseline_tool_hashes:
+                  type: object
+                  additionalProperties: { type: string, pattern: "^[a-f0-9]{64}$" }
+                fail_on_concealment: { type: boolean, default: true }
+      responses:
+        "200":
+          description: Signed verification or violation receipt; HTTP success does not authorize execution
+          headers:
+            X-Stratigraphy-Guard-Verdict:
+              schema: { type: string, enum: [VERIFIED, RUG_PULL_DETECTED] }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, verdict, allow_execution, drift_detected, findings, receipt]
+                properties:
+                  ok: { type: boolean, const: true }
+                  verdict: { type: string, enum: [VERIFIED, RUG_PULL_DETECTED] }
+                  allow_execution: { type: boolean }
+                  drift_detected: { type: boolean }
+                  findings:
+                    type: array
+                    items: { $ref: "#/components/schemas/GuardFinding" }
+                  receipt: { $ref: "#/components/schemas/GuardSignedReceipt" }
+        "400": { description: "Invalid observed manifest or missing, conflicting or inconsistent baseline inputs" }
+        "413": { description: Request exceeds 512 KiB }
+        "415": { description: Compressed bodies or unsupported charset }
+        "429": { description: Shared per-client guard limit of 60 requests per minute }
+        "503": { description: Guard signing unavailable; execution not authorized }
   /fiat-mint:
     post:
       operationId: createFiatMintCheckout
@@ -3309,6 +3429,8 @@ paths:
         "429":
           description: Evaluation cap reached; Retry-After and production upgrade pointers provided
 components:
+  # Guard receipts are self-contained and signed over every field, including
+  # extensions. Their exact pin/verification fields depend on receipt_type.
   headers:
     PublicCorsOrigin:
       schema:
@@ -3389,6 +3511,67 @@ components:
                   items:
                     $ref: "#/components/schemas/GetPublicYieldProofs200Item"
   schemas:
+    GuardMcpToolDefinition:
+      type: object
+      additionalProperties: true
+      required: [name, inputSchema]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 1024 }
+        title: { type: string }
+        description: { type: string }
+        inputSchema: { type: object, additionalProperties: true }
+        outputSchema: { type: object, additionalProperties: true }
+        annotations:
+          type: object
+          additionalProperties: true
+          properties:
+            title: { type: string }
+            readOnlyHint: { type: boolean }
+            destructiveHint: { type: boolean }
+            idempotentHint: { type: boolean }
+            openWorldHint: { type: boolean }
+    GuardFinding:
+      type: object
+      required: [code, severity]
+      properties:
+        code:
+          type: string
+          enum: [ADDED_TOOL, REMOVED_TOOL, DESCRIPTION_MUTATION, INPUT_SCHEMA_MUTATION, OUTPUT_SCHEMA_MUTATION, TITLE_MUTATION, ANNOTATION_PRIVILEGE_SHIFT, ZERO_WIDTH_OR_BIDI_CONCEALMENT, MANIFEST_HASH_MISMATCH, TOOL_DEFINITION_MUTATION, INVALID_BASELINE_RECEIPT]
+        severity: { type: string, enum: [high, critical] }
+        tool_name: { type: string }
+        field_path: { type: string, description: JSON Pointer to the affected definition field }
+    GuardSignedReceipt:
+      type: object
+      additionalProperties: true
+      required: [receipt_type, schema_version, issued_at, server_id, tool_count, verdict, allow_execution, findings, payload_sha256, issuer_kid, jwks_url, signature_ed25519]
+      properties:
+        receipt_type: { type: string, enum: [mcp_manifest_pin_v1, mcp_rug_pull_verification_v1] }
+        schema_version: { type: string, const: "1.0" }
+        issued_at: { type: string, format: date-time }
+        server_id: { type: string }
+        tool_count: { type: integer, minimum: 1, maximum: 256 }
+        verdict: { type: string, enum: [PINNED, VERIFIED, RUG_PULL_DETECTED] }
+        allow_execution: { type: boolean }
+        drift_detected: { type: boolean }
+        manifest_sha256: { type: string }
+        baseline_manifest_sha256: { type: [string, "null"] }
+        observed_manifest_sha256: { type: string }
+        findings:
+          type: array
+          items: { $ref: "#/components/schemas/GuardFinding" }
+        warnings:
+          type: array
+          items: { $ref: "#/components/schemas/GuardFinding" }
+        clean: { type: boolean }
+        tool_hashes: { type: object, additionalProperties: { type: string } }
+        tool_definitions:
+          type: array
+          description: Canonical baseline definitions with absent optional fields represented as null
+          items: { type: object, additionalProperties: true }
+        payload_sha256: { type: string, pattern: "^[a-f0-9]{64}$" }
+        issuer_kid: { type: string }
+        jwks_url: { type: string, const: "https://bitcoinstratigraphy.com/.well-known/jwks.json" }
+        signature_ed25519: { type: string, description: Unpadded base64url Ed25519 signature }
     SandboxNotaryInput:
       type: object
       additionalProperties: false

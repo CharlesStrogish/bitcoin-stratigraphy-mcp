@@ -1,0 +1,89 @@
+// Copyright (c) 2026 Charles R. Strogish. All Rights Reserved.
+// Dual-licensed under AGPLv3 and Commercial terms.
+import express, {
+  type Express,
+  type ErrorRequestHandler,
+  type RequestHandler,
+} from "express";
+import type { KeyObject } from "node:crypto";
+import {
+  GuardInputError,
+  pinGuardManifest,
+  verifyGuardManifest,
+} from "../lib/rug-pull-guard";
+import {
+  createHttpRateLimitMiddleware,
+  createSlidingWindowRateLimiter,
+} from "../middleware/rateLimiter";
+
+/** Stateless payload processing only. No URL fetching, persistence or MCP calls.
+ * The isolated handlers can accept payment middleware later without engine changes.
+ * Mount before the application's generic JSON parser to enforce the wire-byte cap.
+ */
+export function registerRugPullGuardRoutes(
+  app: Express,
+  issuerKey: KeyObject,
+): void {
+  const router = express.Router();
+  router.use((_req, res, next) => {
+    res.set("Cache-Control", "no-store");
+    next();
+  });
+  router.use(
+    createHttpRateLimitMiddleware(
+      createSlidingWindowRateLimiter({ limit: 60, windowMs: 60_000 }),
+      undefined,
+      { limit: 60, windowMs: 60_000 },
+      "manifest-guard",
+    ),
+  );
+  router.use(express.json({ limit: 512 * 1024, strict: true, inflate: false }));
+  const handle =
+    (mode: "pin" | "verify"): RequestHandler =>
+    (req, res, next) => {
+      try {
+        if (!req.is("application/json")) {
+          res
+            .status(400)
+            .json({ ok: false, error: "Expected application/json" });
+          return;
+        }
+        const result =
+          mode === "pin"
+            ? pinGuardManifest(req.body, issuerKey)
+            : verifyGuardManifest(req.body, issuerKey);
+        if ("verdict" in result)
+          res.set("X-Stratigraphy-Guard-Verdict", result.verdict);
+        res.status(200).json(result);
+      } catch (error) {
+        next(error);
+      }
+    };
+  router.post("/pin", handle("pin"));
+  router.post("/verify", handle("verify"));
+  const errors: ErrorRequestHandler = (error, _req, res, _next) => {
+    const status =
+      error instanceof GuardInputError || error?.type === "entity.parse.failed"
+        ? 400
+        : error?.type === "entity.too.large"
+          ? 413
+          : error?.type === "encoding.unsupported" ||
+              error?.type === "charset.unsupported"
+            ? 415
+            : 503;
+    res.status(status).json({
+      ok: false,
+      allow_execution: false,
+      error:
+        status === 400
+          ? "Invalid manifest guard request"
+          : status === 413
+            ? "Payload exceeds 512 KB"
+            : status === 415
+              ? "Unsupported body encoding"
+              : "Manifest guard unavailable",
+    });
+  };
+  router.use(errors);
+  app.use("/api/v1/guard/manifest", router);
+}

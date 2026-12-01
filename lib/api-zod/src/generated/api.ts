@@ -9,6 +9,218 @@ import * as zod from 'zod';
 
 
 /**
+ * Stateless local JSON processing only; server_id is an opaque label, never a fetch target. Maximum 256 tools and 512 KiB uncompressed request body. Signatures use the existing canonical JWKS issuer. Concealment is reported as warnings with clean=false. Receipt payload_sha256 hashes canonical JCS of all fields except payload_sha256 and signature_ed25519. The base64url Ed25519 signature covers UTF-8 bitcoin-stratigraphy/mcp-manifest-guard/v1 followed by a newline and canonical JCS of all fields except signature_ed25519. Trust the issuer key independently; an initial pin does not establish safety.
+ * @summary Pin caller-supplied MCP tool definitions without fetching a server
+ */
+export const pinMcpGuardManifestBodyServerIdMax = 2048;
+
+export const pinMcpGuardManifestBodyServerVersionMax = 2048;
+
+export const pinMcpGuardManifestBodyScopeMax = 2048;
+
+export const pinMcpGuardManifestBodyToolsItemNameMax = 1024;
+
+export const pinMcpGuardManifestBodyToolsMax = 256;
+
+
+
+export const PinMcpGuardManifestBody = zod.object({
+  "server_id": zod.string().min(1).max(pinMcpGuardManifestBodyServerIdMax),
+  "server_version": zod.string().max(pinMcpGuardManifestBodyServerVersionMax).optional(),
+  "scope": zod.string().max(pinMcpGuardManifestBodyScopeMax).optional(),
+  "tools": zod.array(zod.object({
+  "name": zod.string().min(1).max(pinMcpGuardManifestBodyToolsItemNameMax),
+  "title": zod.string().optional(),
+  "description": zod.string().optional(),
+  "inputSchema": zod.record(zod.string(), zod.unknown()),
+  "outputSchema": zod.record(zod.string(), zod.unknown()).optional(),
+  "annotations": zod.object({
+  "title": zod.string().optional(),
+  "readOnlyHint": zod.boolean().optional(),
+  "destructiveHint": zod.boolean().optional(),
+  "idempotentHint": zod.boolean().optional(),
+  "openWorldHint": zod.boolean().optional()
+}).optional()
+})).min(1).max(pinMcpGuardManifestBodyToolsMax)
+})
+
+export const pinMcpGuardManifestResponseReceiptToolCountMax = 256;
+
+export const pinMcpGuardManifestResponseReceiptPayloadSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const PinMcpGuardManifestResponse = zod.object({
+  "ok": zod.literal(true),
+  "receipt": zod.object({
+  "receipt_type": zod.enum(['mcp_manifest_pin_v1', 'mcp_rug_pull_verification_v1']),
+  "schema_version": zod.literal("1.0"),
+  "issued_at": zod.coerce.date(),
+  "server_id": zod.string(),
+  "tool_count": zod.int().min(1).max(pinMcpGuardManifestResponseReceiptToolCountMax),
+  "verdict": zod.enum(['PINNED', 'VERIFIED', 'RUG_PULL_DETECTED']),
+  "allow_execution": zod.boolean(),
+  "drift_detected": zod.boolean().optional(),
+  "manifest_sha256": zod.string().optional(),
+  "baseline_manifest_sha256": zod.string().nullish(),
+  "observed_manifest_sha256": zod.string().optional(),
+  "findings": zod.array(zod.object({
+  "code": zod.enum(['ADDED_TOOL', 'REMOVED_TOOL', 'DESCRIPTION_MUTATION', 'INPUT_SCHEMA_MUTATION', 'OUTPUT_SCHEMA_MUTATION', 'TITLE_MUTATION', 'ANNOTATION_PRIVILEGE_SHIFT', 'ZERO_WIDTH_OR_BIDI_CONCEALMENT', 'MANIFEST_HASH_MISMATCH', 'TOOL_DEFINITION_MUTATION', 'INVALID_BASELINE_RECEIPT']),
+  "severity": zod.enum(['high', 'critical']),
+  "tool_name": zod.string().optional(),
+  "field_path": zod.string().optional().describe('JSON Pointer to the affected definition field')
+})),
+  "warnings": zod.array(zod.object({
+  "code": zod.enum(['ADDED_TOOL', 'REMOVED_TOOL', 'DESCRIPTION_MUTATION', 'INPUT_SCHEMA_MUTATION', 'OUTPUT_SCHEMA_MUTATION', 'TITLE_MUTATION', 'ANNOTATION_PRIVILEGE_SHIFT', 'ZERO_WIDTH_OR_BIDI_CONCEALMENT', 'MANIFEST_HASH_MISMATCH', 'TOOL_DEFINITION_MUTATION', 'INVALID_BASELINE_RECEIPT']),
+  "severity": zod.enum(['high', 'critical']),
+  "tool_name": zod.string().optional(),
+  "field_path": zod.string().optional().describe('JSON Pointer to the affected definition field')
+})).optional(),
+  "clean": zod.boolean().optional(),
+  "tool_hashes": zod.record(zod.string(), zod.string()).optional(),
+  "tool_definitions": zod.array(zod.record(zod.string(), zod.unknown())).optional().describe('Canonical baseline definitions with absent optional fields represented as null'),
+  "payload_sha256": zod.string().regex(pinMcpGuardManifestResponseReceiptPayloadSha256RegExp),
+  "issuer_kid": zod.string(),
+  "jwks_url": zod.literal("https://bitcoinstratigraphy.com/.well-known/jwks.json"),
+  "signature_ed25519": zod.string().describe('Unpadded base64url Ed25519 signature')
+}),
+  "summary": zod.object({
+  "server_id": zod.string(),
+  "tool_count": zod.int(),
+  "manifest_sha256": zod.string(),
+  "tool_hashes": zod.record(zod.string(), zod.string()),
+  "concealment_warnings": zod.array(zod.object({
+  "code": zod.enum(['ADDED_TOOL', 'REMOVED_TOOL', 'DESCRIPTION_MUTATION', 'INPUT_SCHEMA_MUTATION', 'OUTPUT_SCHEMA_MUTATION', 'TITLE_MUTATION', 'ANNOTATION_PRIVILEGE_SHIFT', 'ZERO_WIDTH_OR_BIDI_CONCEALMENT', 'MANIFEST_HASH_MISMATCH', 'TOOL_DEFINITION_MUTATION', 'INVALID_BASELINE_RECEIPT']),
+  "severity": zod.enum(['high', 'critical']),
+  "tool_name": zod.string().optional(),
+  "field_path": zod.string().optional().describe('JSON Pointer to the affected definition field')
+})),
+  "clean": zod.boolean()
+})
+})
+
+
+/**
+ * Supply either a signed baseline_receipt or baseline_manifest_sha256 with an optional baseline_tool_hashes map. Signed pins retain complete definitions for exact field classifications. Raw hashes detect drift but cannot identify changed fields. Invalid signed baselines return a signed RUG_PULL_DETECTED result; malformed requests return 400. Hash maps must agree with their root. Observed concealment always denies execution, even if fail_on_concealment is false; this compatibility flag cannot weaken the fail-closed contract. These are deterministic drift findings and concealment heuristics, not a guarantee of tool behavior or safety. No supplied URL is fetched.
+ * @summary Fail-closed comparison of supplied MCP definitions against a pin
+ */
+export const verifyMcpGuardManifestBodyServerIdMax = 2048;
+
+export const verifyMcpGuardManifestBodyObservedToolsItemNameMax = 1024;
+
+export const verifyMcpGuardManifestBodyObservedToolsMax = 256;
+
+export const verifyMcpGuardManifestBodyBaselineReceiptToolCountMax = 256;
+
+export const verifyMcpGuardManifestBodyBaselineReceiptPayloadSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const verifyMcpGuardManifestBodyBaselineManifestSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const verifyMcpGuardManifestBodyBaselineToolHashesRegExpOne = new RegExp('^[a-f0-9]{64}$');
+export const verifyMcpGuardManifestBodyFailOnConcealmentDefault = true;
+
+export const VerifyMcpGuardManifestBody = zod.object({
+  "server_id": zod.string().min(1).max(verifyMcpGuardManifestBodyServerIdMax),
+  "observed_tools": zod.array(zod.object({
+  "name": zod.string().min(1).max(verifyMcpGuardManifestBodyObservedToolsItemNameMax),
+  "title": zod.string().optional(),
+  "description": zod.string().optional(),
+  "inputSchema": zod.record(zod.string(), zod.unknown()),
+  "outputSchema": zod.record(zod.string(), zod.unknown()).optional(),
+  "annotations": zod.object({
+  "title": zod.string().optional(),
+  "readOnlyHint": zod.boolean().optional(),
+  "destructiveHint": zod.boolean().optional(),
+  "idempotentHint": zod.boolean().optional(),
+  "openWorldHint": zod.boolean().optional()
+}).optional()
+})).min(1).max(verifyMcpGuardManifestBodyObservedToolsMax),
+  "baseline_receipt": zod.object({
+  "receipt_type": zod.enum(['mcp_manifest_pin_v1', 'mcp_rug_pull_verification_v1']),
+  "schema_version": zod.literal("1.0"),
+  "issued_at": zod.coerce.date(),
+  "server_id": zod.string(),
+  "tool_count": zod.int().min(1).max(verifyMcpGuardManifestBodyBaselineReceiptToolCountMax),
+  "verdict": zod.enum(['PINNED', 'VERIFIED', 'RUG_PULL_DETECTED']),
+  "allow_execution": zod.boolean(),
+  "drift_detected": zod.boolean().optional(),
+  "manifest_sha256": zod.string().optional(),
+  "baseline_manifest_sha256": zod.string().nullish(),
+  "observed_manifest_sha256": zod.string().optional(),
+  "findings": zod.array(zod.object({
+  "code": zod.enum(['ADDED_TOOL', 'REMOVED_TOOL', 'DESCRIPTION_MUTATION', 'INPUT_SCHEMA_MUTATION', 'OUTPUT_SCHEMA_MUTATION', 'TITLE_MUTATION', 'ANNOTATION_PRIVILEGE_SHIFT', 'ZERO_WIDTH_OR_BIDI_CONCEALMENT', 'MANIFEST_HASH_MISMATCH', 'TOOL_DEFINITION_MUTATION', 'INVALID_BASELINE_RECEIPT']),
+  "severity": zod.enum(['high', 'critical']),
+  "tool_name": zod.string().optional(),
+  "field_path": zod.string().optional().describe('JSON Pointer to the affected definition field')
+})),
+  "warnings": zod.array(zod.object({
+  "code": zod.enum(['ADDED_TOOL', 'REMOVED_TOOL', 'DESCRIPTION_MUTATION', 'INPUT_SCHEMA_MUTATION', 'OUTPUT_SCHEMA_MUTATION', 'TITLE_MUTATION', 'ANNOTATION_PRIVILEGE_SHIFT', 'ZERO_WIDTH_OR_BIDI_CONCEALMENT', 'MANIFEST_HASH_MISMATCH', 'TOOL_DEFINITION_MUTATION', 'INVALID_BASELINE_RECEIPT']),
+  "severity": zod.enum(['high', 'critical']),
+  "tool_name": zod.string().optional(),
+  "field_path": zod.string().optional().describe('JSON Pointer to the affected definition field')
+})).optional(),
+  "clean": zod.boolean().optional(),
+  "tool_hashes": zod.record(zod.string(), zod.string()).optional(),
+  "tool_definitions": zod.array(zod.record(zod.string(), zod.unknown())).optional().describe('Canonical baseline definitions with absent optional fields represented as null'),
+  "payload_sha256": zod.string().regex(verifyMcpGuardManifestBodyBaselineReceiptPayloadSha256RegExp),
+  "issuer_kid": zod.string(),
+  "jwks_url": zod.literal("https://bitcoinstratigraphy.com/.well-known/jwks.json"),
+  "signature_ed25519": zod.string().describe('Unpadded base64url Ed25519 signature')
+}).optional(),
+  "baseline_manifest_sha256": zod.string().regex(verifyMcpGuardManifestBodyBaselineManifestSha256RegExp).optional(),
+  "baseline_tool_hashes": zod.record(zod.string(), zod.string().regex(verifyMcpGuardManifestBodyBaselineToolHashesRegExpOne)).optional(),
+  "fail_on_concealment": zod.boolean().default(verifyMcpGuardManifestBodyFailOnConcealmentDefault)
+})
+
+export const verifyMcpGuardManifestResponseReceiptToolCountMax = 256;
+
+export const verifyMcpGuardManifestResponseReceiptPayloadSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const VerifyMcpGuardManifestResponse = zod.object({
+  "ok": zod.literal(true),
+  "verdict": zod.enum(['VERIFIED', 'RUG_PULL_DETECTED']),
+  "allow_execution": zod.boolean(),
+  "drift_detected": zod.boolean(),
+  "findings": zod.array(zod.object({
+  "code": zod.enum(['ADDED_TOOL', 'REMOVED_TOOL', 'DESCRIPTION_MUTATION', 'INPUT_SCHEMA_MUTATION', 'OUTPUT_SCHEMA_MUTATION', 'TITLE_MUTATION', 'ANNOTATION_PRIVILEGE_SHIFT', 'ZERO_WIDTH_OR_BIDI_CONCEALMENT', 'MANIFEST_HASH_MISMATCH', 'TOOL_DEFINITION_MUTATION', 'INVALID_BASELINE_RECEIPT']),
+  "severity": zod.enum(['high', 'critical']),
+  "tool_name": zod.string().optional(),
+  "field_path": zod.string().optional().describe('JSON Pointer to the affected definition field')
+})),
+  "receipt": zod.object({
+  "receipt_type": zod.enum(['mcp_manifest_pin_v1', 'mcp_rug_pull_verification_v1']),
+  "schema_version": zod.literal("1.0"),
+  "issued_at": zod.coerce.date(),
+  "server_id": zod.string(),
+  "tool_count": zod.int().min(1).max(verifyMcpGuardManifestResponseReceiptToolCountMax),
+  "verdict": zod.enum(['PINNED', 'VERIFIED', 'RUG_PULL_DETECTED']),
+  "allow_execution": zod.boolean(),
+  "drift_detected": zod.boolean().optional(),
+  "manifest_sha256": zod.string().optional(),
+  "baseline_manifest_sha256": zod.string().nullish(),
+  "observed_manifest_sha256": zod.string().optional(),
+  "findings": zod.array(zod.object({
+  "code": zod.enum(['ADDED_TOOL', 'REMOVED_TOOL', 'DESCRIPTION_MUTATION', 'INPUT_SCHEMA_MUTATION', 'OUTPUT_SCHEMA_MUTATION', 'TITLE_MUTATION', 'ANNOTATION_PRIVILEGE_SHIFT', 'ZERO_WIDTH_OR_BIDI_CONCEALMENT', 'MANIFEST_HASH_MISMATCH', 'TOOL_DEFINITION_MUTATION', 'INVALID_BASELINE_RECEIPT']),
+  "severity": zod.enum(['high', 'critical']),
+  "tool_name": zod.string().optional(),
+  "field_path": zod.string().optional().describe('JSON Pointer to the affected definition field')
+})),
+  "warnings": zod.array(zod.object({
+  "code": zod.enum(['ADDED_TOOL', 'REMOVED_TOOL', 'DESCRIPTION_MUTATION', 'INPUT_SCHEMA_MUTATION', 'OUTPUT_SCHEMA_MUTATION', 'TITLE_MUTATION', 'ANNOTATION_PRIVILEGE_SHIFT', 'ZERO_WIDTH_OR_BIDI_CONCEALMENT', 'MANIFEST_HASH_MISMATCH', 'TOOL_DEFINITION_MUTATION', 'INVALID_BASELINE_RECEIPT']),
+  "severity": zod.enum(['high', 'critical']),
+  "tool_name": zod.string().optional(),
+  "field_path": zod.string().optional().describe('JSON Pointer to the affected definition field')
+})).optional(),
+  "clean": zod.boolean().optional(),
+  "tool_hashes": zod.record(zod.string(), zod.string()).optional(),
+  "tool_definitions": zod.array(zod.record(zod.string(), zod.unknown())).optional().describe('Canonical baseline definitions with absent optional fields represented as null'),
+  "payload_sha256": zod.string().regex(verifyMcpGuardManifestResponseReceiptPayloadSha256RegExp),
+  "issuer_kid": zod.string(),
+  "jwks_url": zod.literal("https://bitcoinstratigraphy.com/.well-known/jwks.json"),
+  "signature_ed25519": zod.string().describe('Unpadded base64url Ed25519 signature')
+})
+})
+
+
+/**
  * Requires server-configured Stripe credentials and a fixed USD 500 price in the same live or test mode. Owner recovery uses an HttpOnly cookie, never credentials in URLs. Lightning funding remains separately opt-in and budget-capped. On a five-second checkout deadline or upstream Stripe timeout/5xx, offers a USD 450 spot-quoted native scanner product via HTTP 402 without sending any payment or changing fulfillment. Oracle failure returns 503, never a static fallback. Recover uncertain card purchases before paying again; redeem the native challenge at POST /api/mint-macaroon.
  * @summary Create a Stripe-hosted Checkout for 100 scanner credits
  */

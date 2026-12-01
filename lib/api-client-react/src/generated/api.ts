@@ -92,6 +92,8 @@ import type {
   PaymentChallengeRateLimitError,
   PaymentChallengeServiceUnavailableError,
   PaymentConfigurationError,
+  PinMcpGuardManifest200,
+  PinMcpGuardManifestBody,
   ProvenanceAnchorStatus,
   ProvenanceChainStatus,
   PublicMetadataResponse,
@@ -115,6 +117,8 @@ import type {
   SwarmReferralKey,
   TokenRevocationServiceUnavailableError,
   ToolIntegrityManifest,
+  VerifyMcpGuardManifest200,
+  VerifyMcpGuardManifestBody,
   VerifyZkProof400,
   VerifyZkProof503,
   WalletGatewayError,
@@ -157,6 +161,150 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getPinMcpGuardManifestUrl = () => {
+
+
+
+
+  return `/api/v1/guard/manifest/pin`
+}
+
+/**
+ * Stateless local JSON processing only; server_id is an opaque label, never a fetch target. Maximum 256 tools and 512 KiB uncompressed request body. Signatures use the existing canonical JWKS issuer. Concealment is reported as warnings with clean=false. Receipt payload_sha256 hashes canonical JCS of all fields except payload_sha256 and signature_ed25519. The base64url Ed25519 signature covers UTF-8 bitcoin-stratigraphy/mcp-manifest-guard/v1 followed by a newline and canonical JCS of all fields except signature_ed25519. Trust the issuer key independently; an initial pin does not establish safety.
+ * @summary Pin caller-supplied MCP tool definitions without fetching a server
+ */
+export const pinMcpGuardManifest = async (pinMcpGuardManifestBody: PinMcpGuardManifestBody, options?: Parameters<typeof customFetch>[1]): Promise<PinMcpGuardManifest200> => {
+
+  return customFetch<PinMcpGuardManifest200>(getPinMcpGuardManifestUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(pinMcpGuardManifestBody)
+  }
+);}
+
+
+
+
+
+export const getPinMcpGuardManifestMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof pinMcpGuardManifest>>, TError,{data: BodyType<PinMcpGuardManifestBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof pinMcpGuardManifest>>, TError,{data: BodyType<PinMcpGuardManifestBody>}, TContext> => {
+
+const mutationKey = ['pinMcpGuardManifest'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof pinMcpGuardManifest>>, {data: BodyType<PinMcpGuardManifestBody>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  pinMcpGuardManifest(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PinMcpGuardManifestMutationResult = NonNullable<Awaited<ReturnType<typeof pinMcpGuardManifest>>>
+    export type PinMcpGuardManifestMutationBody = BodyType<PinMcpGuardManifestBody>
+    export type PinMcpGuardManifestMutationError = ErrorType<void>
+
+    /**
+ * @summary Pin caller-supplied MCP tool definitions without fetching a server
+ */
+export const usePinMcpGuardManifest = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof pinMcpGuardManifest>>, TError,{data: BodyType<PinMcpGuardManifestBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof pinMcpGuardManifest>>,
+        TError,
+        {data: BodyType<PinMcpGuardManifestBody>},
+        TContext
+      > => {
+      return useMutation(getPinMcpGuardManifestMutationOptions(options));
+    }
+
+export const getVerifyMcpGuardManifestUrl = () => {
+
+
+
+
+  return `/api/v1/guard/manifest/verify`
+}
+
+/**
+ * Supply either a signed baseline_receipt or baseline_manifest_sha256 with an optional baseline_tool_hashes map. Signed pins retain complete definitions for exact field classifications. Raw hashes detect drift but cannot identify changed fields. Invalid signed baselines return a signed RUG_PULL_DETECTED result; malformed requests return 400. Hash maps must agree with their root. Observed concealment always denies execution, even if fail_on_concealment is false; this compatibility flag cannot weaken the fail-closed contract. These are deterministic drift findings and concealment heuristics, not a guarantee of tool behavior or safety. No supplied URL is fetched.
+ * @summary Fail-closed comparison of supplied MCP definitions against a pin
+ */
+export const verifyMcpGuardManifest = async (verifyMcpGuardManifestBody: VerifyMcpGuardManifestBody, options?: Parameters<typeof customFetch>[1]): Promise<VerifyMcpGuardManifest200> => {
+
+  return customFetch<VerifyMcpGuardManifest200>(getVerifyMcpGuardManifestUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(verifyMcpGuardManifestBody)
+  }
+);}
+
+
+
+
+
+export const getVerifyMcpGuardManifestMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyMcpGuardManifest>>, TError,{data: BodyType<VerifyMcpGuardManifestBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof verifyMcpGuardManifest>>, TError,{data: BodyType<VerifyMcpGuardManifestBody>}, TContext> => {
+
+const mutationKey = ['verifyMcpGuardManifest'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof verifyMcpGuardManifest>>, {data: BodyType<VerifyMcpGuardManifestBody>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  verifyMcpGuardManifest(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type VerifyMcpGuardManifestMutationResult = NonNullable<Awaited<ReturnType<typeof verifyMcpGuardManifest>>>
+    export type VerifyMcpGuardManifestMutationBody = BodyType<VerifyMcpGuardManifestBody>
+    export type VerifyMcpGuardManifestMutationError = ErrorType<void>
+
+    /**
+ * @summary Fail-closed comparison of supplied MCP definitions against a pin
+ */
+export const useVerifyMcpGuardManifest = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyMcpGuardManifest>>, TError,{data: BodyType<VerifyMcpGuardManifestBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof verifyMcpGuardManifest>>,
+        TError,
+        {data: BodyType<VerifyMcpGuardManifestBody>},
+        TContext
+      > => {
+      return useMutation(getVerifyMcpGuardManifestMutationOptions(options));
+    }
 
 export const getCreateFiatMintCheckoutUrl = () => {
 

@@ -20,3 +20,18 @@ Agentic SEO request explicitly authorized adding the current 19-tool catalog,
 Lightning pricing and fiat-block discovery. Keep those additions accurate and
 scope scanner credits separately from MCP access; do not restore the deprecated
 catalog or assume that a capacity listing enables every extension.
+
+Keep future `/llms.txt` enrichment strictly additive, including the approved
+introduction, canonical links, tool catalog, and L402/covenant entries. The
+grounding runbook's technical copy was explicitly supplied verbatim.
+
+**Why:** The user required preservation of all existing discovery content and
+tests while adding grounding and anti-rug-pull discovery, without dilution of
+the supplied runbook.
+
+**How to apply:** Add new sections outside the protected introduction rather
+than moving it or weakening its preservation test. Do not editorialize the
+runbook unless the user explicitly requests a copy change. Its supplied HTTP
+examples intentionally retain Markdown-wrapped URLs: treat them as verbatim
+documentation, not executable requests. Keep their audit exception bound to
+the exact document and content rather than relaxing the general URL guard.

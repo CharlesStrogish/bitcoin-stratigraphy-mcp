@@ -33,6 +33,13 @@ with CrewAISwarmTools(private_key=key, wallet_handler=wallet) as tools:
 ## Commercial Exemption
 The core engine operates under **AGPLv3**. Proprietary swarms that cannot meet Section 13 network source-disclosure can buy a self-serve AGPLv3 Commercial Copyright Waiver: swarm_monthly $2,500/30 days, swarm_annual $25,000/365 days, global_monthly $25,000/30 days, global_annual $250,000/365 days (each quoted in BTC at spot, dedicated watch-only BIP-84 bc1q address per quote and a 6-hour on-chain confirmation window, settled on-chain via POST /api/v1/waivers/quote and POST /api/v1/waivers/claim, which returns an Ed25519-signed certificate verifiable offline at /static/verify.html). All prepaid MCP Macro-Macaroons, Scanner Packs, and AGPLv3 Commercial Copyright Waivers are 100% self-serve and provided STRICTLY AS-IS, WITH ALL FAULTS. Zero SLAs, zero uptime warranties, zero indemnity, zero custom MSAs, zero vendor questionnaires, and zero support obligations. Full source code is publicly inspectable under AGPLv3 for independent self-hosting. Payment for a Commercial Copyright Waiver strictly grants a time-locked, non-negotiable waiver from AGPLv3 Section 13 network source-disclosure requirements for the specified term, anchored cryptographically to your confirmed Bitcoin transaction.
 
+## Daily Agent Security Grounding & Anti-Rug-Pull Guard
+
+- [Daily Security Grounding Runbook](/grounding.md): Complete 4-step machine-readable Markdown pre-flight guide, Ed25519 domain prefixes, and fail-closed verification rules for autonomous agents.
+- [Daily Security Grounding Beacon](/api/v1/grounding/daily): Free, Ed25519-signed daily JSON beacon anchored to Bitcoin mainnet block height with canonical JWKS trust root and active anti-poisoning ruleset.
+- [Universal MCP Anti-Rug-Pull Pin](/api/v1/guard/manifest/pin): Stateless SHA-256 baseline pinning and Ed25519 provenance receipt for any third-party MCP server `tools/list` (`$0.005` USDC on Base `eip155:8453` via x402 v2).
+- [Universal MCP Anti-Rug-Pull Verify](/api/v1/guard/manifest/verify): Fail-closed drift, schema-tampering, annotation-escalation, and invisible Unicode/BiDi concealment detector with signed violation receipts (`$0.005` USDC on Base `eip155:8453` via x402 v2).
+
 ## Agent discovery, pricing and funding
 
 - API base URL: https://bitcoinstratigraphy.com

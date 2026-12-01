@@ -6,6 +6,7 @@ import express, {
   type RequestHandler,
 } from "express";
 import type { KeyObject } from "node:crypto";
+import { createGuardPaymentMiddleware } from "../lib/x402-guard";
 import {
   GuardInputError,
   pinGuardManifest,
@@ -16,13 +17,14 @@ import {
   createSlidingWindowRateLimiter,
 } from "../middleware/rateLimiter";
 
-/** Stateless payload processing only. No URL fetching, persistence or MCP calls.
- * The isolated handlers can accept payment middleware later without engine changes.
+/** Stateless payload processing only. No supplied server URL is ever fetched.
+ * Optional x402 contacts only the operator-configured settlement facilitator.
  * Mount before the application's generic JSON parser to enforce the wire-byte cap.
  */
 export function registerRugPullGuardRoutes(
   app: Express,
   issuerKey: KeyObject,
+  paymentEnvironment: Record<string, string | undefined> = process.env,
 ): void {
   const router = express.Router();
   router.use((_req, res, next) => {
@@ -38,6 +40,7 @@ export function registerRugPullGuardRoutes(
     ),
   );
   router.use(express.json({ limit: 512 * 1024, strict: true, inflate: false }));
+  const payment = createGuardPaymentMiddleware(paymentEnvironment);
   const handle =
     (mode: "pin" | "verify"): RequestHandler =>
     (req, res, next) => {
@@ -59,8 +62,8 @@ export function registerRugPullGuardRoutes(
         next(error);
       }
     };
-  router.post("/pin", handle("pin"));
-  router.post("/verify", handle("verify"));
+  router.post("/pin", payment, handle("pin"));
+  router.post("/verify", payment, handle("verify"));
   const errors: ErrorRequestHandler = (error, _req, res, _next) => {
     const status =
       error instanceof GuardInputError || error?.type === "entity.parse.failed"

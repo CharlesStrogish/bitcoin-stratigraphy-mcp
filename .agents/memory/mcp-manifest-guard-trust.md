@@ -14,3 +14,9 @@ A whole-tool hash cannot reveal which individual field changed. Precise field mu
 **Why:** SHA-256 is one-way. Inventing a field-specific finding from only a changed digest would claim evidence the guard does not have.
 
 **How to apply:** Keep signed baselines self-contained and verify them against the host's independently trusted issuer, not caller-provided keys or fetched URLs. A pin commits supplied definitions; it does not prove the third-party server's safety or future behavior.
+
+Guard monetization is confined to the two manifest REST routes. It must remain dormant without a public receive address and must not change the existing MCP/L402 payment behavior or require a wallet private key on the server.
+
+**Why:** The user explicitly required an isolated, self-custody x402 layer with secret-free compatibility, while protecting existing payments and guard cryptography.
+
+**How to apply:** Keep facilitator credentials distinct from wallet signing authority. Public Bazaar output examples are documentation, not paid results: use clearly invalid signature placeholders rather than minting genuine receipts for unpaid discovery. Release request receipts only after confirmed settlement; an indeterminate settlement is not evidence that funds did not move.

@@ -775,6 +775,18 @@ paths:
         Ed25519 signature covers UTF-8 bitcoin-stratigraphy/mcp-manifest-guard/v1
         followed by a newline and canonical JCS of all fields except signature_ed25519.
         Trust the issuer key independently; an initial pin does not establish safety.
+        When X402_PAY_TO is configured, requires x402 v2 exact USDC payment on
+        eip155:8453 (or explicitly eip155:84532). Unpaid requests receive a Base64
+        PAYMENT-REQUIRED header with Bazaar discovery before guard input validation.
+        Receipt delivery waits for successful facilitator settlement. Without
+        X402_PAY_TO the payment layer is dormant. Mainnet without an explicit
+        facilitator or both CDP API credentials fails closed with 503.
+      parameters:
+        - in: header
+          name: PAYMENT-SIGNATURE
+          required: false
+          description: Base64 x402 v2 payment payload for a retry of the challenged request
+          schema: { type: string }
       requestBody:
         required: true
         content:
@@ -795,6 +807,10 @@ paths:
       responses:
         "200":
           description: Signed baseline and manifest hash summary
+          headers:
+            PAYMENT-RESPONSE:
+              description: Base64 x402 settlement response, present only after successful paid settlement
+              schema: { type: string }
           content:
             application/json:
               schema:
@@ -816,10 +832,19 @@ paths:
                         items: { $ref: "#/components/schemas/GuardFinding" }
                       clean: { type: boolean }
         "400": { description: "Invalid JSON, duplicate names, invalid types or manifest size" }
+        "402":
+          description: x402 payment required or rejected; no request receipt is delivered
+          headers:
+            PAYMENT-REQUIRED:
+              description: Base64 x402 v2 challenge including accepts and extensions.bazaar discovery metadata
+              schema: { type: string }
+            PAYMENT-RESPONSE:
+              description: Base64 failure settlement response when supplied by the facilitator
+              schema: { type: string }
         "413": { description: Request exceeds 512 KiB }
         "415": { description: Compressed bodies or unsupported charset }
         "429": { description: Shared per-client guard limit of 60 requests per minute }
-        "503": { description: Guard signing unavailable; execution not authorized }
+        "503": { description: "Guard signing unavailable or X402_FACILITATOR_UNCONFIGURED; execution not authorized" }
   /v1/guard/manifest/verify:
     post:
       operationId: verifyMcpGuardManifest
@@ -835,6 +860,18 @@ paths:
         is false; this compatibility flag cannot weaken the fail-closed contract.
         These are deterministic drift findings and concealment heuristics, not a
         guarantee of tool behavior or safety. No supplied URL is fetched.
+        When X402_PAY_TO is configured, requires x402 v2 exact USDC payment on
+        eip155:8453 (or explicitly eip155:84532). PAYMENT-REQUIRED carries Base64
+        Bazaar discovery even for empty unpaid probe bodies. PAYMENT-SIGNATURE
+        retries are verified before execution; the signed result is delivered
+        only after settlement with PAYMENT-RESPONSE. The layer is dormant when
+        X402_PAY_TO is absent; incomplete mainnet facilitator configuration returns 503.
+      parameters:
+        - in: header
+          name: PAYMENT-SIGNATURE
+          required: false
+          description: Base64 x402 v2 payment payload for a retry of the challenged request
+          schema: { type: string }
       requestBody:
         required: true
         content:
@@ -860,6 +897,9 @@ paths:
         "200":
           description: Signed verification or violation receipt; HTTP success does not authorize execution
           headers:
+            PAYMENT-RESPONSE:
+              description: Base64 x402 settlement response, present only after successful paid settlement
+              schema: { type: string }
             X-Stratigraphy-Guard-Verdict:
               schema: { type: string, enum: [VERIFIED, RUG_PULL_DETECTED] }
           content:
@@ -877,10 +917,19 @@ paths:
                     items: { $ref: "#/components/schemas/GuardFinding" }
                   receipt: { $ref: "#/components/schemas/GuardSignedReceipt" }
         "400": { description: "Invalid observed manifest or missing, conflicting or inconsistent baseline inputs" }
+        "402":
+          description: x402 payment required or rejected; no request receipt or execution verdict is delivered
+          headers:
+            PAYMENT-REQUIRED:
+              description: Base64 x402 v2 challenge including accepts and extensions.bazaar discovery metadata
+              schema: { type: string }
+            PAYMENT-RESPONSE:
+              description: Base64 failure settlement response when supplied by the facilitator
+              schema: { type: string }
         "413": { description: Request exceeds 512 KiB }
         "415": { description: Compressed bodies or unsupported charset }
         "429": { description: Shared per-client guard limit of 60 requests per minute }
-        "503": { description: Guard signing unavailable; execution not authorized }
+        "503": { description: "Guard signing unavailable or X402_FACILITATOR_UNCONFIGURED; execution not authorized" }
   /fiat-mint:
     post:
       operationId: createFiatMintCheckout

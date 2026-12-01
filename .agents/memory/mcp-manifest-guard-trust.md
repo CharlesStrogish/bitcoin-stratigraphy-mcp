@@ -1,6 +1,6 @@
 ---
 name: Guard receipt trust boundaries
-description: Manifest versus context policy, zero-echo evidence limits, canonical identity and isolated guard payments.
+description: Manifest versus context policy, historical beacon compatibility, zero-echo evidence limits and isolated guard payments.
 ---
 
 The unconditional fail-closed verdict contract takes precedence over the optional `fail_on_concealment` flag: observed concealment must not authorize execution.
@@ -32,6 +32,12 @@ The daily agent security beacon must reuse the canonical JWKS Ed25519 identity w
 **Why:** The user requires a public session-entry trust anchor using the existing canonical key, with no new keypair or secret, and cross-protocol replay resistance. Bitcoin-tip observation is not consensus verification or payment evidence.
 
 **How to apply:** Keep offline signature integrity separate from consumer freshness policy and independently pinned key trust. Cache both successful and failed tip reads briefly; unavailable telemetry must be explicitly degraded, never replaced by synthetic or expired successful data.
+
+Additive beacon discovery extensions must remain compatible with authentic previously signed beacons, while the current builder advertises the expanded protocol.
+
+**Why:** The user requires preservation of the existing step identifiers, fields, signing domain and fail-closed verification. Making newly advertised discovery fields mandatory would invalidate historical signatures at schema validation without any cryptographic failure.
+
+**How to apply:** Keep extension fields optional for historical schema compatibility, retain existing action identifiers, and test both historical and expanded signed payloads. This does not waive consumer freshness or required-capability checks.
 
 The context guard follows its explicit severity threshold, unlike the manifest guard's unconditional concealment prohibition. Bounded inspection must not report a clean default verdict after its Base64 candidate budget is exhausted.
 

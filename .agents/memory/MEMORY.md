@@ -120,4 +120,4 @@
 - [Filtered install peer links](filtered-install-peer-links.md) — adding an optional peer provider can leave other workspace packages with stale links; run a full frozen install.
 - [Yield covenant scope](yield-covenant-scope.md) — SDK-only enforcement preserves anchored bytes; schema and whole-manifest guarantees require caller pins.
 - [SDK registry availability](sdk-registry-availability.md) — three SDKs are published; keep @bitcoin-stratigraphy/sdk source/workspace-only until its initial npm publication.
-- [Guard receipt trust](mcp-manifest-guard-trust.md) — manifest and context policies differ; preserve content-only hashes, pinned identities and settlement boundaries.
+- [Guard receipt trust](mcp-manifest-guard-trust.md) — manifest/context policies differ; preserve content-only hashes, historical beacon compatibility and pinned trust.

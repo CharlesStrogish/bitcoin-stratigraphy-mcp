@@ -7,7 +7,7 @@
 Call the public, rate-limited daily beacon at session boot:
 
 ```http
-GET [https://bitcoinstratigraphy.com/api/v1/grounding/daily](https://bitcoinstratigraphy.com/api/v1/grounding/daily)
+GET https://bitcoinstratigraphy.com/api/v1/grounding/daily
 Accept: application/json
 ```
 
@@ -24,7 +24,7 @@ Accept: application/json
 Before trusting any third-party MCP server (local `stdio` or remote HTTP), submit its `tools/list` JSON array to lock all six security-critical fields (`name`, `title`, `description`, `inputSchema`, `outputSchema`, `annotations`) into a deterministic SHA-256 root hash and Ed25519-signed Baseline Pin Receipt:
 
 ```http
-POST [https://bitcoinstratigraphy.com/api/v1/guard/manifest/pin](https://bitcoinstratigraphy.com/api/v1/guard/manifest/pin)
+POST https://bitcoinstratigraphy.com/api/v1/guard/manifest/pin
 Content-Type: application/json
 ```
 
@@ -59,7 +59,7 @@ Content-Type: application/json
 Before executing a tool call on a third-party MCP server, submit the signed baseline pin receipt alongside the server's currently observed `tools/list`:
 
 ```http
-POST [https://bitcoinstratigraphy.com/api/v1/guard/manifest/verify](https://bitcoinstratigraphy.com/api/v1/guard/manifest/verify)
+POST https://bitcoinstratigraphy.com/api/v1/guard/manifest/verify
 Content-Type: application/json
 ```
 

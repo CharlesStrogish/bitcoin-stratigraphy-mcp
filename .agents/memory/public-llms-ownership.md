@@ -31,7 +31,6 @@ the supplied runbook.
 
 **How to apply:** Add new sections outside the protected introduction rather
 than moving it or weakening its preservation test. Do not editorialize the
-runbook unless the user explicitly requests a copy change. Its supplied HTTP
-examples intentionally retain Markdown-wrapped URLs: treat them as verbatim
-documentation, not executable requests. Keep their audit exception bound to
-the exact document and content rather than relaxing the general URL guard.
+runbook unless the user explicitly requests a copy change. Duplicate URL
+wrappers are not approved technical copy: the user requires machine-parseable
+HTTP examples with bare URLs and ordinary audit checks without exemptions.

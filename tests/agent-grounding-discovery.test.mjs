@@ -20,7 +20,8 @@ const endpoints = [
 ];
 const cacheControl = "public, max-age=300, stale-while-revalidate=600";
 const runbookHash =
-  "5e29e745dbba9e90dc3dbd49b2987ef8b9f00627d72749f8d78210a17eea8437";
+  "9249f107ead502475686eb5757dad6774b2b37b98df588d0545eb28a1ad97761";
+const duplicateUrl = /\[(https?:\/\/[^\]]+)\]\(\1\)/;
 // Captured before this strictly additive upgrade; commits/history are not needed
 // to prove that every byte of the previous canonical public guide is retained.
 const priorGuideHash =
@@ -37,26 +38,33 @@ const assertNoCredentials = (body) => {
   for (const pattern of credentialPatterns) assert.doesNotMatch(body, pattern);
 };
 
-test("verbatim HTTP documentation exception cannot suppress changed content or other files", async () => {
+test("grounding HTTP examples pass ordinary audits and wrapped URLs are rejected without exemptions", async () => {
   const label = "artifacts/bitcoin-stratigraphy-dashboard/public/grounding.md";
   const source = await readFile(
     new URL("public/grounding.md", dashboard),
     "utf8",
   );
-  assert.deepEqual(inspectMarkdown(source, label).failures, []);
   const urlErrors = (body, file) =>
     inspectMarkdown(body, file).failures.filter((message) =>
       message.includes("Markdown URL inside code/data"),
     );
-  assert.equal(urlErrors(source, "other-runbook.md").length, 3);
-  for (const mutated of [
-    source + "\nChanged copy.\n",
-    source.replace("```http", "```bash"),
-    source.replace("/api/v1/grounding/daily", "/api/v1/grounding/changed"),
-    source +
-      '\n```js\nfetch("[https://example.com](https://example.com)")\n```\n',
-  ])
-    assert.ok(urlErrors(mutated, label).length >= 3);
+  const wrapped = source.replace(
+    /^(GET|POST) (https:\/\/[^\s]+)$/gm,
+    "$1 [$2]($2)",
+  );
+  assert.notEqual(wrapped, source);
+  for (const file of [label, "other-runbook.md"]) {
+    assert.deepEqual(inspectMarkdown(source, file).failures, []);
+    assert.equal(urlErrors(wrapped, file).length, 3);
+    assert.equal(
+      urlErrors(
+        source +
+          '\n```js\nfetch("[https://example.com](https://example.com)")\n```\n',
+        file,
+      ).length,
+      1,
+    );
+  }
 });
 
 for (const directory of ["public", "dist/public"]) {
@@ -89,7 +97,7 @@ for (const directory of ["public", "dist/public"]) {
     assert.equal(
       sha256(body),
       runbookHash,
-      "requested runbook must remain verbatim",
+      "requested runbook must retain all copy except the authorized URL cleanup",
     );
     assert.equal(
       body,
@@ -99,6 +107,21 @@ for (const directory of ["public", "dist/public"]) {
       assert.ok(body.includes(`"bitcoin-stratigraphy/${domain}/v1\\n"`));
     for (const endpoint of endpoints)
       assert.ok(body.includes(`https://bitcoinstratigraphy.com${endpoint}`));
+    assert.doesNotMatch(body, duplicateUrl);
+    assert.doesNotMatch(body, /\\\*/);
+    const httpBlocks = [...body.matchAll(/^```http\n([\s\S]*?)^```$/gm)];
+    assert.equal(httpBlocks.length, 3);
+    assert.deepEqual(
+      httpBlocks.map(([, content]) => content.split("\n")[0]),
+      endpoints.map(
+        (endpoint, index) =>
+          `${index === 0 ? "GET" : "POST"} https://bitcoinstratigraphy.com${endpoint}`,
+      ),
+    );
+    for (const [, content] of httpBlocks) {
+      assert.match(content, /^(?:GET|POST) https:\/\/[^\s[\]()]+\n/);
+      assert.doesNotMatch(content, /[\[\]()]/);
+    }
     assert.doesNotMatch(body, /<!doctype|<html/i);
   });
 
@@ -108,6 +131,7 @@ for (const directory of ["public", "dist/public"]) {
     assert.match(response.headers.get("content-type"), /text\/plain/);
     assert.equal(response.headers.get("x-content-type-options"), "nosniff");
     const body = await response.text();
+    assert.doesNotMatch(body, duplicateUrl);
     assert.match(body, /^# [^\n]+\n\n> /);
     assert.equal((body.match(/^# /gm) ?? []).length, 1);
     assert.equal(

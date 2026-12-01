@@ -2,7 +2,6 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
-import { createHash } from "node:crypto";
 import ts from "typescript";
 
 export const root = path.resolve(import.meta.dirname, "..");
@@ -77,12 +76,6 @@ export function inspectHtml(html, label, { requireHero = true } = {}) {
 
 export function inspectMarkdown(source, label) {
   const failures = [];
-  // User-supplied verbatim publication includes three documentation-only HTTP
-  // pseudo-requests with Markdown links. Permit only those exact bytes in this
-  // exact document; any edit, different file, executable block or copy control
-  // retains the normal malformed-URL checks.
-  const verbatimGrounding = label === "artifacts/bitcoin-stratigraphy-dashboard/public/grounding.md" &&
-    createHash("sha256").update(source).digest("hex") === "5e29e745dbba9e90dc3dbd49b2987ef8b9f00627d72749f8d78210a17eea8437";
   const body = source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "");
   const tokens = markdown.parse(body, {});
   const headings = [];
@@ -90,8 +83,7 @@ export function inspectMarkdown(source, label) {
   for (let index = 0; index < tokens.length; index++) {
     const token = tokens[index];
     if (token.type === "heading_open") headings.push({ level: Number(token.tag.slice(1)), title: text(markdown.renderInline(tokens[index + 1].content)) });
-    if ((token.type === "fence" || token.type === "code_block") &&
-        !(verbatimGrounding && token.type === "fence" && token.info.trim() === "http"))
+    if (token.type === "fence" || token.type === "code_block")
       failures.push(...checkSnippet(token.content, `${label}:${(token.map?.[0] ?? 0) + 1}`, { language: token.info.trim().split(/\s/)[0] }));
     if (token.type === "html_block")
       failures.push(...inspectHtml(token.content, label, { requireHero: false }).failures);

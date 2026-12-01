@@ -252,3 +252,17 @@ mtime_ms = 1796150581202
 storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:0dee9e2c-20d4-4b54-9d7a-4035b113f10f/2431f638-328a-4e6d-9a39-7fe4fdda5240/6be970b5-b96f-4f03-8e14-c4aef7a4e6a1"
 storage_version_token = "1796150607821119"
 content_type = "text/plain"
+
+[[outputs]]
+id = "tpfgpx6jc90miDAsjrrOH"
+uri = "file://generated-artifacts/micro-strike-5.6-verification-receipt.txt"
+type = "text"
+title = "Micro-Strike 5.6 Verification Receipt"
+description = "Verified beacon and guide fields, preservation checks, all test counts, full request diff statistics, and local commit SHA."
+logical_id = "fba4c845-f911-42df-a0e6-d2b92aa10c6c"
+content_hash = "sha256:9f18d030c810bd70cdb2e9812d03b87e16609bc2bebe1c40c119a36a81b4308b"
+size = 5224
+mtime_ms = 1796152622974
+storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:0dee9e2c-20d4-4b54-9d7a-4035b113f10f/fba4c845-f911-42df-a0e6-d2b92aa10c6c/c96d2b2b-69ad-4a5d-98a7-f140c96e7aca"
+storage_version_token = "1796152641555866"
+content_type = "text/plain"

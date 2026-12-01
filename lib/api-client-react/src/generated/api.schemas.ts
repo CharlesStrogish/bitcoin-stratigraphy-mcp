@@ -5,6 +5,264 @@
  * Enterprise L402 Data Engine & MCP Server providing State-Anchored AI data layers, EU AI Act Article 12 compliance, and 21% algorithmic yield.
  * OpenAPI spec version: 1.0.0
  */
+export type DailyGroundingBeaconReceiptType = typeof DailyGroundingBeaconReceiptType[keyof typeof DailyGroundingBeaconReceiptType];
+
+
+export const DailyGroundingBeaconReceiptType = {
+  agent_daily_security_grounding_v1: 'agent_daily_security_grounding_v1',
+} as const;
+
+export type DailyGroundingBeaconSchemaVersion = typeof DailyGroundingBeaconSchemaVersion[keyof typeof DailyGroundingBeaconSchemaVersion];
+
+
+export const DailyGroundingBeaconSchemaVersion = {
+  '100': '1.0.0',
+} as const;
+
+export type DailyGroundingBeaconTrustRootIssuer = typeof DailyGroundingBeaconTrustRootIssuer[keyof typeof DailyGroundingBeaconTrustRootIssuer];
+
+
+export const DailyGroundingBeaconTrustRootIssuer = {
+  bitcoinstratigraphycom: 'bitcoinstratigraphy.com',
+} as const;
+
+export type DailyGroundingBeaconTrustRootJwksUrl = typeof DailyGroundingBeaconTrustRootJwksUrl[keyof typeof DailyGroundingBeaconTrustRootJwksUrl];
+
+
+export const DailyGroundingBeaconTrustRootJwksUrl = {
+  'https://bitcoinstratigraphycom/well-known/jwksjson': 'https://bitcoinstratigraphy.com/.well-known/jwks.json',
+} as const;
+
+export type DailyGroundingBeaconTrustRootIntegrityUrl = typeof DailyGroundingBeaconTrustRootIntegrityUrl[keyof typeof DailyGroundingBeaconTrustRootIntegrityUrl];
+
+
+export const DailyGroundingBeaconTrustRootIntegrityUrl = {
+  'https://bitcoinstratigraphycom/well-known/integrityjson': 'https://bitcoinstratigraphy.com/.well-known/integrity.json',
+} as const;
+
+export type DailyGroundingBeaconTrustRootCovenantUrl = typeof DailyGroundingBeaconTrustRootCovenantUrl[keyof typeof DailyGroundingBeaconTrustRootCovenantUrl];
+
+
+export const DailyGroundingBeaconTrustRootCovenantUrl = {
+  'https://bitcoinstratigraphycom/well-known/covenantjson': 'https://bitcoinstratigraphy.com/.well-known/covenant.json',
+} as const;
+
+export type DailyGroundingBeaconTrustRootServerManifestUrl = typeof DailyGroundingBeaconTrustRootServerManifestUrl[keyof typeof DailyGroundingBeaconTrustRootServerManifestUrl];
+
+
+export const DailyGroundingBeaconTrustRootServerManifestUrl = {
+  'https://bitcoinstratigraphycom/serverjson': 'https://bitcoinstratigraphy.com/server.json',
+} as const;
+
+export type DailyGroundingBeaconTrustRoot = {
+  issuer: DailyGroundingBeaconTrustRootIssuer;
+  /** @pattern ^[a-f0-9]{64}$ */
+  issuer_kid: string;
+  jwks_url: DailyGroundingBeaconTrustRootJwksUrl;
+  integrity_url: DailyGroundingBeaconTrustRootIntegrityUrl;
+  covenant_url: DailyGroundingBeaconTrustRootCovenantUrl;
+  server_manifest_url: DailyGroundingBeaconTrustRootServerManifestUrl;
+};
+
+export type DailyGroundingBeaconActiveDefensePolicyCoveredMcpFieldsItem = typeof DailyGroundingBeaconActiveDefensePolicyCoveredMcpFieldsItem[keyof typeof DailyGroundingBeaconActiveDefensePolicyCoveredMcpFieldsItem];
+
+
+export const DailyGroundingBeaconActiveDefensePolicyCoveredMcpFieldsItem = {
+  name: 'name',
+  title: 'title',
+  description: 'description',
+  inputSchema: 'inputSchema',
+  outputSchema: 'outputSchema',
+  annotations: 'annotations',
+} as const;
+
+export type DailyGroundingBeaconActiveDefensePolicyActiveFindingCodesItem = typeof DailyGroundingBeaconActiveDefensePolicyActiveFindingCodesItem[keyof typeof DailyGroundingBeaconActiveDefensePolicyActiveFindingCodesItem];
+
+
+export const DailyGroundingBeaconActiveDefensePolicyActiveFindingCodesItem = {
+  ADDED_TOOL: 'ADDED_TOOL',
+  REMOVED_TOOL: 'REMOVED_TOOL',
+  DESCRIPTION_MUTATION: 'DESCRIPTION_MUTATION',
+  INPUT_SCHEMA_MUTATION: 'INPUT_SCHEMA_MUTATION',
+  OUTPUT_SCHEMA_MUTATION: 'OUTPUT_SCHEMA_MUTATION',
+  TITLE_MUTATION: 'TITLE_MUTATION',
+  ANNOTATION_PRIVILEGE_SHIFT: 'ANNOTATION_PRIVILEGE_SHIFT',
+  ZERO_WIDTH_OR_BIDI_CONCEALMENT: 'ZERO_WIDTH_OR_BIDI_CONCEALMENT',
+  MANIFEST_HASH_MISMATCH: 'MANIFEST_HASH_MISMATCH',
+} as const;
+
+export type DailyGroundingBeaconActiveDefensePolicy = {
+  fail_closed_default: true;
+  /**
+     * @minItems 6
+     * @maxItems 6
+     */
+  covered_mcp_fields: DailyGroundingBeaconActiveDefensePolicyCoveredMcpFieldsItem[];
+  /**
+     * @minItems 9
+     * @maxItems 9
+     */
+  active_finding_codes: DailyGroundingBeaconActiveDefensePolicyActiveFindingCodesItem[];
+  concealment_blocks_execution: true;
+};
+
+export type DailyGroundingBeaconGuardEndpointsPin = typeof DailyGroundingBeaconGuardEndpointsPin[keyof typeof DailyGroundingBeaconGuardEndpointsPin];
+
+
+export const DailyGroundingBeaconGuardEndpointsPin = {
+  'https://bitcoinstratigraphycom/api/v1/guard/manifest/pin': 'https://bitcoinstratigraphy.com/api/v1/guard/manifest/pin',
+} as const;
+
+export type DailyGroundingBeaconGuardEndpointsVerify = typeof DailyGroundingBeaconGuardEndpointsVerify[keyof typeof DailyGroundingBeaconGuardEndpointsVerify];
+
+
+export const DailyGroundingBeaconGuardEndpointsVerify = {
+  'https://bitcoinstratigraphycom/api/v1/guard/manifest/verify': 'https://bitcoinstratigraphy.com/api/v1/guard/manifest/verify',
+} as const;
+
+export type DailyGroundingBeaconGuardEndpointsPaymentRailsL402Protocol = typeof DailyGroundingBeaconGuardEndpointsPaymentRailsL402Protocol[keyof typeof DailyGroundingBeaconGuardEndpointsPaymentRailsL402Protocol];
+
+
+export const DailyGroundingBeaconGuardEndpointsPaymentRailsL402Protocol = {
+  L402: 'L402',
+} as const;
+
+export type DailyGroundingBeaconGuardEndpointsPaymentRailsL402 = {
+  enabled: true;
+  protocol: DailyGroundingBeaconGuardEndpointsPaymentRailsL402Protocol;
+};
+
+export type DailyGroundingBeaconGuardEndpointsPaymentRailsX402Version = typeof DailyGroundingBeaconGuardEndpointsPaymentRailsX402Version[keyof typeof DailyGroundingBeaconGuardEndpointsPaymentRailsX402Version];
+
+
+export const DailyGroundingBeaconGuardEndpointsPaymentRailsX402Version = {
+  NUMBER_2: 2,
+} as const;
+
+export type DailyGroundingBeaconGuardEndpointsPaymentRailsX402Network = typeof DailyGroundingBeaconGuardEndpointsPaymentRailsX402Network[keyof typeof DailyGroundingBeaconGuardEndpointsPaymentRailsX402Network];
+
+
+export const DailyGroundingBeaconGuardEndpointsPaymentRailsX402Network = {
+  'eip155:8453': 'eip155:8453',
+  'eip155:84532': 'eip155:84532',
+} as const;
+
+export type DailyGroundingBeaconGuardEndpointsPaymentRailsX402Scheme = typeof DailyGroundingBeaconGuardEndpointsPaymentRailsX402Scheme[keyof typeof DailyGroundingBeaconGuardEndpointsPaymentRailsX402Scheme];
+
+
+export const DailyGroundingBeaconGuardEndpointsPaymentRailsX402Scheme = {
+  exact: 'exact',
+} as const;
+
+export type DailyGroundingBeaconGuardEndpointsPaymentRailsX402 = {
+  enabled: boolean;
+  version: DailyGroundingBeaconGuardEndpointsPaymentRailsX402Version;
+  network: DailyGroundingBeaconGuardEndpointsPaymentRailsX402Network;
+  scheme: DailyGroundingBeaconGuardEndpointsPaymentRailsX402Scheme;
+};
+
+export type DailyGroundingBeaconGuardEndpointsPaymentRails = {
+  l402: DailyGroundingBeaconGuardEndpointsPaymentRailsL402;
+  x402: DailyGroundingBeaconGuardEndpointsPaymentRailsX402;
+};
+
+export type DailyGroundingBeaconGuardEndpoints = {
+  pin: DailyGroundingBeaconGuardEndpointsPin;
+  verify: DailyGroundingBeaconGuardEndpointsVerify;
+  payment_rails: DailyGroundingBeaconGuardEndpointsPaymentRails;
+};
+
+export type DailyGroundingBitcoinAnchorStatus = typeof DailyGroundingBitcoinAnchorStatus[keyof typeof DailyGroundingBitcoinAnchorStatus];
+
+
+export const DailyGroundingBitcoinAnchorStatus = {
+  anchored: 'anchored',
+  degraded: 'degraded',
+} as const;
+
+export type DailyGroundingBitcoinAnchorNetwork = typeof DailyGroundingBitcoinAnchorNetwork[keyof typeof DailyGroundingBitcoinAnchorNetwork];
+
+
+export const DailyGroundingBitcoinAnchorNetwork = {
+  'bitcoin-mainnet': 'bitcoin-mainnet',
+} as const;
+
+export type DailyGroundingBitcoinAnchorSource = typeof DailyGroundingBitcoinAnchorSource[keyof typeof DailyGroundingBitcoinAnchorSource];
+
+
+export const DailyGroundingBitcoinAnchorSource = {
+  'https://mempoolspace/api': 'https://mempool.space/api',
+} as const;
+
+export interface DailyGroundingBitcoinAnchor {
+  status: DailyGroundingBitcoinAnchorStatus;
+  network: DailyGroundingBitcoinAnchorNetwork;
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  height: number | null;
+  /**
+     * @nullable
+     * @pattern ^[a-f0-9]{64}$
+     */
+  block_hash: string | null;
+  /** @nullable */
+  block_time_utc: string | null;
+  source: DailyGroundingBitcoinAnchorSource;
+}
+
+export type DailyGroundingPreFlightStepAction = typeof DailyGroundingPreFlightStepAction[keyof typeof DailyGroundingPreFlightStepAction];
+
+
+export const DailyGroundingPreFlightStepAction = {
+  verify_beacon: 'verify_beacon',
+  pin_external_mcp_manifests: 'pin_external_mcp_manifests',
+  verify_before_tool_execution: 'verify_before_tool_execution',
+  anchor_high_stakes_audit_trails: 'anchor_high_stakes_audit_trails',
+} as const;
+
+export interface DailyGroundingPreFlightStep {
+  /**
+     * @minimum 1
+     * @maximum 4
+     */
+  step: number;
+  action: DailyGroundingPreFlightStepAction;
+  /** @minLength 1 */
+  instruction: string;
+}
+
+export interface DailyGroundingBeacon {
+  receipt_type: DailyGroundingBeaconReceiptType;
+  schema_version: DailyGroundingBeaconSchemaVersion;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  beacon_date_utc: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$ */
+  issued_at: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}T23:59:59\.999Z$ */
+  valid_until: string;
+  bitcoin_time_anchor: DailyGroundingBitcoinAnchor;
+  trust_root: DailyGroundingBeaconTrustRoot;
+  active_defense_policy: DailyGroundingBeaconActiveDefensePolicy;
+  /**
+     * @minItems 4
+     * @maxItems 4
+     */
+  pre_flight_protocol: DailyGroundingPreFlightStep[];
+  guard_endpoints: DailyGroundingBeaconGuardEndpoints;
+  /**
+     * SHA-256 of canonical JSON excluding this field and signature_ed25519.
+     * @pattern ^[a-f0-9]{64}$
+     */
+  payload_sha256: string;
+  /**
+     * Unpadded base64url Ed25519 signature over UTF-8 bitcoin-stratigraphy/daily-security-grounding/v1 followed by a newline and canonical JSON of every field except signature_ed25519.
+     * @pattern ^[A-Za-z0-9_-]{86}$
+     */
+  signature_ed25519: string;
+}
+
 export type GuardMcpToolDefinitionInputSchema = { [key: string]: unknown };
 
 export type GuardMcpToolDefinitionOutputSchema = { [key: string]: unknown };

@@ -20,3 +20,9 @@ Guard monetization is confined to the two manifest REST routes. It must remain d
 **Why:** The user explicitly required an isolated, self-custody x402 layer with secret-free compatibility, while protecting existing payments and guard cryptography.
 
 **How to apply:** Keep facilitator credentials distinct from wallet signing authority. Public Bazaar output examples are documentation, not paid results: use clearly invalid signature placeholders rather than minting genuine receipts for unpaid discovery. Release request receipts only after confirmed settlement; an indeterminate settlement is not evidence that funds did not move.
+
+The daily agent security beacon must reuse the canonical JWKS Ed25519 identity without rotation, with its own explicit daily-security-grounding domain prefix. It stays free even when manifest guard payments are active.
+
+**Why:** The user requires a public session-entry trust anchor using the existing canonical key, with no new keypair or secret, and cross-protocol replay resistance. Bitcoin-tip observation is not consensus verification or payment evidence.
+
+**How to apply:** Keep offline signature integrity separate from consumer freshness policy and independently pinned key trust. Cache both successful and failed tip reads briefly; unavailable telemetry must be explicitly degraded, never replaced by synthetic or expired successful data.

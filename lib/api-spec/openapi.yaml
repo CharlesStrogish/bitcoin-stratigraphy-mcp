@@ -761,6 +761,40 @@ x-mcp-tools:
 security:
   - L402: []
 paths:
+  /v1/grounding/daily:
+    get:
+      operationId: getDailyGroundingBeacon
+      summary: Get the free Ed25519-signed daily agent security grounding beacon
+      description: >-
+        Public read-only session entry beacon. Verify against an independently
+        trusted canonical JWKS key using the daily-security-grounding/v1 domain,
+        then apply local clock and Bitcoin-anchor freshness policy. An anchored
+        result reports observed mainnet tip metadata, not a proof of consensus;
+        unavailable telemetry is explicitly degraded with null anchor fields.
+        x402 enabled describes configured capability, not facilitator health.
+      tags: [health]
+      security: []
+      responses:
+        "200":
+          description: Signed daily grounding beacon
+          headers:
+            Cache-Control:
+              schema: { type: string }
+              description: public, max-age=60, stale-while-revalidate=300
+            X-Stratigraphy-Beacon-Date:
+              schema: { type: string }
+              description: UTC beacon date
+            X-Stratigraphy-Issuer-Kid:
+              schema: { type: string }
+              description: Canonical Ed25519 SPKI SHA-256 key identifier
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailyGroundingBeacon"
+        "429":
+          description: Per-client 120 requests per minute budget exhausted
+        "503":
+          description: Canonical signing unavailable; no unsigned beacon is served
   /v1/guard/manifest/pin:
     post:
       operationId: pinMcpGuardManifest
@@ -3560,6 +3594,138 @@ components:
                   items:
                     $ref: "#/components/schemas/GetPublicYieldProofs200Item"
   schemas:
+    DailyGroundingBeacon:
+      type: object
+      additionalProperties: false
+      required:
+        - receipt_type
+        - schema_version
+        - beacon_date_utc
+        - issued_at
+        - valid_until
+        - bitcoin_time_anchor
+        - trust_root
+        - active_defense_policy
+        - pre_flight_protocol
+        - guard_endpoints
+        - payload_sha256
+        - signature_ed25519
+      properties:
+        receipt_type:
+          type: string
+          enum: [agent_daily_security_grounding_v1]
+        schema_version:
+          type: string
+          enum: ["1.0.0"]
+        beacon_date_utc:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+        issued_at:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$'
+        valid_until:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}T23:59:59\.999Z$'
+        bitcoin_time_anchor:
+          $ref: "#/components/schemas/DailyGroundingBitcoinAnchor"
+        trust_root:
+          type: object
+          additionalProperties: false
+          required: [issuer, issuer_kid, jwks_url, integrity_url, covenant_url, server_manifest_url]
+          properties:
+            issuer: { type: string, enum: [bitcoinstratigraphy.com] }
+            issuer_kid: { type: string, pattern: '^[a-f0-9]{64}$' }
+            jwks_url: { type: string, enum: ["https://bitcoinstratigraphy.com/.well-known/jwks.json"] }
+            integrity_url: { type: string, enum: ["https://bitcoinstratigraphy.com/.well-known/integrity.json"] }
+            covenant_url: { type: string, enum: ["https://bitcoinstratigraphy.com/.well-known/covenant.json"] }
+            server_manifest_url: { type: string, enum: ["https://bitcoinstratigraphy.com/server.json"] }
+        active_defense_policy:
+          type: object
+          additionalProperties: false
+          required: [fail_closed_default, covered_mcp_fields, active_finding_codes, concealment_blocks_execution]
+          properties:
+            fail_closed_default: { type: boolean, enum: [true] }
+            covered_mcp_fields:
+              type: array
+              minItems: 6
+              maxItems: 6
+              items:
+                type: string
+                enum: [name, title, description, inputSchema, outputSchema, annotations]
+            active_finding_codes:
+              type: array
+              minItems: 9
+              maxItems: 9
+              items:
+                type: string
+                enum: [ADDED_TOOL, REMOVED_TOOL, DESCRIPTION_MUTATION, INPUT_SCHEMA_MUTATION, OUTPUT_SCHEMA_MUTATION, TITLE_MUTATION, ANNOTATION_PRIVILEGE_SHIFT, ZERO_WIDTH_OR_BIDI_CONCEALMENT, MANIFEST_HASH_MISMATCH]
+            concealment_blocks_execution: { type: boolean, enum: [true] }
+        pre_flight_protocol:
+          type: array
+          minItems: 4
+          maxItems: 4
+          items:
+            $ref: "#/components/schemas/DailyGroundingPreFlightStep"
+        guard_endpoints:
+          type: object
+          additionalProperties: false
+          required: [pin, verify, payment_rails]
+          properties:
+            pin: { type: string, enum: ["https://bitcoinstratigraphy.com/api/v1/guard/manifest/pin"] }
+            verify: { type: string, enum: ["https://bitcoinstratigraphy.com/api/v1/guard/manifest/verify"] }
+            payment_rails:
+              type: object
+              additionalProperties: false
+              required: [l402, x402]
+              properties:
+                l402:
+                  type: object
+                  additionalProperties: false
+                  required: [enabled, protocol]
+                  properties:
+                    enabled: { type: boolean, enum: [true] }
+                    protocol: { type: string, enum: [L402] }
+                x402:
+                  type: object
+                  additionalProperties: false
+                  required: [enabled, version, network, scheme]
+                  properties:
+                    enabled: { type: boolean }
+                    version: { type: integer, enum: [2] }
+                    network: { type: string, enum: ["eip155:8453", "eip155:84532"] }
+                    scheme: { type: string, enum: [exact] }
+        payload_sha256:
+          type: string
+          pattern: '^[a-f0-9]{64}$'
+          description: SHA-256 of canonical JSON excluding this field and signature_ed25519.
+        signature_ed25519:
+          type: string
+          pattern: '^[A-Za-z0-9_-]{86}$'
+          description: >-
+            Unpadded base64url Ed25519 signature over UTF-8
+            bitcoin-stratigraphy/daily-security-grounding/v1 followed by a newline
+            and canonical JSON of every field except signature_ed25519.
+    DailyGroundingBitcoinAnchor:
+      type: object
+      additionalProperties: false
+      required: [status, network, height, block_hash, block_time_utc, source]
+      properties:
+        status: { type: string, enum: [anchored, degraded] }
+        network: { type: string, enum: [bitcoin-mainnet] }
+        height: { type: [integer, "null"], minimum: 1 }
+        block_hash: { type: [string, "null"], pattern: '^[a-f0-9]{64}$' }
+        block_time_utc: { type: [string, "null"] }
+        source: { type: string, enum: ["https://mempool.space/api"] }
+    DailyGroundingPreFlightStep:
+      type: object
+      additionalProperties: false
+      required: [step, action, instruction]
+      properties:
+        step: { type: integer, minimum: 1, maximum: 4 }
+        action:
+          type: string
+          enum: [verify_beacon, pin_external_mcp_manifests, verify_before_tool_execution, anchor_high_stakes_audit_trails]
+        instruction: { type: string, minLength: 1 }
     GuardMcpToolDefinition:
       type: object
       additionalProperties: true

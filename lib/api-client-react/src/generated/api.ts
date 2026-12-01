@@ -34,6 +34,7 @@ import type {
   CreateFiatMintCheckout402,
   CryptographicAuditEnvelope,
   CryptographicAuditInput,
+  DailyGroundingBeacon,
   DatasetHealthStatus,
   EnterpriseDueDiligenceBrief,
   EnterpriseEconomicsStatus,
@@ -161,6 +162,84 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetDailyGroundingBeaconUrl = () => {
+
+
+
+
+  return `/api/v1/grounding/daily`
+}
+
+/**
+ * Public read-only session entry beacon. Verify against an independently trusted canonical JWKS key using the daily-security-grounding/v1 domain, then apply local clock and Bitcoin-anchor freshness policy. An anchored result reports observed mainnet tip metadata, not a proof of consensus; unavailable telemetry is explicitly degraded with null anchor fields. x402 enabled describes configured capability, not facilitator health.
+ * @summary Get the free Ed25519-signed daily agent security grounding beacon
+ */
+export const getDailyGroundingBeacon = async ( options?: Parameters<typeof customFetch>[1]): Promise<DailyGroundingBeacon> => {
+
+  return customFetch<DailyGroundingBeacon>(getGetDailyGroundingBeaconUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetDailyGroundingBeaconQueryKey = () => {
+    return [
+    `/api/v1/grounding/daily`
+    ] as const;
+    }
+
+
+export const getGetDailyGroundingBeaconQueryOptions = <TData = Awaited<ReturnType<typeof getDailyGroundingBeacon>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getDailyGroundingBeacon>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetDailyGroundingBeaconQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getDailyGroundingBeacon>>> = ({ signal }) => getDailyGroundingBeacon({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getDailyGroundingBeacon>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetDailyGroundingBeaconQueryResult = NonNullable<Awaited<ReturnType<typeof getDailyGroundingBeacon>>>
+export type GetDailyGroundingBeaconQueryError = ErrorType<void>
+
+
+/**
+ * @summary Get the free Ed25519-signed daily agent security grounding beacon
+ */
+
+export function useGetDailyGroundingBeacon<TData = Awaited<ReturnType<typeof getDailyGroundingBeacon>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getDailyGroundingBeacon>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetDailyGroundingBeaconQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getPinMcpGuardManifestUrl = () => {
 

@@ -23,6 +23,7 @@ import { registerSandboxRoutes } from "./routes/sandbox";
 import { loadArticle12IssuerKey } from "./lib/article12-signature";
 import { registerA2aDiscoveryRoutes } from "./routes/a2a-discovery";
 import { registerRugPullGuardRoutes } from "./routes/rug-pull-guard";
+import { registerDailyGroundingBeaconRoutes } from "./routes/daily-grounding-beacon";
 import { registerYieldCovenantRoute } from "./routes/yield-covenant";
 import { pool as clearingPool } from "@workspace/db";
 import { ClearingContracts } from "./services/clearingContracts";
@@ -149,9 +150,12 @@ app.use(
     } else logger.info({ clientAddressChain: summary }, message);
   }),
 );
-registerPublicCors(app, createPublicWebRateLimitMiddleware(publicRateLimiter));
 // Reuse the existing integrity/webhook identity for public A2A discovery.
 const toolIntegrityKey = loadToolIntegrityKey();
+// The free entry beacon has its own high-frequency budget, before the general
+// public read budget. It does not pass through identity or payment middleware.
+registerDailyGroundingBeaconRoutes(app, toolIntegrityKey);
+registerPublicCors(app, createPublicWebRateLimitMiddleware(publicRateLimiter));
 registerA2aDiscoveryRoutes(app, toolIntegrityKey);
 registerRugPullGuardRoutes(app, toolIntegrityKey);
 registerYieldCovenantRoute(app, toolIntegrityKey);

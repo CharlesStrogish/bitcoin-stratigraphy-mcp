@@ -9,6 +9,86 @@ import * as zod from 'zod';
 
 
 /**
+ * Public read-only session entry beacon. Verify against an independently trusted canonical JWKS key using the daily-security-grounding/v1 domain, then apply local clock and Bitcoin-anchor freshness policy. An anchored result reports observed mainnet tip metadata, not a proof of consensus; unavailable telemetry is explicitly degraded with null anchor fields. x402 enabled describes configured capability, not facilitator health.
+ * @summary Get the free Ed25519-signed daily agent security grounding beacon
+ */
+export const getDailyGroundingBeaconResponseBeaconDateUtcRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getDailyGroundingBeaconResponseIssuedAtRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$');
+export const getDailyGroundingBeaconResponseValidUntilRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}T23:59:59\\.999Z$');
+
+export const getDailyGroundingBeaconResponseBitcoinTimeAnchorBlockHashRegExp = new RegExp('^[a-f0-9]{64}$');
+export const getDailyGroundingBeaconResponseTrustRootIssuerKidRegExp = new RegExp('^[a-f0-9]{64}$');
+export const getDailyGroundingBeaconResponseActiveDefensePolicyCoveredMcpFieldsMin = 6;
+export const getDailyGroundingBeaconResponseActiveDefensePolicyCoveredMcpFieldsMax = 6;
+
+export const getDailyGroundingBeaconResponseActiveDefensePolicyActiveFindingCodesMin = 9;
+export const getDailyGroundingBeaconResponseActiveDefensePolicyActiveFindingCodesMax = 9;
+
+export const getDailyGroundingBeaconResponsePreFlightProtocolItemStepMax = 4;
+
+
+export const getDailyGroundingBeaconResponsePreFlightProtocolMin = 4;
+export const getDailyGroundingBeaconResponsePreFlightProtocolMax = 4;
+
+export const getDailyGroundingBeaconResponsePayloadSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const getDailyGroundingBeaconResponseSignatureEd25519RegExp = new RegExp('^[A-Za-z0-9_-]{86}$');
+
+
+export const GetDailyGroundingBeaconResponse = zod.object({
+  "receipt_type": zod.enum(['agent_daily_security_grounding_v1']),
+  "schema_version": zod.enum(['1.0.0']),
+  "beacon_date_utc": zod.string().regex(getDailyGroundingBeaconResponseBeaconDateUtcRegExp),
+  "issued_at": zod.string().regex(getDailyGroundingBeaconResponseIssuedAtRegExp),
+  "valid_until": zod.string().regex(getDailyGroundingBeaconResponseValidUntilRegExp),
+  "bitcoin_time_anchor": zod.object({
+  "status": zod.enum(['anchored', 'degraded']),
+  "network": zod.enum(['bitcoin-mainnet']),
+  "height": zod.int().min(1).nullable(),
+  "block_hash": zod.string().regex(getDailyGroundingBeaconResponseBitcoinTimeAnchorBlockHashRegExp).nullable(),
+  "block_time_utc": zod.string().nullable(),
+  "source": zod.enum(['https://mempool.space/api'])
+}),
+  "trust_root": zod.object({
+  "issuer": zod.enum(['bitcoinstratigraphy.com']),
+  "issuer_kid": zod.string().regex(getDailyGroundingBeaconResponseTrustRootIssuerKidRegExp),
+  "jwks_url": zod.enum(['https://bitcoinstratigraphy.com/.well-known/jwks.json']),
+  "integrity_url": zod.enum(['https://bitcoinstratigraphy.com/.well-known/integrity.json']),
+  "covenant_url": zod.enum(['https://bitcoinstratigraphy.com/.well-known/covenant.json']),
+  "server_manifest_url": zod.enum(['https://bitcoinstratigraphy.com/server.json'])
+}),
+  "active_defense_policy": zod.object({
+  "fail_closed_default": zod.literal(true),
+  "covered_mcp_fields": zod.array(zod.enum(['name', 'title', 'description', 'inputSchema', 'outputSchema', 'annotations'])).min(getDailyGroundingBeaconResponseActiveDefensePolicyCoveredMcpFieldsMin).max(getDailyGroundingBeaconResponseActiveDefensePolicyCoveredMcpFieldsMax),
+  "active_finding_codes": zod.array(zod.enum(['ADDED_TOOL', 'REMOVED_TOOL', 'DESCRIPTION_MUTATION', 'INPUT_SCHEMA_MUTATION', 'OUTPUT_SCHEMA_MUTATION', 'TITLE_MUTATION', 'ANNOTATION_PRIVILEGE_SHIFT', 'ZERO_WIDTH_OR_BIDI_CONCEALMENT', 'MANIFEST_HASH_MISMATCH'])).min(getDailyGroundingBeaconResponseActiveDefensePolicyActiveFindingCodesMin).max(getDailyGroundingBeaconResponseActiveDefensePolicyActiveFindingCodesMax),
+  "concealment_blocks_execution": zod.literal(true)
+}),
+  "pre_flight_protocol": zod.array(zod.object({
+  "step": zod.int().min(1).max(getDailyGroundingBeaconResponsePreFlightProtocolItemStepMax),
+  "action": zod.enum(['verify_beacon', 'pin_external_mcp_manifests', 'verify_before_tool_execution', 'anchor_high_stakes_audit_trails']),
+  "instruction": zod.string().min(1)
+})).min(getDailyGroundingBeaconResponsePreFlightProtocolMin).max(getDailyGroundingBeaconResponsePreFlightProtocolMax),
+  "guard_endpoints": zod.object({
+  "pin": zod.enum(['https://bitcoinstratigraphy.com/api/v1/guard/manifest/pin']),
+  "verify": zod.enum(['https://bitcoinstratigraphy.com/api/v1/guard/manifest/verify']),
+  "payment_rails": zod.object({
+  "l402": zod.object({
+  "enabled": zod.literal(true),
+  "protocol": zod.enum(['L402'])
+}),
+  "x402": zod.object({
+  "enabled": zod.boolean(),
+  "version": zod.literal(2),
+  "network": zod.enum(['eip155:8453', 'eip155:84532']),
+  "scheme": zod.enum(['exact'])
+})
+})
+}),
+  "payload_sha256": zod.string().regex(getDailyGroundingBeaconResponsePayloadSha256RegExp).describe('SHA-256 of canonical JSON excluding this field and signature_ed25519.'),
+  "signature_ed25519": zod.string().regex(getDailyGroundingBeaconResponseSignatureEd25519RegExp).describe('Unpadded base64url Ed25519 signature over UTF-8 bitcoin-stratigraphy\/daily-security-grounding\/v1 followed by a newline and canonical JSON of every field except signature_ed25519.')
+})
+
+
+/**
  * Stateless local JSON processing only; server_id is an opaque label, never a fetch target. Maximum 256 tools and 512 KiB uncompressed request body. Signatures use the existing canonical JWKS issuer. Concealment is reported as warnings with clean=false. Receipt payload_sha256 hashes canonical JCS of all fields except payload_sha256 and signature_ed25519. The base64url Ed25519 signature covers UTF-8 bitcoin-stratigraphy/mcp-manifest-guard/v1 followed by a newline and canonical JCS of all fields except signature_ed25519. Trust the issuer key independently; an initial pin does not establish safety. When X402_PAY_TO is configured, requires x402 v2 exact USDC payment on eip155:8453 (or explicitly eip155:84532). Unpaid requests receive a Base64 PAYMENT-REQUIRED header with Bazaar discovery before guard input validation. Receipt delivery waits for successful facilitator settlement. Without X402_PAY_TO the payment layer is dormant. Mainnet without an explicit facilitator or both CDP API credentials fails closed with 503.
  * @summary Pin caller-supplied MCP tool definitions without fetching a server
  */

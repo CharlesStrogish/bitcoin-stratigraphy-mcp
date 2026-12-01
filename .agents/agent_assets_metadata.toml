@@ -238,3 +238,17 @@ mtime_ms = 1796094438017
 storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:0dee9e2c-20d4-4b54-9d7a-4035b113f10f/7db43f9c-26c0-4821-bc0f-80c6a0c4364f/e1255642-7e85-486a-83f8-def9821435bb"
 storage_version_token = "1796094446318003"
 content_type = "text/plain"
+
+[[outputs]]
+id = "sThkOvqdw4Kq_iQ9URM5i"
+uri = "file://generated-artifacts/micro-strike-5.5-verification-receipt.txt"
+type = "text"
+title = "Micro-Strike 5.5 Verification Receipt"
+description = "Full verification counts, finding codes, x402 Bazaar checks, staged diff statistics, and the local commit SHA."
+logical_id = "2431f638-328a-4e6d-9a39-7fe4fdda5240"
+content_hash = "sha256:4d0c8c26727f9881c48aa9378fe8e33f8f2b2f91e7398743a5facf5dd5a6b1c0"
+size = 5285
+mtime_ms = 1796150581202
+storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:0dee9e2c-20d4-4b54-9d7a-4035b113f10f/2431f638-328a-4e6d-9a39-7fe4fdda5240/6be970b5-b96f-4f03-8e14-c4aef7a4e6a1"
+storage_version_token = "1796150607821119"
+content_type = "text/plain"

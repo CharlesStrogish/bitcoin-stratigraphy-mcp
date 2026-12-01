@@ -224,3 +224,17 @@ mtime_ms = 1796091131491
 storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:0dee9e2c-20d4-4b54-9d7a-4035b113f10f/ca2be51a-6fd7-4415-84f3-dc0f78efa980/ef114c67-8d53-45b3-9244-b29670805307"
 storage_version_token = "1796091140972295"
 content_type = "text/plain"
+
+[[outputs]]
+id = "hDEaFp6KpN-Tn0_mgwixz"
+uri = "file://generated-artifacts/micro-strike-5-2-verification.txt"
+type = "text"
+title = "Micro-Strike 5.2 Verification Receipt"
+description = "Installed package versions, fail-closed configuration matrix, all 1,654 passing tests, responsive audit, committed diff statistics and local commit SHA."
+logical_id = "7db43f9c-26c0-4821-bc0f-80c6a0c4364f"
+content_hash = "sha256:4bf59c2ef05645621b359c90276b05651d101ba8597f5c86f6c8843f53503685"
+size = 7452
+mtime_ms = 1796094438017
+storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:0dee9e2c-20d4-4b54-9d7a-4035b113f10f/7db43f9c-26c0-4821-bc0f-80c6a0c4364f/e1255642-7e85-486a-83f8-def9821435bb"
+storage_version_token = "1796094446318003"
+content_type = "text/plain"

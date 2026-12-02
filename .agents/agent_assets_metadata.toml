@@ -266,3 +266,17 @@ mtime_ms = 1796152622974
 storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:0dee9e2c-20d4-4b54-9d7a-4035b113f10f/fba4c845-f911-42df-a0e6-d2b92aa10c6c/c96d2b2b-69ad-4a5d-98a7-f140c96e7aca"
 storage_version_token = "1796152641555866"
 content_type = "text/plain"
+
+[[outputs]]
+id = "3CSqsTAQ33t5vVcuHuQAA"
+uri = "file://generated-artifacts/micro-strike-5.7-verification-receipt.txt"
+type = "text"
+title = "Micro-Strike 5.7 Verification Receipt"
+description = "Exact SKILL.md SHA-256 and byte count, canonical JWKS verification, CLEAN dogfood result, all gate counts, full diff statistics, and local commit SHA."
+logical_id = "eb93a7d0-7d7a-4d18-9e58-7a90db63f548"
+content_hash = "sha256:a57dcaefdb8e5cf6a944f24540704eead9e8e4be8a005d85d9de7e22c2161018"
+size = 6313
+mtime_ms = 1796176279951
+storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:0dee9e2c-20d4-4b54-9d7a-4035b113f10f/eb93a7d0-7d7a-4d18-9e58-7a90db63f548/11fe1bc9-6436-46ba-b097-9e10b165818a"
+storage_version_token = "1796176357365438"
+content_type = "text/plain"

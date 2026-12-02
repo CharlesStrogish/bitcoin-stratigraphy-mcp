@@ -22,6 +22,15 @@ canonical with the shared page-URL helper and extend the rewrite-ordering
 test. Check the production head at the trailing-slash URL after publishing.
 Leave the license JSON-LD URL as it is unless the user asks.
 
+The grounding hub is an explicit exception: its canonical and social URL must
+be exactly `https://bitcoinstratigraphy.com/grounding` without a trailing slash.
+
+**Why:** The user explicitly required this exact canonical during the grounding
+UX polish, superseding the generic directory-index convention for this page only.
+
+**How to apply:** Preserve the exception for grounding metadata and its sitemap
+entry; do not extend it to other static pages or blog articles.
+
 All blog articles, including explicitly supplied canonical overrides, must use
 the final HTTP 200 trailing-slash URL consistently in canonical tags, social
 URLs, JSON-LD identities, sitemap locations, and internal links.

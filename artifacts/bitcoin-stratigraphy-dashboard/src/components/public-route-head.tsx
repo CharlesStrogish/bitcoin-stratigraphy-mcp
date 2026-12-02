@@ -12,7 +12,7 @@ import {
 import { CEREMONY_DESCRIPTION, CEREMONY_TITLE } from "@/lib/ceremony-seo";
 import { FUNNEL_PAGES } from "@/lib/funnel-seo";
 import { SANDBOX_DESCRIPTION, SANDBOX_TITLE, SANDBOX_URL, SANDBOX_SCHEMA } from "@/lib/sandbox-seo";
-import { GROUNDING_DESCRIPTION, GROUNDING_TITLE } from "@/lib/grounding-seo";
+import { GROUNDING_DESCRIPTION, GROUNDING_TITLE, GROUNDING_URL } from "@/lib/grounding-seo";
 import { PRIVACY_DESCRIPTION, PRIVACY_TITLE } from "@/lib/privacy-seo";
 
 /** Keep crawler-facing URLs and escrow attribution correct after SPA navigation. */
@@ -36,7 +36,7 @@ export function PublicRouteHead() {
     const path = location.split("?")[0]!.replace(/\/$/, "") || "/";
     const publicPaths = ["/", "/standard", "/enterprise", "/whitepaper", "/simulator", "/compliance", "/manifesto", "/security", "/ceremony", "/developers", "/audit", "/privacy", "/sandbox", "/grounding"];
     if (!publicPaths.includes(path)) return;
-    const url = path === "/" ? siteUrl("/") : path === "/sandbox" ? SANDBOX_URL : pageUrl(path);
+    const url = path === "/" ? siteUrl("/") : path === "/sandbox" ? SANDBOX_URL : path === "/grounding" ? GROUNDING_URL : pageUrl(path);
     document.querySelector('link[rel="canonical"]')?.setAttribute("href", url);
     document.querySelector('meta[property="og:url"]')?.setAttribute("content", url);
     document.querySelector('meta[name="twitter:url"]')?.setAttribute("content", url);

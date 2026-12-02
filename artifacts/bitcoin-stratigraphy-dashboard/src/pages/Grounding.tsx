@@ -131,7 +131,6 @@ export default function GroundingPage() {
     return () => { liveGen.current += 1; cancel(); };
   }, [loadLive]);
 
-  const anyLoading = Object.values(live).some((s) => s.state === "loading");
   const beaconVerified = beaconRes?.valid === true && beaconRes.protocol === "daily-beacon";
   const skillsVerified = skillsRes?.valid === true && skillsRes.protocol === "agent-skills";
   const verifiedBeacon: Rec | null = (() => {
@@ -306,7 +305,7 @@ export default function GroundingPage() {
             {/* Beacon signature */}
             <article className="stat-card stat-gold gr-card" data-testid="card-beacon-signature">
               <div className="stat-label">Beacon signature</div>
-              {live.beacon.state === "loading" || (live.beacon.state === "ok" && live.jwks.state === "loading") ? <Skel /> : beaconVerified ? (
+              {refreshing ? <Skel /> : beaconVerified ? (
                 <>
                   <Badge tone="ok" testId="badge-beacon-verified"><ShieldCheck size={12} aria-hidden="true" /> VERIFIED IN BROWSER</Badge>
                   <dl>
@@ -330,7 +329,7 @@ export default function GroundingPage() {
             {/* Anchor */}
             <article className="stat-card stat-rust gr-card" data-testid="card-bitcoin-anchor">
               <div className="stat-label">Live Bitcoin L1 anchor</div>
-              {live.beacon.state === "loading" ? <Skel /> : beaconVerified ? (
+              {refreshing ? <Skel /> : beaconVerified ? (
                 <>
                   <div className="stat-value" data-testid="text-anchor-height">{height !== null ? height.toLocaleString("en-US") : "—"}</div>
                   <dl>
@@ -349,7 +348,7 @@ export default function GroundingPage() {
             {/* SKILL.md */}
             <article className="stat-card stat-teal gr-card" data-testid="card-skill-binding">
               <div className="stat-label">SKILL.md SHA-256 + manifest</div>
-              {live.skills.state === "loading" || live.skill.state === "loading" ? <Skel /> : skillsVerified && skillsRes?.skillHashValid === true ? (
+              {refreshing ? <Skel /> : skillsVerified && skillsRes?.skillHashValid === true ? (
                 <>
                   <Badge tone="ok" testId="badge-skill-verified"><ShieldCheck size={12} aria-hidden="true" /> VERIFIED IN BROWSER</Badge>
                   <div className="stat-value" data-testid="text-skill-bytes">{skillBytes !== null ? `${skillBytes.toLocaleString("en-US")} bytes` : "—"}</div>
@@ -372,7 +371,7 @@ export default function GroundingPage() {
             {/* Rails */}
             <article className="stat-card stat-slate gr-card" data-testid="card-payment-rails">
               <div className="stat-label">Active payment rails</div>
-              {anyLoading ? <Skel /> : beaconVerified ? (
+              {refreshing ? <Skel /> : beaconVerified ? (
                 <dl>
                   <div className="gr-card-stacked"><dt>X402 v2 (Base USDC)</dt><dd data-testid="text-x402">{x402?.enabled === true ? `Active · ${str(x402.network)} · ${str(x402.scheme)}` : "Inactive"}</dd></div>
                   <div className="gr-card-stacked"><dt>L402 (Lightning)</dt><dd data-testid="text-l402">{l402?.enabled === true ? `Active · ${str(l402.protocol)}` : "Inactive"}</dd></div>
@@ -393,7 +392,7 @@ export default function GroundingPage() {
             <div className="panel-heading"><div><div className="section-kicker">From the verified beacon</div><h2 id="gr-preflight">5-Step Pre-Flight Protocol &amp; Active Defense Matrix</h2></div>
               <span className="row-indicator">{beaconDate ? `BEACON ${beaconDate} UTC` : "AWAITING VERIFIED BEACON"}</span></div>
             <div className="gr-sec-body">
-              {live.beacon.state === "loading" ? <Skel /> : !beaconVerified ? (
+              {refreshing ? <Skel /> : !beaconVerified ? (
                 <div className="error-state" style={{ padding: "36px 12px" }}>
                   <div className="empty-glyph"><AlertTriangle size={18} aria-hidden="true" /></div>
                   <strong>Protocol withheld — beacon not verified</strong>

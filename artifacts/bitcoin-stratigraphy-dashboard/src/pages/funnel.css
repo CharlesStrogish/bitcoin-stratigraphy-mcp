@@ -70,6 +70,12 @@
   outline: 2px solid hsl(var(--fn-amber));
   outline-offset: 3px;
 }
+@media (768px <= width < 1000px) {
+  .fn-nav { gap: 8px; padding-inline: 12px; }
+  .fn-nav-link { padding-inline: 9px; }
+  .fn-nav-label { font-size: 12px; }
+  .fn-nav-hint { font-size: 8px; }
+}
 
 .fn-page {
   min-height: 100dvh;

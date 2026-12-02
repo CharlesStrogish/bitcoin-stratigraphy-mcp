@@ -42,6 +42,10 @@ test("mobile revenue links are always inline with short copy and a primary Audit
   assert.match(html, /class="fn-nav-choices"/);
   assert.match(html, /href="\/developers"/);
   assert.match(html, /href="\/audit"/);
+  assert.match(html, /href="\/grounding"/);
+  assert.match(html, /class="fn-nav-mobile-label" aria-hidden="true">Grounding/);
+  assert.match(html, /class="fn-nav-hint">Daily beacon/);
+  assert.equal((html.match(/class="fn-nav-mobile-label"/g) ?? []).length, 4);
   assert.match(html, /class="fn-nav-mobile-label" aria-hidden="true">API/);
   assert.match(html, /class="fn-nav-mobile-label" aria-hidden="true">Audit/);
   assert.match(html, /aria-label="Enterprise Audit"/);
@@ -57,14 +61,16 @@ test("mobile funnels are centered, equally prominent and never pushed right", ()
   assert.match(mobile, /\.fn-nav-mark\s*\{\s*display:\s*block/);
   assert.match(mobile, /\.fn-nav-brand\s*\{[^}]*position:\s*absolute/s);
   assert.match(mobile, /\.fn-nav-choices\s*\{[^}]*justify-content:\s*center;[^}]*margin:\s*0/s);
-  assert.match(mobile, /font-size:\s*18px/);
+  // Four visible choices need fluid type and narrower padding at 375px.
+  assert.match(mobile, /font-size:\s*clamp\(10px,\s*2\.8vw,\s*16px\)/);
   assert.match(mobile, /min-height:\s*56px/);
-  assert.match(mobile, /padding:\s*16px 24px/);
+  assert.match(mobile, /padding:\s*12px 4px/);
+  assert.doesNotMatch(css, /\.fn-nav-link.fn-nav-grounding\s*\{[^}]*display:\s*none/s);
   assert.doesNotMatch(mobile, /margin-left:\s*auto|justify-content:\s*(?:flex-end|end)/);
 });
 
 test("every route keeps a native homepage anchor without client-side interception", () => {
-  for (const route of ["/", "/developers", "/audit", "/security", "/compliance", "/whitepaper"]) {
+  for (const route of ["/", "/grounding", "/developers", "/audit", "/security", "/compliance", "/whitepaper"]) {
     const markup = renderToStaticMarkup(
       createElement(Router, { ssrPath: route }, createElement(compiled.exports.default)),
     );

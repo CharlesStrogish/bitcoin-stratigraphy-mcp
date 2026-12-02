@@ -2,7 +2,7 @@
 // invoices, transactions, new signing identities or changes to protected files.
 import assert from "node:assert/strict";
 import { createHash, sign } from "node:crypto";
-import { readFileSync, mkdtempSync, mkdirSync, rmSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, rmSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { once } from "node:events";
 import test, { after } from "node:test";
@@ -57,6 +57,7 @@ for (const [protocol, artifact, domainPrefix] of fixtures) {
     assert.equal(result.domainPrefix, domainPrefix);
     assert.equal(result.payloadHashValid, true);
     assert.equal(result.signatureValid, true);
+    assert.equal(result.issuerKeyValid, true);
     assert.equal(result.failureReason, null);
     assert.equal(result.issuerKid, jwks.keys[0].kid);
     assert.equal(result.skillHashValid, protocol === "agent-skills" ? true : null);
@@ -84,6 +85,7 @@ for (const [protocol, artifact, domainPrefix] of fixtures) {
     const result = await check(changed);
     assert.equal(result.payloadHashValid, true);
     assert.equal(result.signatureValid, false);
+    assert.equal(result.issuerKeyValid, true);
     assert.equal(result.valid, false);
   });
   test(`grounding browser: ${protocol} signature tampering does not alter the payload hash`, async () => {
@@ -164,6 +166,7 @@ test("grounding browser: wrong, missing, duplicate and kid-spoofed JWKS keys fai
     const result = await check(daily, { jwks: input });
     assert.equal(result.valid, false);
     assert.equal(result.signatureValid, false);
+    assert.equal(result.issuerKeyValid, false);
   }
 });
 test("grounding browser: signature and key encodings must be canonical unpadded base64url", async () => {
@@ -227,8 +230,36 @@ test("grounding browser: verifier and protocol helper are dependency-free browse
   assert.match(page, /skillHashValid === true/);
 });
 
+const onboarding = await tsImport("../artifacts/bitcoin-stratigraphy-dashboard/src/pages/grounding-content.tsx", import.meta.url);
+test("grounding onboarding: copied commands are portable, fail closed and expose all six discovery URLs", () => {
+  assert.match(onboarding.SNIP_INSTALL, /set -eu/);
+  assert.equal((onboarding.SNIP_INSTALL.match(/curl -fsSL /g) ?? []).length, 2);
+  assert.equal(onboarding.SNIP_BEACON, "curl -fsS https://bitcoinstratigraphy.com/api/v1/grounding/daily");
+  assert.equal(onboarding.SNIP_DISCOVERY.split("\n").length, 6);
+  assert.ok(onboarding.SNIP_DISCOVERY.split("\n").every(url => /^https:\/\/bitcoinstratigraphy\.com\/\S+$/.test(url)));
+  assert.ok(onboarding.SNIP_DISCOVERY.endsWith("/api/v1/grounding/daily"));
+  const code = onboarding.SNIP_INSTALL.match(/node -e '([\s\S]+?)'\n/)[1];
+  const directory = mkdtempSync(new URL("../generated-artifacts/grounding-snippet-", import.meta.url));
+  try {
+    const dir = `${directory}/skills/bitcoin-stratigraphy`;
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(`${dir}/SKILL.md`, rawSkillText);
+    writeFileSync(`${dir}/agent-skills.json`, JSON.stringify(manifest));
+    const run = () => spawnSync(process.execPath, ["-e", code], { cwd: directory, encoding: "utf8" });
+    assert.equal(run().status, 0);
+    writeFileSync(`${dir}/SKILL.md`, "a" + rawSkillText.slice(1));
+    assert.equal(run().status, 1);
+    writeFileSync(`${dir}/SKILL.md`, rawSkillText);
+    writeFileSync(`${dir}/agent-skills.json`, JSON.stringify({ ...manifest, skills: [{ ...manifest.skills[0], content_bytes: manifest.skills[0].content_bytes + 1 }] }));
+    assert.equal(run().status, 1);
+    writeFileSync(`${dir}/agent-skills.json`, "{");
+    assert.notEqual(run().status, 0);
+  } finally { rmSync(directory, { recursive: true, force: true }); }
+});
+
 const app = express();
-app.get("/api/v1/grounding/daily", (_req, res) => res.json(daily));
+let servedDaily = daily;
+app.get("/api/v1/grounding/daily", (_req, res) => res.json(servedDaily));
 app.get("/.well-known/agent-skills.json", (_req, res) => res.json(manifest));
 app.get("/.well-known/jwks.json", (_req, res) => res.json(jwks));
 // The existing site-integrity suite rebuilds the shared dist concurrently.
@@ -258,7 +289,9 @@ test("grounding production: bare and slash routes return HTTP 200 with canonical
     assert.equal(response.status, 200);
     const html = await response.text();
     assert.match(html, /<h1>Daily AI Agent Security Grounding<\/h1>/);
-    assert.match(html, /rel="canonical" href="https:\/\/bitcoinstratigraphy\.com\/grounding\/"/);
+    assert.match(html, /rel="canonical" href="https:\/\/bitcoinstratigraphy\.com\/grounding"/);
+    assert.match(html, /<title>Daily AI Agent Security Grounding \| Browser Ed25519 Verifier/);
+    assert.match(html, /name="description" content="Inspect today/);
     assert.match(html, /100%|Zero receipt data/);
     assert.doesNotMatch(html, /id="escrow-application-jsonld"/);
   }
@@ -288,16 +321,38 @@ test("grounding production: desktop/mobile verify, tamper, clear, custom trust a
     const liveRequests = () => browser.requests.filter(r => new URL(r.url).origin === origin &&
       ["/api/v1/grounding/daily", "/.well-known/agent-skills.json", "/.well-known/jwks.json", "/SKILL.md"].includes(new URL(r.url).pathname));
     assert.equal(liveRequests().length, 4);
+    assert.match(await text("text-issued"), /^\d{4}-\d\d-\d\dT.*Z UTC$/);
+    assert.match(await text("text-beacon-date"), /^\d{4}-\d\d-\d\d UTC$/);
+    assert.match(await text("section-preflight"), /BEACON \d{4}-\d\d-\d\d UTC/);
+    assert.equal(await text("text-anchor-status"), "Anchored");
+    assert.equal(await text("text-x402"), "Inactive");
+    assert.equal(await text("text-l402"), "Active · L402");
+    assert.equal(await text("text-guard-routes"), "3 routes (manifest/pin, manifest/verify, context/verify)");
+    assert.doesNotMatch(await text("card-payment-rails"), /enabled=|Beacon rail|Issuer kid|\btrue\b|\bfalse\b/);
+    assert.match(await text("text-last-verified"), /^Last verified \d\d:\d\d:\d\d UTC$/);
+    assert.equal(await browser.evaluate('document.querySelector("[data-testid=text-issuer-kid]").title'), jwks.keys[0].kid);
+    assert.match(await browser.evaluate('document.querySelector("[data-testid=text-issued]").title'), /^Local time:/);
+    assert.equal(await browser.evaluate('document.querySelector("link[rel=canonical]").href'), "https://bitcoinstratigraphy.com/grounding");
     const count = browser.requests.length;
-    await click("button-load-beacon");
-    await click("button-verify");
-    await verdict(true);
+    // Empty-field tampering is a one-click negative proof, not a disabled control.
     await click("button-tamper");
-    await browser.waitFor(`!(${present("status-verdict")})`);
-    await click("button-verify"); await verdict(false);
+    await verdict(false);
+    assert.match(await text("text-result-payload"), /^FAIL/);
+    await click("button-clear");
+    await click("button-load-beacon");
+    await verdict(true);
+    assert.match(await text("text-result-kid"), /^PASS · pinned JWKS/);
+    assert.equal(await text("text-result-payload"), "PASS");
+    assert.equal(await text("text-result-signature"), "PASS");
+    assert.equal(await text("text-result-skill"), "N/A");
+    assert.equal(await text("text-result-domain"), JSON.stringify(beacon.DAILY_GROUNDING_DOMAIN));
+    assert.match(await text("text-result-latency"), /^\d+\.\d ms local WebCrypto$/);
+    await click("button-tamper");
+    await verdict(false);
     await click("button-clear");
     await browser.waitFor(`!(${present("status-verdict")})`);
-    await click("button-load-skills"); await click("button-verify"); await verdict(true);
+    await click("button-load-skills"); await verdict(true);
+    assert.equal(await text("text-result-skill"), "PASS (hash + byte length)");
     await edit("input-raw-skill", "a" + rawSkillText.slice(1));
     await browser.waitFor(`!(${present("status-verdict")})`);
     await click("button-verify"); await verdict(false);
@@ -311,6 +366,7 @@ test("grounding production: desktop/mobile verify, tamper, clear, custom trust a
     assert.equal(await browser.evaluate(present("badge-beacon-verified")), true);
     await edit("input-custom-jwks", JSON.stringify(jwks));
     await click("button-load-beacon");
+    await verdict(true);
     // Hold a real native verification, edit its input, then release it. A late
     // success must not restore a green result for the changed artifact.
     await browser.evaluate(`(() => {
@@ -325,10 +381,59 @@ test("grounding production: desktop/mobile verify, tamper, clear, custom trust a
     await browser.waitFor(`!(${present("status-verdict")})`);
     await click("button-verify"); await verdict(false);
     assert.equal(await browser.evaluate("window.__groundingInjected === true"), false);
-    await browser.send("Emulation.setDeviceMetricsOverride", { width: 360, height: 1000, deviceScaleFactor: 1, mobile: true });
+    await browser.send("Emulation.setDeviceMetricsOverride", { width: 375, height: 1000, deviceScaleFactor: 1, mobile: true });
     assert.equal(await browser.evaluate("document.documentElement.scrollWidth <= innerWidth"), true);
     assert.equal(liveRequests().length, 4);
     assert.equal(browser.requests.length, count, "Offline verification must make zero requests");
+    // Capture fetch options without replacing the real read-only request.
+    await browser.evaluate(`(() => {
+      window.__groundingFetches = [];
+      const original = window.fetch;
+      window.fetch = (url, options) => {
+        window.__groundingFetches.push({url, cache:options?.cache, method:options?.method});
+        return original(url, options);
+      };
+    })()`);
+    await click("button-retry-live");
+    await browser.waitFor(present("badge-skill-verified"));
+    await browser.waitFor(present("text-last-verified"));
+    const fresh = await browser.evaluate("window.__groundingFetches");
+    assert.equal(fresh.length, 4);
+    assert.deepEqual(fresh.map(r => r.url).sort(), ["/api/v1/grounding/daily", "/.well-known/agent-skills.json", "/SKILL.md", "/.well-known/jwks.json"].sort());
+    assert.ok(fresh.every(r => r.cache === "no-store" && r.method === "GET"));
+    servedDaily = beacon.buildDailyGroundingBeacon(key, {
+      now, x402: { enabled: true, network: "eip155:8453" },
+      bitcoinTimeAnchor: beacon.degradedBitcoinAnchor(),
+    });
+    await click("button-retry-live");
+    await browser.waitFor(`${present("text-x402")} && document.querySelector('[data-testid="text-x402"]').textContent.startsWith("Active")`);
+    assert.equal(await text("text-x402"), "Active · eip155:8453 · exact");
+    assert.equal(await text("text-anchor-status"), "Degraded");
+    assert.equal(await text("text-anchor-height"), "—");
+    servedDaily = { ...daily, signature_ed25519: "a".repeat(86) };
+    await click("button-retry-live");
+    await browser.waitFor(present("badge-beacon-failed"));
+    assert.equal(await browser.evaluate(present("badge-skill-verified")), true);
+    assert.equal(await browser.evaluate(present("text-x402")), false, "A valid skills manifest must never substitute for an invalid beacon's rails");
+    assert.equal(await browser.evaluate(present("text-last-verified")), false);
+    servedDaily = daily;
     assert.deepEqual(browser.errors, []);
+    await click("button-copy-discovery");
+    await browser.waitFor("window.__groundingCopies.length > 0");
+    assert.equal(await browser.evaluate("window.__groundingCopies.at(-1)"), onboarding.SNIP_DISCOVERY);
+    // The same top navigation must remain visible on the homepage at mobile
+    // and desktop sizes; no homepage body changes are needed.
+    await browser.send("Page.navigate", { url: origin + "/" });
+    await browser.waitFor(present("link-nav-grounding"));
+    for (const width of [375, 768, 1024, 1440]) {
+      await browser.send("Emulation.setDeviceMetricsOverride", { width, height: 1000, deviceScaleFactor: 1, mobile: width < 768 });
+      assert.equal(await browser.evaluate(`(() => {
+        const link = document.querySelector('[data-testid="link-nav-grounding"]');
+        const rect = link.getBoundingClientRect();
+        return rect.width > 0 && rect.left >= 0 && rect.right <= innerWidth &&
+          link.getAttribute("href") === "/grounding" &&
+          document.documentElement.scrollWidth <= innerWidth;
+      })()`), true, `Homepage Grounding navigation at ${width}px`);
+    }
   } finally { await browser.close(); }
 });

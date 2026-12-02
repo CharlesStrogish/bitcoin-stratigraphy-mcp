@@ -72,7 +72,7 @@
 - [Compliance marketing copy](compliance-marketing-copy.md) — user requires verbatim enterprise compliance-page copy, without added UI qualifications or warnings.
 - [Enterprise swarm traffic](enterprise-swarm-traffic.md) — paid MCP and notarization serve legitimate high-frequency swarm batches; avoid blanket IP ceilings.
 - [Production SEO safeguards](production-seo-safeguards.md) — align stale tests to intentional SEO; preserve crawler visibility, canonical metadata and attribution.
-- [Static page rewrites](static-page-rewrites.md) — prerendered pages need bare and slash rewrites before the SPA catch-all; canonicals use the trailing-slash form.
+- [Static page rewrites](static-page-rewrites.md) — prerendered pages need explicit rewrites; canonicals end in a slash except the user-required bare /grounding URL.
 - [SQLite WAL startup](sqlite-wal-startup.md) — busy_timeout skips racing cold WAL conversions; keep the bounded fail-closed retry and loop the concurrency test.
 - [Read-only Git audits](read-only-git-audits.md) — compare committed blobs without index refreshes; do not elevate Git permissions for an integrity check.
 - [Enterprise air-gap scope](enterprise-air-gap.md) — commercial deployments need local telemetry; distinguish pipeline isolation from other services' network requirements.

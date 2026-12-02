@@ -33,6 +33,8 @@ export async function registerNavigationApi(app) {
         export { registerSep2127DiscoveryRoutes } from "./src/routes/sep2127-discovery";
         export { registerA2aDiscoveryRoutes } from "./src/routes/a2a-discovery";
         export { registerAgentSkillsRoutes } from "./src/routes/agent-skills";
+        export { registerDailyGroundingBeaconRoutes } from "./src/routes/daily-grounding-beacon";
+        export { degradedBitcoinAnchor } from "./src/lib/daily-grounding-beacon";
         export { registerYieldCovenantRoute } from "./src/routes/yield-covenant";
         export { registerToolIntegrityRoute } from "./src/routes/tool-integrity";
         export { registerStratigraphyRoutes } from "./src/routes/stratigraphy";
@@ -80,6 +82,7 @@ export async function registerNavigationApi(app) {
       "/server-card",
       "/.well-known/agent-card.json",
       "/.well-known/agent-skills.json",
+      "/api/v1/grounding/daily",
       "/.well-known/covenant.json",
       "/.well-known/jwks.json",
       "/.well-known/integrity.json",
@@ -113,6 +116,10 @@ export async function registerNavigationApi(app) {
     routes.registerA2aDiscoveryRoutes(capture, key);
     routes.registerAgentSkillsRoutes(capture, key, {
       readSkill: async () => readFileSync(path.join(root, "artifacts/bitcoin-stratigraphy-dashboard/public/SKILL.md")),
+      paymentRail: () => ({ enabled: false, network: "eip155:8453" }),
+    });
+    routes.registerDailyGroundingBeaconRoutes(capture, key, {
+      readAnchor: async () => routes.degradedBitcoinAnchor(),
       paymentRail: () => ({ enabled: false, network: "eip155:8453" }),
     });
     routes.registerYieldCovenantRoute(capture, key);

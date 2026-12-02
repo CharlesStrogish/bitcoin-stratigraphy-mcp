@@ -5,6 +5,216 @@
  * Enterprise L402 Data Engine & MCP Server providing State-Anchored AI data layers, EU AI Act Article 12 compliance, and 21% algorithmic yield.
  * OpenAPI spec version: 1.0.0
  */
+export type AgentSkillsManifestManifestType = typeof AgentSkillsManifestManifestType[keyof typeof AgentSkillsManifestManifestType];
+
+
+export const AgentSkillsManifestManifestType = {
+  agent_skills_discovery_v1: 'agent_skills_discovery_v1',
+} as const;
+
+export type AgentSkillsManifestSchemaVersion = typeof AgentSkillsManifestSchemaVersion[keyof typeof AgentSkillsManifestSchemaVersion];
+
+
+export const AgentSkillsManifestSchemaVersion = {
+  '100': '1.0.0',
+} as const;
+
+export type AgentSkillsManifestIssuer = typeof AgentSkillsManifestIssuer[keyof typeof AgentSkillsManifestIssuer];
+
+
+export const AgentSkillsManifestIssuer = {
+  bitcoinstratigraphycom: 'bitcoinstratigraphy.com',
+} as const;
+
+export type AgentSkillsManifestJwksUrl = typeof AgentSkillsManifestJwksUrl[keyof typeof AgentSkillsManifestJwksUrl];
+
+
+export const AgentSkillsManifestJwksUrl = {
+  'https://bitcoinstratigraphycom/well-known/jwksjson': 'https://bitcoinstratigraphy.com/.well-known/jwks.json',
+} as const;
+
+export type AgentSkillEntryName = typeof AgentSkillEntryName[keyof typeof AgentSkillEntryName];
+
+
+export const AgentSkillEntryName = {
+  'bitcoin-stratigraphy-security-grounding': 'bitcoin-stratigraphy-security-grounding',
+} as const;
+
+export type AgentSkillEntryVersion = typeof AgentSkillEntryVersion[keyof typeof AgentSkillEntryVersion];
+
+
+export const AgentSkillEntryVersion = {
+  '100': '1.0.0',
+} as const;
+
+export type AgentSkillEntryTitle = typeof AgentSkillEntryTitle[keyof typeof AgentSkillEntryTitle];
+
+
+export const AgentSkillEntryTitle = {
+  BitcoinStratigraphy_Daily_Security_Grounding: 'BitcoinStratigraphy Daily Security Grounding',
+} as const;
+
+export type AgentSkillEntrySkillUrl = typeof AgentSkillEntrySkillUrl[keyof typeof AgentSkillEntrySkillUrl];
+
+
+export const AgentSkillEntrySkillUrl = {
+  'https://bitcoinstratigraphycom/SKILLmd': 'https://bitcoinstratigraphy.com/SKILL.md',
+} as const;
+
+export type AgentSkillEntryRunbookUrl = typeof AgentSkillEntryRunbookUrl[keyof typeof AgentSkillEntryRunbookUrl];
+
+
+export const AgentSkillEntryRunbookUrl = {
+  'https://bitcoinstratigraphycom/groundingmd': 'https://bitcoinstratigraphy.com/grounding.md',
+} as const;
+
+export type AgentSkillEntryBeaconUrl = typeof AgentSkillEntryBeaconUrl[keyof typeof AgentSkillEntryBeaconUrl];
+
+
+export const AgentSkillEntryBeaconUrl = {
+  'https://bitcoinstratigraphycom/api/v1/grounding/daily': 'https://bitcoinstratigraphy.com/api/v1/grounding/daily',
+} as const;
+
+export type AgentSkillEntryMediaType = typeof AgentSkillEntryMediaType[keyof typeof AgentSkillEntryMediaType];
+
+
+export const AgentSkillEntryMediaType = {
+  'text/markdown;_charset=utf-8': 'text/markdown; charset=utf-8',
+} as const;
+
+export type AgentSkillEntrySupportedRuntimesItem = typeof AgentSkillEntrySupportedRuntimesItem[keyof typeof AgentSkillEntrySupportedRuntimesItem];
+
+
+export const AgentSkillEntrySupportedRuntimesItem = {
+  'claude-code': 'claude-code',
+  cursor: 'cursor',
+  codex: 'codex',
+  openclaw: 'openclaw',
+  langgraph: 'langgraph',
+  'mcp-client': 'mcp-client',
+} as const;
+
+export type AgentSkillEntryGuardEndpointsManifestPin = typeof AgentSkillEntryGuardEndpointsManifestPin[keyof typeof AgentSkillEntryGuardEndpointsManifestPin];
+
+
+export const AgentSkillEntryGuardEndpointsManifestPin = {
+  'https://bitcoinstratigraphycom/api/v1/guard/manifest/pin': 'https://bitcoinstratigraphy.com/api/v1/guard/manifest/pin',
+} as const;
+
+export type AgentSkillEntryGuardEndpointsManifestVerify = typeof AgentSkillEntryGuardEndpointsManifestVerify[keyof typeof AgentSkillEntryGuardEndpointsManifestVerify];
+
+
+export const AgentSkillEntryGuardEndpointsManifestVerify = {
+  'https://bitcoinstratigraphycom/api/v1/guard/manifest/verify': 'https://bitcoinstratigraphy.com/api/v1/guard/manifest/verify',
+} as const;
+
+export type AgentSkillEntryGuardEndpointsContextVerify = typeof AgentSkillEntryGuardEndpointsContextVerify[keyof typeof AgentSkillEntryGuardEndpointsContextVerify];
+
+
+export const AgentSkillEntryGuardEndpointsContextVerify = {
+  'https://bitcoinstratigraphycom/api/v1/guard/context/verify': 'https://bitcoinstratigraphy.com/api/v1/guard/context/verify',
+} as const;
+
+export type AgentSkillEntryPaymentRailsL402Protocol = typeof AgentSkillEntryPaymentRailsL402Protocol[keyof typeof AgentSkillEntryPaymentRailsL402Protocol];
+
+
+export const AgentSkillEntryPaymentRailsL402Protocol = {
+  L402: 'L402',
+} as const;
+
+export type AgentSkillEntryPaymentRailsX402Version = typeof AgentSkillEntryPaymentRailsX402Version[keyof typeof AgentSkillEntryPaymentRailsX402Version];
+
+
+export const AgentSkillEntryPaymentRailsX402Version = {
+  NUMBER_2: 2,
+} as const;
+
+export type AgentSkillEntryPaymentRailsX402Network = typeof AgentSkillEntryPaymentRailsX402Network[keyof typeof AgentSkillEntryPaymentRailsX402Network];
+
+
+export const AgentSkillEntryPaymentRailsX402Network = {
+  'eip155:8453': 'eip155:8453',
+  'eip155:84532': 'eip155:84532',
+} as const;
+
+export type AgentSkillEntryPaymentRailsX402Scheme = typeof AgentSkillEntryPaymentRailsX402Scheme[keyof typeof AgentSkillEntryPaymentRailsX402Scheme];
+
+
+export const AgentSkillEntryPaymentRailsX402Scheme = {
+  exact: 'exact',
+} as const;
+
+export type AgentSkillEntryGuardEndpoints = {
+  manifest_pin: AgentSkillEntryGuardEndpointsManifestPin;
+  manifest_verify: AgentSkillEntryGuardEndpointsManifestVerify;
+  context_verify: AgentSkillEntryGuardEndpointsContextVerify;
+};
+
+export type AgentSkillEntryPaymentRailsL402 = {
+  enabled: true;
+  protocol: AgentSkillEntryPaymentRailsL402Protocol;
+};
+
+export type AgentSkillEntryPaymentRailsX402 = {
+  enabled: boolean;
+  version: AgentSkillEntryPaymentRailsX402Version;
+  network: AgentSkillEntryPaymentRailsX402Network;
+  scheme: AgentSkillEntryPaymentRailsX402Scheme;
+};
+
+export type AgentSkillEntryPaymentRails = {
+  l402: AgentSkillEntryPaymentRailsL402;
+  x402: AgentSkillEntryPaymentRailsX402;
+};
+
+export interface AgentSkillEntry {
+  name: AgentSkillEntryName;
+  version: AgentSkillEntryVersion;
+  title: AgentSkillEntryTitle;
+  /**
+     * @minLength 1
+     * @maxLength 1024
+     */
+  description: string;
+  skill_url: AgentSkillEntrySkillUrl;
+  runbook_url: AgentSkillEntryRunbookUrl;
+  beacon_url: AgentSkillEntryBeaconUrl;
+  media_type: AgentSkillEntryMediaType;
+  /** @pattern ^[a-f0-9]{64}$ */
+  skill_sha256: string;
+  /**
+     * @minimum 1
+     * @maximum 1048576
+     */
+  content_bytes: number;
+  /**
+     * @minItems 6
+     * @maxItems 6
+     */
+  supported_runtimes: AgentSkillEntrySupportedRuntimesItem[];
+  guard_endpoints: AgentSkillEntryGuardEndpoints;
+  payment_rails: AgentSkillEntryPaymentRails;
+}
+
+export interface AgentSkillsManifest {
+  manifest_type: AgentSkillsManifestManifestType;
+  schema_version: AgentSkillsManifestSchemaVersion;
+  issuer: AgentSkillsManifestIssuer;
+  /** @pattern ^[a-f0-9]{64}$ */
+  issuer_kid: string;
+  jwks_url: AgentSkillsManifestJwksUrl;
+  issued_at: string;
+  /**
+     * @minItems 1
+     * @maxItems 1
+     */
+  skills: AgentSkillEntry[];
+  /** @pattern ^[a-f0-9]{64}$ */
+  payload_sha256: string;
+  /** @pattern ^[A-Za-z0-9_-]{86}$ */
+  signature_ed25519: string;
+}
+
 export type DailyGroundingBeaconReceiptType = typeof DailyGroundingBeaconReceiptType[keyof typeof DailyGroundingBeaconReceiptType];
 
 

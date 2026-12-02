@@ -50,3 +50,9 @@ The context bundle digest deliberately excludes metadata; signed findings do not
 **Why:** The user specified a content-only bundle formula together with zero-echo findings.
 
 **How to apply:** Preserve that formula and distinguish exact content commitment from metadata assessment. Do not claim full-input binding, source authenticity, freshness or source safety from the offline signature alone.
+
+The public drop-in Agent Skill uses user-supplied verbatim copy. Preserve its wording unless a later user request authorizes changes; mobile clipboard cleanup is limited to identical URL wrappers and escaped asterisks.
+
+**Why:** The user explicitly supplied the complete skill text and allowed only those clipboard corrections, while requiring ordinary integrity checks without audit exceptions.
+
+**How to apply:** Do not automatically reformat or editorialize that document. Verify its actual served UTF-8 bytes and keep its discovery signature separate from beacon and paid-guard signatures.

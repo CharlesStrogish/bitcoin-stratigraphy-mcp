@@ -28,6 +28,8 @@ const priorContextGuideHash =
   "d8f46bfd37835140c76e0d73fdae9403e6bf47afa2f396162fb5fd05ba9868d7";
 const contextBullet =
   "- [Pre-Flight Context & Memory Poisoning Guard](/api/v1/guard/context/verify): Deterministic, zero-echo scanner for untrusted RAG chunks, web content, emails, tool outputs, and agent memory entries detecting indirect prompt injection, memory hijacks, exfiltration triggers, and Base64/Unicode smuggling with Ed25519-signed receipts (`$0.005` USDC on Base `eip155:8453` via x402 v2).";
+const skillBullet =
+  "- [Drop-In Agent Skill (SKILL.md)](/SKILL.md): Installable Agent Skill for Claude Code, Cursor, Codex, OpenClaw, and LangGraph runtimes with live SHA-256 + Ed25519 provenance published at `/.well-known/agent-skills.json`.";
 const contextCodes = [
   "ZERO_WIDTH_OR_BIDI_CONCEALMENT",
   "SYSTEM_PROMPT_OVERRIDE",
@@ -218,7 +220,9 @@ for (const directory of ["public", "dist/public"]) {
     assert.ok(body.includes(section));
     assert.equal(body.split(contextBullet).length - 1, 1);
     assert.equal(
-      sha256(body.replace(contextBullet + "\n", "")),
+      sha256(
+        body.replace(contextBullet + "\n", "").replace(skillBullet + "\n", ""),
+      ),
       priorContextGuideHash,
       "all prior llms.txt bytes must be preserved",
     );

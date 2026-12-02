@@ -5,14 +5,15 @@ import path from "node:path";
 // frontend. Serve before static MIME/cache defaults or the SPA fallback.
 export function groundingDiscovery(publicDirectory) {
   return async (req, res, next) => {
-    if (req.url?.split("?")[0] !== "/grounding.md") return next();
+    const route = req.url?.split("?")[0];
+    if (route !== "/grounding.md" && route !== "/SKILL.md") return next();
     if (req.method !== "GET" && req.method !== "HEAD") {
       res.writeHead(405, { Allow: "GET, HEAD" });
       res.end();
       return;
     }
     try {
-      const body = await readFile(path.join(publicDirectory, "grounding.md"));
+      const body = await readFile(path.join(publicDirectory, route.slice(1)));
       res.writeHead(200, {
         "Content-Type": "text/markdown; charset=utf-8",
         "Cache-Control": "public, max-age=300, stale-while-revalidate=600",

@@ -20,6 +20,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AgentSkillsManifest,
   AiPluginManifest,
   AuditReport,
   AuditSubmission,
@@ -164,6 +165,160 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetAgentSkillUrl = () => {
+
+
+
+
+  return `/api/SKILL.md`
+}
+
+/**
+ * @summary Drop-in daily pre-flight agent skill
+ */
+export const getAgentSkill = async ( options?: Parameters<typeof customFetch>[1]): Promise<string> => {
+
+  return customFetch<string>(getGetAgentSkillUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAgentSkillQueryKey = () => {
+    return [
+    `/api/SKILL.md`
+    ] as const;
+    }
+
+
+export const getGetAgentSkillQueryOptions = <TData = Awaited<ReturnType<typeof getAgentSkill>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAgentSkill>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAgentSkillQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAgentSkill>>> = ({ signal }) => getAgentSkill({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAgentSkill>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAgentSkillQueryResult = NonNullable<Awaited<ReturnType<typeof getAgentSkill>>>
+export type GetAgentSkillQueryError = ErrorType<void>
+
+
+/**
+ * @summary Drop-in daily pre-flight agent skill
+ */
+
+export function useGetAgentSkill<TData = Awaited<ReturnType<typeof getAgentSkill>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAgentSkill>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAgentSkillQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAgentSkillsManifestUrl = () => {
+
+
+
+
+  return `/api/.well-known/agent-skills.json`
+}
+
+/**
+ * @summary Canonically signed discovery manifest binding the exact skill bytes
+ */
+export const getAgentSkillsManifest = async ( options?: Parameters<typeof customFetch>[1]): Promise<AgentSkillsManifest> => {
+
+  return customFetch<AgentSkillsManifest>(getGetAgentSkillsManifestUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAgentSkillsManifestQueryKey = () => {
+    return [
+    `/api/.well-known/agent-skills.json`
+    ] as const;
+    }
+
+
+export const getGetAgentSkillsManifestQueryOptions = <TData = Awaited<ReturnType<typeof getAgentSkillsManifest>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAgentSkillsManifest>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAgentSkillsManifestQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAgentSkillsManifest>>> = ({ signal }) => getAgentSkillsManifest({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAgentSkillsManifest>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAgentSkillsManifestQueryResult = NonNullable<Awaited<ReturnType<typeof getAgentSkillsManifest>>>
+export type GetAgentSkillsManifestQueryError = ErrorType<void>
+
+
+/**
+ * @summary Canonically signed discovery manifest binding the exact skill bytes
+ */
+
+export function useGetAgentSkillsManifest<TData = Awaited<ReturnType<typeof getAgentSkillsManifest>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAgentSkillsManifest>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAgentSkillsManifestQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getVerifyContextGuardUrl = () => {
 

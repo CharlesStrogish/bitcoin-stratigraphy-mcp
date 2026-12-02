@@ -25,6 +25,7 @@ import { registerA2aDiscoveryRoutes } from "./routes/a2a-discovery";
 import { registerRugPullGuardRoutes } from "./routes/rug-pull-guard";
 import { registerContextPoisoningGuardRoutes } from "./routes/context-poisoning-guard";
 import { registerDailyGroundingBeaconRoutes } from "./routes/daily-grounding-beacon";
+import { registerAgentSkillsRoutes } from "./routes/agent-skills";
 import { registerYieldCovenantRoute } from "./routes/yield-covenant";
 import { pool as clearingPool } from "@workspace/db";
 import { ClearingContracts } from "./services/clearingContracts";
@@ -156,6 +157,7 @@ const toolIntegrityKey = loadToolIntegrityKey();
 // The free entry beacon has its own high-frequency budget, before the general
 // public read budget. It does not pass through identity or payment middleware.
 registerDailyGroundingBeaconRoutes(app, toolIntegrityKey);
+registerAgentSkillsRoutes(app, toolIntegrityKey);
 registerPublicCors(app, createPublicWebRateLimitMiddleware(publicRateLimiter));
 registerA2aDiscoveryRoutes(app, toolIntegrityKey);
 registerRugPullGuardRoutes(app, toolIntegrityKey);

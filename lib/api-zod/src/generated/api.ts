@@ -9,6 +9,72 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Drop-in daily pre-flight agent skill
+ */
+export const GetAgentSkillResponse = zod.unknown()
+
+
+/**
+ * @summary Canonically signed discovery manifest binding the exact skill bytes
+ */
+export const getAgentSkillsManifestResponseIssuerKidRegExp = new RegExp('^[a-f0-9]{64}$');
+export const getAgentSkillsManifestResponseSkillsItemDescriptionMax = 1024;
+
+export const getAgentSkillsManifestResponseSkillsItemSkillSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const getAgentSkillsManifestResponseSkillsItemContentBytesMax = 1048576;
+
+export const getAgentSkillsManifestResponseSkillsItemSupportedRuntimesMin = 6;
+export const getAgentSkillsManifestResponseSkillsItemSupportedRuntimesMax = 6;
+
+export const getAgentSkillsManifestResponseSkillsMax = 1;
+
+export const getAgentSkillsManifestResponsePayloadSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const getAgentSkillsManifestResponseSignatureEd25519RegExp = new RegExp('^[A-Za-z0-9_-]{86}$');
+
+
+export const GetAgentSkillsManifestResponse = zod.object({
+  "manifest_type": zod.enum(['agent_skills_discovery_v1']),
+  "schema_version": zod.enum(['1.0.0']),
+  "issuer": zod.enum(['bitcoinstratigraphy.com']),
+  "issuer_kid": zod.string().regex(getAgentSkillsManifestResponseIssuerKidRegExp),
+  "jwks_url": zod.enum(['https://bitcoinstratigraphy.com/.well-known/jwks.json']),
+  "issued_at": zod.coerce.date(),
+  "skills": zod.array(zod.object({
+  "name": zod.enum(['bitcoin-stratigraphy-security-grounding']),
+  "version": zod.enum(['1.0.0']),
+  "title": zod.enum(['BitcoinStratigraphy Daily Security Grounding']),
+  "description": zod.string().min(1).max(getAgentSkillsManifestResponseSkillsItemDescriptionMax),
+  "skill_url": zod.enum(['https://bitcoinstratigraphy.com/SKILL.md']),
+  "runbook_url": zod.enum(['https://bitcoinstratigraphy.com/grounding.md']),
+  "beacon_url": zod.enum(['https://bitcoinstratigraphy.com/api/v1/grounding/daily']),
+  "media_type": zod.enum(['text/markdown; charset=utf-8']),
+  "skill_sha256": zod.string().regex(getAgentSkillsManifestResponseSkillsItemSkillSha256RegExp),
+  "content_bytes": zod.int().min(1).max(getAgentSkillsManifestResponseSkillsItemContentBytesMax),
+  "supported_runtimes": zod.array(zod.enum(['claude-code', 'cursor', 'codex', 'openclaw', 'langgraph', 'mcp-client'])).min(getAgentSkillsManifestResponseSkillsItemSupportedRuntimesMin).max(getAgentSkillsManifestResponseSkillsItemSupportedRuntimesMax),
+  "guard_endpoints": zod.object({
+  "manifest_pin": zod.enum(['https://bitcoinstratigraphy.com/api/v1/guard/manifest/pin']),
+  "manifest_verify": zod.enum(['https://bitcoinstratigraphy.com/api/v1/guard/manifest/verify']),
+  "context_verify": zod.enum(['https://bitcoinstratigraphy.com/api/v1/guard/context/verify'])
+}),
+  "payment_rails": zod.object({
+  "l402": zod.object({
+  "enabled": zod.literal(true),
+  "protocol": zod.enum(['L402'])
+}),
+  "x402": zod.object({
+  "enabled": zod.boolean(),
+  "version": zod.literal(2),
+  "network": zod.enum(['eip155:8453', 'eip155:84532']),
+  "scheme": zod.enum(['exact'])
+})
+})
+})).min(1).max(getAgentSkillsManifestResponseSkillsMax),
+  "payload_sha256": zod.string().regex(getAgentSkillsManifestResponsePayloadSha256RegExp),
+  "signature_ed25519": zod.string().regex(getAgentSkillsManifestResponseSignatureEd25519RegExp)
+})
+
+
+/**
  * Stateless deterministic heuristic scan, not a guarantee that content is safe. No caller URLs are fetched and no submitted content or metadata is echoed. Identifiers are caller-supplied labels. Findings use UTF-16 offsets into the original content or individual metadata string; Base64 findings identify the encoded span. The bundle digest commits only the specified content hashes, not metadata. Verify signatures with an independently trusted canonical JWKS key and the bitcoin-stratigraphy/context-poisoning-guard/v1 domain prefix followed by a newline. Optional x402 v2 exact Base USDC payment gates validation and buffers the receipt until settlement succeeds. Default price is $0.005.
  * @summary Scan untrusted context and memory for poisoning with a zero-echo signed receipt
  */

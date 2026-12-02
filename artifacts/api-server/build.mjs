@@ -104,6 +104,11 @@ async function buildAll() {
     path.resolve(distDir, "public/.well-known"),
     { recursive: true },
   );
+  // Exactly the public skill bytes, shared with the frontend publication.
+  await cp(
+    path.resolve(artifactDir, "../bitcoin-stratigraphy-dashboard/public/SKILL.md"),
+    path.resolve(distDir, "public/SKILL.md"),
+  );
   // Copy only the two authored public manifests, never an arbitrary root folder.
   for (const filename of ["ai-plugin.json", "mcp-configuration.json"]) {
     await cp(

@@ -124,6 +124,14 @@ from = "/privacy/"
 to = "/privacy/index.html"
 
 [[services.production.rewrites]]
+from = "/grounding"
+to = "/grounding/index.html"
+
+[[services.production.rewrites]]
+from = "/grounding/"
+to = "/grounding/index.html"
+
+[[services.production.rewrites]]
 from = "/sandbox"
 to = "/sandbox/index.html"
 

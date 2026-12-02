@@ -229,6 +229,11 @@
   .fn-nav-link.fn-nav-audit:hover { background: hsl(36 96% 62%); }
 }
 
+/* Mobile pill row holds three choices; Grounding stays reachable via the footer. */
+@media (width < 768px) {
+  .fn-nav-link.fn-nav-grounding { display: none; }
+}
+
 @media (max-width: 767px) {
   .fn-grid, .fn-terms { grid-template-columns: 1fr; }
   .fn-ns { grid-template-columns: 1fr 1fr; }

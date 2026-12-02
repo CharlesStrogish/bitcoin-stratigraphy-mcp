@@ -1,6 +1,6 @@
 import { build } from "../artifacts/api-server/node_modules/esbuild/lib/main.js";
 import { createPublicKey, generateKeyPairSync } from "node:crypto";
-import { mkdtempSync, mkdirSync, cpSync, rmSync, symlinkSync } from "node:fs";
+import { mkdtempSync, mkdirSync, cpSync, rmSync, symlinkSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { root } from "./site-integrity.mjs";
@@ -32,6 +32,7 @@ export async function registerNavigationApi(app) {
         export { registerMcpServerCardRoute } from "./src/routes/mcp-server-card";
         export { registerSep2127DiscoveryRoutes } from "./src/routes/sep2127-discovery";
         export { registerA2aDiscoveryRoutes } from "./src/routes/a2a-discovery";
+        export { registerAgentSkillsRoutes } from "./src/routes/agent-skills";
         export { registerYieldCovenantRoute } from "./src/routes/yield-covenant";
         export { registerToolIntegrityRoute } from "./src/routes/tool-integrity";
         export { registerStratigraphyRoutes } from "./src/routes/stratigraphy";
@@ -78,6 +79,7 @@ export async function registerNavigationApi(app) {
       "/mcp/server-card",
       "/server-card",
       "/.well-known/agent-card.json",
+      "/.well-known/agent-skills.json",
       "/.well-known/covenant.json",
       "/.well-known/jwks.json",
       "/.well-known/integrity.json",
@@ -96,6 +98,7 @@ export async function registerNavigationApi(app) {
           if (allowed.has(route)) app.get(route, ...handlers);
       },
       head() {},
+      all() {},
       options() {},
       post() {},
       use() {},
@@ -108,6 +111,10 @@ export async function registerNavigationApi(app) {
     routes.registerSep2127DiscoveryRoutes(capture);
     const key = generateKeyPairSync("ed25519").privateKey;
     routes.registerA2aDiscoveryRoutes(capture, key);
+    routes.registerAgentSkillsRoutes(capture, key, {
+      readSkill: async () => readFileSync(path.join(root, "artifacts/bitcoin-stratigraphy-dashboard/public/SKILL.md")),
+      paymentRail: () => ({ enabled: false, network: "eip155:8453" }),
+    });
     routes.registerYieldCovenantRoute(capture, key);
     routes.registerToolIntegrityRoute(capture, routes.mcpToolDefinitions, key);
     routes.registerMcpDirectoryRoutes(capture);

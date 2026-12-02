@@ -41,7 +41,9 @@ import { FUNNEL_PAGES } from "./src/lib/funnel-seo";
 import DevelopersPage from "./src/pages/developers";
 import AuditCrawlerContent from "./src/pages/audit-content";
 import SandboxCrawlerContent from "./src/pages/sandbox-content";
+import GroundingCrawlerContent from "./src/pages/grounding-content";
 import { SANDBOX_DESCRIPTION, SANDBOX_TITLE, SANDBOX_URL, SANDBOX_SCHEMA } from "./src/lib/sandbox-seo";
+import { GROUNDING_DESCRIPTION, GROUNDING_TITLE, GROUNDING_URL } from "./src/lib/grounding-seo";
 import { AGENT_STRUCTURED_DATA, AgentDiscoveryContent } from "./src/lib/agent-seo";
 
 const routes = [
@@ -51,6 +53,12 @@ const routes = [
     title: SANDBOX_TITLE,
     description: SANDBOX_DESCRIPTION,
     url: SANDBOX_URL,
+  },
+  {
+    path: "grounding",
+    title: GROUNDING_TITLE,
+    description: GROUNDING_DESCRIPTION,
+    url: GROUNDING_URL,
   },
   {
     path: "privacy",
@@ -138,12 +146,14 @@ function pageHead(html: string, page: (typeof routes)[number]): string {
     /<link\b(?=[^>]*\brel="canonical")[^>]*>/,
     `<link rel="canonical" href="${page.url}" />`,
   );
-  if (page.path === "developers" || page.path === "audit" || page.path === "sandbox") {
+  if (page.path === "developers" || page.path === "audit" || page.path === "sandbox" || page.path === "grounding") {
     result = result.replace(
       /<script\b(?=[^>]*\bid="escrow-application-jsonld")[^>]*>[\s\S]*?<\/script>/g, "",
     );
     const content = renderToStaticMarkup(page.path === "developers"
       ? createElement(DevelopersPage, { base: "/" })
+      : page.path === "grounding"
+      ? createElement(GroundingCrawlerContent)
       : page.path === "sandbox"
       ? createElement(SandboxCrawlerContent)
       : createElement(AuditCrawlerContent));

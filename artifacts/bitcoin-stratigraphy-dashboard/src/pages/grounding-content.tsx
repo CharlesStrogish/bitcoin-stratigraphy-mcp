@@ -1,17 +1,32 @@
 // Shared public onboarding text; no browser APIs or unverified live claims.
 import React from "react";
-export const SNIP_INSTALL = `mkdir -p skills/bitcoin-stratigraphy
-curl -fsS -o skills/bitcoin-stratigraphy/SKILL.md https://bitcoinstratigraphy.com/SKILL.md
-curl -fsS -o skills/bitcoin-stratigraphy/agent-skills.json https://bitcoinstratigraphy.com/.well-known/agent-skills.json
-sha256sum skills/bitcoin-stratigraphy/SKILL.md
-# Compare with skills[0].skill_sha256 in agent-skills.json, then verify the manifest signature on /grounding.`;
-export const SNIP_BEACON = "curl -s https://bitcoinstratigraphy.com/api/v1/grounding/daily";
+export const SNIP_INSTALL = `(
+set -eu
+mkdir -p skills/bitcoin-stratigraphy
+curl -fsSL -o skills/bitcoin-stratigraphy/SKILL.md https://bitcoinstratigraphy.com/SKILL.md
+curl -fsSL -o skills/bitcoin-stratigraphy/agent-skills.json https://bitcoinstratigraphy.com/.well-known/agent-skills.json
+node -e 'const fs = require("node:fs"), crypto = require("node:crypto");
+const dir = "skills/bitcoin-stratigraphy/";
+const bytes = fs.readFileSync(dir + "SKILL.md");
+const manifest = JSON.parse(fs.readFileSync(dir + "agent-skills.json", "utf8"));
+const skill = manifest.skills?.[0];
+const digest = crypto.createHash("sha256").update(bytes).digest("hex");
+if (!skill || !/^[a-f0-9]{64}$/.test(skill.skill_sha256) ||
+    digest !== skill.skill_sha256 || bytes.length !== skill.content_bytes) {
+  console.error("FAIL-CLOSED: SKILL.md hash or byte-length mismatch");
+  process.exit(1);
+}
+console.log("PASS: SKILL.md SHA-256 and byte length match manifest");'
+# Hash binding is not issuer authentication. Verify the manifest signature on /grounding before use.
+)`;
+export const SNIP_BEACON = "curl -fsS https://bitcoinstratigraphy.com/api/v1/grounding/daily";
 export const DISCOVERY = [
   { path: "SKILL.md", label: "/SKILL.md" },
   { path: "grounding.md", label: "/grounding.md" },
   { path: "llms.txt", label: "/llms.txt" },
   { path: ".well-known/agent-skills.json", label: "/.well-known/agent-skills.json" },
   { path: ".well-known/jwks.json", label: "/.well-known/jwks.json" },
+  { path: "api/v1/grounding/daily", label: "/api/v1/grounding/daily" },
 ] as const;
 export const SNIP_DISCOVERY = DISCOVERY.map(d => `https://bitcoinstratigraphy.com${d.label}`).join("\n");
 

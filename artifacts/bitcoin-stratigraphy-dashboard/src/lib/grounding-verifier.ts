@@ -5,7 +5,7 @@ export { detectArtifactProtocol };
 export type { ArtifactProtocol };
 export type ArtifactVerificationResult = {
   valid: boolean; protocol: ArtifactProtocol | null; domainPrefix: string | null; issuerKid: string | null;
-  payloadHashValid: boolean; signatureValid: boolean; skillHashValid: boolean | null;
+  issuerKeyValid: boolean; payloadHashValid: boolean; signatureValid: boolean; skillHashValid: boolean | null;
   failureReason: string | null; summaryFields: Record<string, string | number | boolean | null>;
 };
 const encoder = new TextEncoder();
@@ -92,7 +92,7 @@ export async function verifySignedArtifactOffline({
 }: { artifactJson: unknown; jwks: unknown; rawSkillText?: string }): Promise<ArtifactVerificationResult> {
   const result: ArtifactVerificationResult = {
     valid: false, protocol: null, domainPrefix: null, issuerKid: null,
-    payloadHashValid: false, signatureValid: false, skillHashValid: null,
+    issuerKeyValid: false, payloadHashValid: false, signatureValid: false, skillHashValid: null,
     failureReason: null, summaryFields: {},
   };
   const fail = (reason: string) => ({ ...result, valid: false, failureReason: reason });
@@ -134,6 +134,7 @@ export async function verifySignedArtifactOffline({
     spki.set([0x30,0x2a,0x30,0x05,0x06,0x03,0x2b,0x65,0x70,0x03,0x21,0x00]);
     spki.set(rawKey, 12);
     if (await sha(spki) !== kid) return fail("Issuer kid does not match the supplied public key fingerprint");
+    result.issuerKeyValid = true;
     stage = "signature";
     const signature = decode(signature_ed25519, 64);
     const cryptoKey = await globalThis.crypto.subtle.importKey("jwk", key as JsonWebKey, { name: "Ed25519" }, false, ["verify"]);

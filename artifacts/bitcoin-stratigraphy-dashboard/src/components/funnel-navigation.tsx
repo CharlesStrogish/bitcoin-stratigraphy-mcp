@@ -5,7 +5,7 @@ const CHOICES = [
   { href: "/developers", label: "Developers", mobileLabel: "API", hint: "MCP integration" },
   { href: "/audit", label: "Enterprise Audit", mobileLabel: "Audit", hint: "Article 12 scan" },
   { href: "/sandbox", label: "Sandbox", mobileLabel: "Sandbox", hint: "Free signed receipt" },
-  { href: "/grounding", label: "Grounding", mobileLabel: "Ground", hint: "Daily beacon" },
+  { href: "/grounding", label: "Grounding", mobileLabel: "Grounding", hint: "Daily beacon" },
 ] as const;
 
 export default function FunnelNavigation() {

@@ -33,6 +33,7 @@ async function getText(path: string, signal: AbortSignal, json: boolean): Promis
   try {
     const res = await fetch(`${BASE}${path}`, {
       method: "GET",
+      cache: "no-store",
       signal,
       credentials: "same-origin",
       mode: "same-origin",
@@ -62,24 +63,6 @@ function utcToday(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-/** Describe payment rails without trusting shape: strings, booleans and flat scalars only. */
-function describeRails(v: unknown): string[] {
-  if (Array.isArray(v)) return v.map((x) => (isRec(x) ? describeRec(x) : scalar(x))).filter((x): x is string => !!x);
-  if (!isRec(v)) return [];
-  return Object.entries(v).map(([k, val]) => {
-    if (isRec(val)) return `${k}: ${describeRec(val) ?? "present"}`;
-    const s = scalar(val);
-    return s === null ? `${k}` : `${k}: ${s}`;
-  });
-}
-function describeRec(r: Rec): string | null {
-  const parts = Object.entries(r)
-    .map(([k, v]) => { const s = scalar(v); return s === null ? null : `${k}=${s}`; })
-    .filter((x): x is string => !!x)
-    .slice(0, 6);
-  return parts.length ? parts.join(" · ") : null;
-}
-
 function Badge({ tone, children, testId }: { tone: "ok" | "fail" | "warn" | "idle"; children: ReactNode; testId?: string }) {
   return <span className="gr-badge" data-tone={tone} data-testid={testId}>{children}</span>;
 }
@@ -96,6 +79,8 @@ export default function GroundingPage() {
   const [beaconRes, setBeaconRes] = useState<ArtifactVerificationResult | null>(null);
   const [skillsRes, setSkillsRes] = useState<ArtifactVerificationResult | null>(null);
   const [liveVerifyError, setLiveVerifyError] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(true);
+  const [lastVerified, setLastVerified] = useState<string | null>(null);
   const liveGen = useRef(0);
 
   const loadLive = useCallback(() => {
@@ -106,6 +91,8 @@ export default function GroundingPage() {
     setBeaconRes(null);
     setSkillsRes(null);
     setLiveVerifyError(null);
+    setRefreshing(true);
+    setLastVerified(null);
     (async () => {
       const [beacon, skills, skill, jwks] = await Promise.all([
         getText("api/v1/grounding/daily", ctrl.signal, true),
@@ -116,7 +103,7 @@ export default function GroundingPage() {
       window.clearTimeout(timer);
       if (gen !== liveGen.current) return;
       setLive({ beacon, skills, skill, jwks });
-      if (jwks.state !== "ok") return;
+      if (jwks.state !== "ok") { setRefreshing(false); return; }
       try {
         const [b, s] = await Promise.all([
           beacon.state === "ok" ? verifySignedArtifactOffline({ artifactJson: beacon.value, jwks: jwks.value }) : Promise.resolve(null),
@@ -127,8 +114,13 @@ export default function GroundingPage() {
         if (gen !== liveGen.current) return;
         setBeaconRes(b);
         setSkillsRes(s);
+        if (b?.valid && s?.valid && s.skillHashValid === true) {
+          setLastVerified(new Date().toISOString().slice(11, 19));
+        }
       } catch (e) {
         if (gen === liveGen.current) setLiveVerifyError(e instanceof Error ? e.message : "Verifier unavailable");
+      } finally {
+        if (gen === liveGen.current) setRefreshing(false);
       }
     })();
     return () => { ctrl.abort(); window.clearTimeout(timer); };
@@ -160,6 +152,7 @@ export default function GroundingPage() {
   const [result, setResult] = useState<ArtifactVerificationResult | null>(null);
   const [resultTrust, setResultTrust] = useState<"canonical" | "custom">("canonical");
   const [running, setRunning] = useState(false);
+  const [latencyMs, setLatencyMs] = useState<number | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const runGen = useRef(0);
 
@@ -170,28 +163,32 @@ export default function GroundingPage() {
     if (!rawSkillTouched.current && live.skill.state === "ok") setRawSkill(live.skill.value);
   }, [live.skill, live.jwks]);
 
-  const invalidate = () => { runGen.current += 1; setResult(null); setRunning(false); };
+  const invalidate = () => { runGen.current += 1; setResult(null); setRunning(false); setLatencyMs(null); };
   const editArtifact = (v: string) => { invalidate(); setNotice(null); setArtifact(v); };
 
   const canonicalJwks = live.jwks.state === "ok" ? live.jwks.value : null;
   const jwksForRun = useCustom ? customJwks : canonicalJwks;
 
-  const run = async () => {
+  const run = async (input = artifact) => {
     const gen = ++runGen.current;
     setResult(null);
     setNotice(null);
-    if (!artifact.trim()) { setNotice("Paste a signed JSON receipt or manifest first."); return; }
+    setLatencyMs(null);
+    setRunning(false);
+    if (!input.trim()) { setNotice("Paste a signed JSON receipt or manifest first."); return; }
     if (!jwksForRun || !jwksForRun.trim()) {
       setNotice(useCustom ? "Custom trust selected but no JWKS JSON was pasted." : "Canonical JWKS is unavailable. Retry the live fetch or supply a custom offline JWKS.");
       return;
     }
     setRunning(true);
     const trust = useCustom ? "custom" : "canonical";
+    const started = performance.now();
     try {
-      const r = await verifySignedArtifactOffline({ artifactJson: artifact, jwks: jwksForRun, rawSkillText: rawSkill });
+      const r = await verifySignedArtifactOffline({ artifactJson: input, jwks: jwksForRun, rawSkillText: rawSkill });
       if (gen !== runGen.current) return;
       setResult(r);
       setResultTrust(trust);
+      setLatencyMs(performance.now() - started);
     } catch (e) {
       if (gen !== runGen.current) return;
       setNotice(`Verifier error — fail-closed: ${e instanceof Error ? e.message : "unknown"}`);
@@ -202,15 +199,20 @@ export default function GroundingPage() {
 
   const loadBeacon = () => {
     if (live.beacon.state !== "ok") { setNotice("Live daily beacon is unavailable."); return; }
-    editArtifact(pretty(live.beacon.value));
+    const input = pretty(live.beacon.value);
+    editArtifact(input);
+    void run(input);
   };
   const loadSkills = () => {
     if (live.skills.state !== "ok") { setNotice("Live agent-skills manifest is unavailable."); return; }
-    editArtifact(pretty(live.skills.value));
+    const input = pretty(live.skills.value);
+    editArtifact(input);
+    void run(input);
   };
   const tamper = () => {
     let parsed: unknown;
-    try { parsed = JSON.parse(artifact); } catch { setNotice("Tamper test needs valid JSON in the receipt field."); return; }
+    const input = artifact.trim() ? artifact : live.beacon.state === "ok" ? live.beacon.value : "";
+    try { parsed = JSON.parse(input); } catch { setNotice("Tamper test needs valid JSON in the receipt field."); return; }
     if (!isRec(parsed)) { setNotice("Tamper test needs a JSON object."); return; }
     const candidates: unknown[] = [parsed];
     let flipped = false;
@@ -230,7 +232,9 @@ export default function GroundingPage() {
       if (!flipped) candidates.push(...Object.values(node).slice(0, 4096));
     }
     if (!flipped) { setNotice("No supported ASCII payload byte found to flip."); return; }
-    editArtifact(JSON.stringify(parsed, null, 2));
+    const changed = JSON.stringify(parsed, null, 2);
+    editArtifact(changed);
+    void run(changed);
     setNotice("Flipped one ASCII payload byte. Hashes and signature were left untouched — verification must now fail closed.");
   };
   const clearAll = () => {
@@ -259,13 +263,16 @@ export default function GroundingPage() {
   const activeCodes = policy ? strList(policy.active_finding_codes) : [];
   const contextCodes = policy ? strList(policy.context_finding_codes) : [];
   const guardEndpoints = verifiedBeacon && isRec(verifiedBeacon.guard_endpoints) ? verifiedBeacon.guard_endpoints : null;
-  const rails = guardEndpoints ? describeRails(guardEndpoints.payment_rails) : [];
+  const rails = guardEndpoints && isRec(guardEndpoints.payment_rails) ? guardEndpoints.payment_rails : null;
+  const x402 = rails && isRec(rails.x402) ? rails.x402 : null;
+  const l402 = rails && isRec(rails.l402) ? rails.l402 : null;
+  const paidRoutes = guardEndpoints
+    ? [["pin", "manifest/pin"], ["verify", "manifest/verify"], ["context_verify", "context/verify"]]
+      .filter(([key]) => str(guardEndpoints[key!])).map(([, route]) => route)
+    : [];
   const skill0 = verifiedSkills && Array.isArray(verifiedSkills.skills) && isRec(verifiedSkills.skills[0]) ? verifiedSkills.skills[0] : null;
   const skillBytes = num(skillsRes?.summaryFields.content_bytes) ?? (skill0 ? num(skill0.content_bytes) : null);
   const skillSha = sf(skillsRes, "skill_sha256") ?? (skill0 ? str(skill0.skill_sha256) : null);
-  const x402 = sf(skillsRes, "x402_enabled");
-  const x402Net = sf(skillsRes, "x402_network");
-  const l402 = sf(skillsRes, "l402_enabled");
 
   const unavailable = (slot: Slot<string>) => slot.state === "error" ? slot.reason : null;
   const verifierMissing = liveVerifyError !== null;
@@ -286,9 +293,12 @@ export default function GroundingPage() {
               </p>
             </div>
             <div className="header-actions">
-              <button type="button" className="control-button" onClick={loadLive} disabled={anyLoading} data-testid="button-retry-live">
-                <RefreshCw size={14} className={anyLoading ? "spin" : undefined} aria-hidden="true" /> {anyLoading ? "Fetching…" : "Re-fetch live data"}
-              </button>
+              <div className="gr-refresh" aria-live="polite">
+                <button type="button" className="control-button" onClick={loadLive} disabled={refreshing} data-testid="button-retry-live">
+                  <RefreshCw size={14} className={refreshing ? "spin" : undefined} aria-hidden="true" /> {refreshing ? "Fetching & verifying…" : "Re-fetch live data"}
+                </button>
+                {lastVerified && <span className="gr-freshness" data-testid="text-last-verified">Last verified {lastVerified} UTC</span>}
+              </div>
             </div>
           </div>
 
@@ -300,8 +310,8 @@ export default function GroundingPage() {
                 <>
                   <Badge tone="ok" testId="badge-beacon-verified"><ShieldCheck size={12} aria-hidden="true" /> VERIFIED IN BROWSER</Badge>
                   <dl>
-                    <div><dt>Issued</dt><dd>{issuedAt ?? "not provided"}</dd></div>
-                    <div><dt>Issuer kid</dt><dd data-testid="text-issuer-kid">{beaconRes?.issuerKid ?? "not provided"}</dd></div>
+                    <div className="gr-card-stacked"><dt>Issued (UTC)</dt><dd data-testid="text-issued" title={issuedAt ? `Local time: ${new Date(issuedAt).toLocaleString()}` : undefined}>{issuedAt ? `${issuedAt} UTC` : "not provided"}</dd></div>
+                    <div><dt>Issuer kid</dt><dd data-testid="text-issuer-kid" title={beaconRes?.issuerKid ?? undefined}>{beaconRes?.issuerKid ? truncHash(beaconRes.issuerKid) : "not provided"}</dd></div>
                   </dl>
                 </>
               ) : (
@@ -325,8 +335,8 @@ export default function GroundingPage() {
                   <div className="stat-value" data-testid="text-anchor-height">{height !== null ? height.toLocaleString("en-US") : "—"}</div>
                   <dl>
                     <div><dt>Block</dt><dd data-testid="text-anchor-hash" title={blockHash ?? undefined}>{blockHash ? truncHash(blockHash) : "not provided"}</dd></div>
-                    <div><dt>Beacon date</dt><dd data-testid="text-beacon-date">{beaconDate ?? "not provided"}</dd></div>
-                    <div><dt>Status</dt><dd data-testid="text-anchor-status">{anchorStatus ?? "not provided"}</dd></div>
+                    <div><dt>Beacon date (UTC)</dt><dd data-testid="text-beacon-date">{beaconDate ? `${beaconDate} UTC` : "not provided"}</dd></div>
+                    <div><dt>Status</dt><dd data-testid="text-anchor-status"><span className="gr-anchor-status" data-tone={degraded ? "warn" : "ok"}>{anchorStatus === "anchored" ? "Anchored" : anchorStatus === "degraded" ? "Degraded" : "not provided"}</span></dd></div>
                   </dl>
                   {stale && <Badge tone="warn" testId="badge-beacon-expired"><AlertTriangle size={12} aria-hidden="true" /> EXPIRED — NOT TODAY (UTC {utcToday()})</Badge>}
                   {degraded && <Badge tone="warn" testId="badge-anchor-degraded">DEGRADED ANCHOR</Badge>}
@@ -362,15 +372,15 @@ export default function GroundingPage() {
             {/* Rails */}
             <article className="stat-card stat-slate gr-card" data-testid="card-payment-rails">
               <div className="stat-label">Active payment rails</div>
-              {anyLoading ? <Skel /> : beaconVerified || skillsVerified ? (
+              {anyLoading ? <Skel /> : beaconVerified ? (
                 <dl>
-                  {skillsVerified && <div><dt>x402 v2 Base USDC</dt><dd data-testid="text-x402">{x402 ?? "not provided"}{x402Net ? ` · ${x402Net}` : ""}</dd></div>}
-                  {skillsVerified && <div><dt>L402 Lightning</dt><dd data-testid="text-l402">{l402 ?? "not provided"}</dd></div>}
-                  {rails.map((r, i) => <div key={i}><dt>Beacon rail</dt><dd data-testid={`text-rail-${i}`}>{r}</dd></div>)}
-                  <div><dt>Issuer kid</dt><dd>{beaconRes?.issuerKid ?? skillsRes?.issuerKid ?? "not provided"}</dd></div>
+                  <div className="gr-card-stacked"><dt>X402 v2 (Base USDC)</dt><dd data-testid="text-x402">{x402?.enabled === true ? `Active · ${str(x402.network)} · ${str(x402.scheme)}` : "Inactive"}</dd></div>
+                  <div className="gr-card-stacked"><dt>L402 (Lightning)</dt><dd data-testid="text-l402">{l402?.enabled === true ? `Active · ${str(l402.protocol)}` : "Inactive"}</dd></div>
+                  <div className="gr-card-stacked"><dt>Paid guard endpoints</dt><dd data-testid="text-guard-routes">{paidRoutes.length} routes ({paidRoutes.join(", ")})</dd></div>
+                  <div className="gr-card-stacked"><dt>Daily beacon</dt><dd>Free · public read-only</dd></div>
                 </dl>
               ) : (
-                <><Badge tone="idle">UNVERIFIED — HIDDEN</Badge><p className="gr-note">Rail availability is shown only from a verified beacon or manifest.</p></>
+                <><Badge tone="idle">UNVERIFIED — HIDDEN</Badge><p className="gr-note">Rail availability is shown only from a verified beacon.</p></>
               )}
             </article>
           </div>
@@ -381,7 +391,7 @@ export default function GroundingPage() {
           {/* Section 2 */}
           <section className="panel gr-sec" aria-labelledby="gr-preflight" data-testid="section-preflight">
             <div className="panel-heading"><div><div className="section-kicker">From the verified beacon</div><h2 id="gr-preflight">5-Step Pre-Flight Protocol &amp; Active Defense Matrix</h2></div>
-              <span className="row-indicator">{beaconDate ? `BEACON ${beaconDate}` : "AWAITING VERIFIED BEACON"}</span></div>
+              <span className="row-indicator">{beaconDate ? `BEACON ${beaconDate} UTC` : "AWAITING VERIFIED BEACON"}</span></div>
             <div className="gr-sec-body">
               {live.beacon.state === "loading" ? <Skel /> : !beaconVerified ? (
                 <div className="error-state" style={{ padding: "36px 12px" }}>
@@ -447,7 +457,7 @@ export default function GroundingPage() {
               <div className="gr-quick">
                 <button type="button" className="control-button" onClick={loadBeacon} disabled={live.beacon.state !== "ok"} data-testid="button-load-beacon"><Upload size={14} aria-hidden="true" /> Load Live Daily Beacon</button>
                 <button type="button" className="control-button" onClick={loadSkills} disabled={live.skills.state !== "ok"} data-testid="button-load-skills"><Upload size={14} aria-hidden="true" /> Load Live Agent-Skills Manifest</button>
-                <button type="button" className="control-button" onClick={tamper} disabled={!artifact.trim()} data-testid="button-tamper"><FlaskConical size={14} aria-hidden="true" /> Tamper Test (Flip 1 Byte)</button>
+                <button type="button" className="control-button" onClick={tamper} disabled={!artifact.trim() && live.beacon.state !== "ok"} data-testid="button-tamper"><FlaskConical size={14} aria-hidden="true" /> Tamper Test (Flip 1 Byte)</button>
                 <button type="button" className="control-button" onClick={clearAll} data-testid="button-clear"><X size={14} aria-hidden="true" /> Clear</button>
               </div>
 
@@ -471,7 +481,7 @@ export default function GroundingPage() {
                 </details>
               </div>
 
-              <button type="button" className="gr-primary" onClick={run} disabled={running || !artifact.trim()} data-testid="button-verify">
+              <button type="button" className="gr-primary" onClick={() => void run()} disabled={running || !artifact.trim()} data-testid="button-verify">
                 {running ? <Loader2 size={14} className="spin" aria-hidden="true" /> : <ShieldCheck size={14} aria-hidden="true" />} {running ? "Verifying…" : "Verify offline"}
               </button>
               {notice && <p className="gr-note" role="status" data-testid="text-verifier-notice">{notice}</p>}
@@ -486,10 +496,11 @@ export default function GroundingPage() {
                   <dl className="gr-rows">
                     <div><dt>Protocol</dt><dd data-testid="text-result-protocol">{result.protocol ?? "unsupported / undetected"}</dd></div>
                     <div><dt>Ed25519 domain prefix</dt><dd data-testid="text-result-domain">{result.domainPrefix !== null ? JSON.stringify(result.domainPrefix) : "—"}</dd></div>
-                    <div><dt>issuer_kid match</dt><dd data-testid="text-result-kid">{result.issuerKid ?? "—"}{result.issuerKid && result.signatureValid ? " · found in JWKS" : ""}</dd></div>
-                    <div><dt>payload_sha256</dt><dd data-testid="text-result-payload">{result.payloadHashValid ? "MATCH" : "MISMATCH / NOT CHECKED"}</dd></div>
-                    <div><dt>Ed25519 signature</dt><dd data-testid="text-result-signature">{result.signatureValid ? "VALID" : "INVALID / NOT CHECKED"}</dd></div>
-                    <div><dt>SKILL.md SHA-256</dt><dd data-testid="text-result-skill">{result.skillHashValid === null ? "not applicable" : result.skillHashValid ? "MATCH (hash + byte length)" : "MISMATCH"}</dd></div>
+                    <div><dt>issuer_kid match</dt><dd data-testid="text-result-kid" title={result.issuerKid ?? undefined}>{result.issuerKeyValid ? "PASS" : "FAIL / not checked"} · {resultTrust === "custom" ? "custom JWKS" : "pinned JWKS"}{result.issuerKid ? ` · ${truncHash(result.issuerKid)}` : ""}</dd></div>
+                    <div><dt>payload_sha256 integrity</dt><dd data-testid="text-result-payload">{result.payloadHashValid ? "PASS" : "FAIL / not checked"}</dd></div>
+                    <div><dt>Ed25519 signature</dt><dd data-testid="text-result-signature">{result.signatureValid ? "PASS" : "FAIL / not checked"}</dd></div>
+                    <div><dt>SKILL.md SHA-256 &amp; byte length</dt><dd data-testid="text-result-skill">{result.skillHashValid === null ? "N/A" : result.skillHashValid ? "PASS (hash + byte length)" : "FAIL"}</dd></div>
+                    <div><dt>Execution latency</dt><dd data-testid="text-result-latency">{latencyMs?.toFixed(1)} ms local WebCrypto</dd></div>
                     {result.failureReason && <div><dt>Failure reason</dt><dd data-testid="text-result-failure">{result.failureReason}</dd></div>}
                     {result.valid && Object.entries(result.summaryFields).map(([k, v]) => {
                       const s = scalar(v);

@@ -11,6 +11,13 @@
 .gr-card dl div { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; min-width: 0; }
 .gr-card dt { color: hsl(var(--muted-foreground)); font-family: var(--app-font-mono); font-size: 9px; text-transform: uppercase; letter-spacing: 0.06em; flex: none; }
 .gr-card dd { margin: 0; font-family: var(--app-font-mono); text-align: right; min-width: 0; overflow-wrap: anywhere; }
+.gr-card dl { gap: 9px; }
+.gr-card dl .gr-card-stacked { flex-direction: column; gap: 3px; }
+.gr-card .gr-card-stacked dd { text-align: left; line-height: 1.5; }
+.gr-refresh { display: grid; justify-items: end; gap: 7px; }
+.gr-freshness { font: 10px var(--app-font-mono); color: hsl(var(--muted-foreground)); }
+.gr-anchor-status { color: hsl(var(--chart-3)); }
+.gr-anchor-status[data-tone="warn"] { color: hsl(var(--primary)); }
 .gr-badge {
   display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; max-width: 100%;
   font: 600 9px var(--app-font-mono); letter-spacing: 0.08em; text-transform: uppercase;

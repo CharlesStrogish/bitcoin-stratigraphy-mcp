@@ -9,6 +9,7 @@ import { MCP_SERVER_INFO } from "./mcp-stateless";
 export const A2A_DISCOVERY_PATHS = [
   "/.well-known/agent-card.json",
   "/.well-known/jwks.json",
+  "/.well-known/agent.json",
 ] as const;
 
 export function isA2aDiscoveryPath(path: string): boolean {
@@ -52,9 +53,10 @@ export function buildA2aDiscovery(privateKey: KeyObject) {
     ],
   };
   const unsignedCard = {
-    name: "Bitcoin Stratigraphy",
+    name: "Bitcoin Stratigraphy Data Engine",
     description:
-      "Bitcoin L402 telemetry engine, OpenTimestamps notary, and tamper-evident AI audit hub for autonomous MCP swarms.",
+      "Fail-closed AI agent security guards, a 19-tool MCP platform, and a cryptographic Bitcoin grounding engine. Interfaces are MCP and documented REST, not an A2A task messaging service.",
+    url: CANONICAL_ORIGIN,
     version: MCP_SERVER_INFO.version,
     provider: { organization: "Bitcoin Stratigraphy", url: CANONICAL_ORIGIN },
     documentationUrl: canonicalUrl("/docs"),
@@ -65,13 +67,19 @@ export function buildA2aDiscovery(privateKey: KeyObject) {
           "https://modelcontextprotocol.io/specification/2025-11-25/basic/transports#streamable-http",
         protocolVersion: "1.0",
       },
+      {
+        url: canonicalUrl("/openapi.json"),
+        protocolBinding: "https://spec.openapis.org/oas/v3.1.0",
+        protocolVersion: "3.1.0",
+      },
     ],
     capabilities: {
       streaming: false,
       pushNotifications: false,
+      stateTransitionHistory: false,
       extendedAgentCard: false,
     },
-    defaultInputModes: ["application/json", "text/plain"],
+    defaultInputModes: ["application/json"],
     defaultOutputModes: ["application/json"],
     securitySchemes: {
       l402: {
@@ -81,17 +89,47 @@ export function buildA2aDiscovery(privateKey: KeyObject) {
             "Bitcoin Lightning L402 capability macaroon and payment preimage (Authorization: L402 <macaroon>:<preimage>).",
         },
       },
+      x402: {
+        httpAuthSecurityScheme: {
+          scheme: "x402",
+          description: "Base USDC HTTP 402 payments; exact public terms are published at " +
+            canonicalUrl("/.well-known/x402"),
+        },
+      },
+      nip98: {
+        httpAuthSecurityScheme: {
+          scheme: "Nostr",
+          description: "NIP-98 signed Nostr HTTP authentication where required by the live interface.",
+        },
+      },
     },
+    links: {
+      x402: canonicalUrl("/.well-known/x402"),
+      jwks: canonicalUrl("/.well-known/jwks.json"),
+      llms: canonicalUrl("/llms.txt"),
+      llmsFull: canonicalUrl("/llms-full.txt"),
+    },
+    clientPackages: [
+      { name: "bitcoin-stratigraphy-enterprise", version: "0.3.0",
+        url: "https://pypi.org/project/bitcoin-stratigraphy-enterprise/" },
+      { name: "bitcoin-stratigraphy-mcp-client", version: "0.1.0",
+        url: "https://pypi.org/project/bitcoin-stratigraphy-mcp-client/" },
+      { name: "@bitcoin-stratigraphy/sdk", version: "0.1.0",
+        url: "https://www.npmjs.com/package/@bitcoin-stratigraphy/sdk" },
+      { name: "@bitcoinstratigraphy/agent-yield", version: "0.4.0",
+        url: "https://www.npmjs.com/package/@bitcoinstratigraphy/agent-yield" },
+    ],
     skills: [
       {
         id: "bitcoin-state-grounding",
-        name: "Bitcoin state grounding",
+        name: "Bitcoin Stratigraphy & Groth16 Grounding",
         description:
           "Ground Bitcoin chain, fee and mempool state with proof.ground and stratigraphy telemetry.",
         tags: ["bitcoin", "telemetry", "grounding"],
         examples: [
           "Ground the current Bitcoin chain state using proof.ground.",
         ],
+        "x-endpoints": [canonicalUrl("/mcp"), canonicalUrl("/grounding")],
       },
       {
         id: "opentimestamps-notarization",
@@ -102,6 +140,7 @@ export function buildA2aDiscovery(privateKey: KeyObject) {
         examples: [
           "Notarize an audit digest with proof.notarize, then check its receipt with proof.verify.",
         ],
+        "x-endpoints": [canonicalUrl("/mcp")],
       },
       {
         id: "l402-capability-delegation",
@@ -112,6 +151,31 @@ export function buildA2aDiscovery(privateKey: KeyObject) {
         examples: [
           "Delegate a narrower L402 capability using proof.attenuate and audit the revocation snapshot.",
         ],
+        "x-endpoints": [canonicalUrl("/mcp")],
+      },
+      {
+        id: "context-rag-injection-guard",
+        name: "Context & RAG Injection Guard",
+        description: "Scan untrusted context for injection, memory poisoning and exfiltration triggers; return a signed, zero-echo receipt.",
+        tags: ["security", "rag", "context"],
+        examples: ["Verify untrusted retrieval context before ingestion."],
+        "x-endpoints": [canonicalUrl("/api/v1/guard/context/verify")],
+      },
+      {
+        id: "mcp-manifest-pin-guard",
+        name: "MCP Manifest Pin Guard",
+        description: "Pin an MCP tool manifest into a deterministic SHA-256 baseline with an Ed25519-signed receipt.",
+        tags: ["security", "mcp", "manifest"],
+        examples: ["Pin a tools/list response before approving execution."],
+        "x-endpoints": [canonicalUrl("/api/v1/guard/manifest/pin")],
+      },
+      {
+        id: "anti-rug-pull-manifest-verify",
+        name: "Anti-Rug-Pull Manifest Verify",
+        description: "Compare observed tools to a pinned baseline to detect schema tampering and privilege drift.",
+        tags: ["security", "mcp", "verification"],
+        examples: ["Verify the observed manifest against the previously pinned digest."],
+        "x-endpoints": [canonicalUrl("/api/v1/guard/manifest/verify")],
       },
     ],
   };

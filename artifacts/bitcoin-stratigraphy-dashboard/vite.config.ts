@@ -7,6 +7,7 @@ import { blogPlugin } from "./blog-plugin";
 import { redirectLegacyDomain } from "./domain-redirect.mjs";
 import { groundingDiscovery } from "./grounding-discovery.mjs";
 import { agentDiscoveryHeaders } from "./agent-discovery-headers.mjs";
+import { agentDiscoveryProxy } from "./agent-discovery-proxy.mjs";
 
 import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
 
@@ -61,18 +62,20 @@ export default defineConfig(({ command }) => {
               res.setHeader("Content-Type", "application/octet-stream");
             next();
           });
+          server.middlewares.use(agentDiscoveryHeaders);
+          server.middlewares.use(agentDiscoveryProxy());
           server.middlewares.use(redirectLegacyDomain);
           server.middlewares.use(
             groundingDiscovery(path.resolve(import.meta.dirname, "public")),
           );
-          server.middlewares.use(agentDiscoveryHeaders);
         },
         configurePreviewServer(server) {
+          server.middlewares.use(agentDiscoveryHeaders);
+          server.middlewares.use(agentDiscoveryProxy());
           server.middlewares.use(redirectLegacyDomain);
           server.middlewares.use(
             groundingDiscovery(path.resolve(import.meta.dirname, "dist/public")),
           );
-          server.middlewares.use(agentDiscoveryHeaders);
         },
       },
       react(),

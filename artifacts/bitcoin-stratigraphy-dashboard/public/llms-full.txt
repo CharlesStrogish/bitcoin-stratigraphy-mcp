@@ -8,6 +8,8 @@ Bitcoin Stratigraphy (canonical origin https://bitcoinstratigraphy.com) serves B
 
 - MCP endpoint (Streamable HTTP, JSON-RPC 2.0): https://bitcoinstratigraphy.com/mcp
 - MCP discovery manifest: https://bitcoinstratigraphy.com/.well-known/mcp.json
+- [x402 domain discovery](https://bitcoinstratigraphy.com/.well-known/x402): direct JSON payment terms and examples for all three paid guards.
+- [Signed Agent Card](https://bitcoinstratigraphy.com/.well-known/agent-card.json): live interfaces, guard skills, authentication and client packages; no A2A task service.
 - Concise guide: https://bitcoinstratigraphy.com/llms.txt
 - OpenAPI document: https://bitcoinstratigraphy.com/openapi.json
 - CISO due-diligence brief: https://bitcoinstratigraphy.com/api/v1/enterprise/due-diligence-brief

@@ -53,10 +53,10 @@ async function serve(t: TestContext) {
 
 test("A2A v1.0 card makes only honest MCP interface and capability claims", () => {
   const { agentCard: card, jwks } = buildA2aDiscovery(key);
-  assert.equal(card.name, "Bitcoin Stratigraphy");
+  assert.equal(card.name, "Bitcoin Stratigraphy Data Engine");
   assert.equal(
     card.description,
-    "Bitcoin L402 telemetry engine, OpenTimestamps notary, and tamper-evident AI audit hub for autonomous MCP swarms.",
+    "Fail-closed AI agent security guards, a 19-tool MCP platform, and a cryptographic Bitcoin grounding engine. Interfaces are MCP and documented REST, not an A2A task messaging service.",
   );
   assert.equal(card.version, RELEASE_VERSION);
   assert.match(
@@ -75,20 +75,26 @@ test("A2A v1.0 card makes only honest MCP interface and capability claims", () =
         "https://modelcontextprotocol.io/specification/2025-11-25/basic/transports#streamable-http",
       protocolVersion: "1.0",
     },
+    {
+      url: canonicalUrl("/openapi.json"),
+      protocolBinding: "https://spec.openapis.org/oas/v3.1.0",
+      protocolVersion: "3.1.0",
+    },
   ]);
   assert.deepEqual(card.capabilities, {
     streaming: false,
     pushNotifications: false,
+    stateTransitionHistory: false,
     extendedAgentCard: false,
   });
-  assert.deepEqual(card.defaultInputModes, ["application/json", "text/plain"]);
+  assert.deepEqual(card.defaultInputModes, ["application/json"]);
   assert.deepEqual(card.defaultOutputModes, ["application/json"]);
   assert.equal(card.securitySchemes.l402.httpAuthSecurityScheme.scheme, "L402");
   assert.equal(
     card.securitySchemes.l402.httpAuthSecurityScheme.description,
     "Bitcoin Lightning L402 capability macaroon and payment preimage (Authorization: L402 <macaroon>:<preimage>).",
   );
-  assert.equal("url" in card, false);
+  assert.equal(card.url, CANONICAL_ORIGIN);
   assert.equal("preferredTransport" in card, false);
   assert.deepEqual(
     card.skills.map((skill) => skill.id),
@@ -96,6 +102,9 @@ test("A2A v1.0 card makes only honest MCP interface and capability claims", () =
       "bitcoin-state-grounding",
       "opentimestamps-notarization",
       "l402-capability-delegation",
+      "context-rag-injection-guard",
+      "mcp-manifest-pin-guard",
+      "anti-rug-pull-manifest-verify",
     ],
   );
   for (const skill of card.skills) {
@@ -105,6 +114,7 @@ test("A2A v1.0 card makes only honest MCP interface and capability claims", () =
       "id",
       "name",
       "tags",
+      "x-endpoints",
     ]);
     for (const value of [
       skill.id,
@@ -154,7 +164,7 @@ test("A2A signing is deterministic and fails closed for non-private/non-Ed25519 
   );
   const first = buildA2aDiscovery(key);
   first.agentCard.skills.length = 0;
-  assert.equal(buildA2aDiscovery(key).agentCard.skills.length, 3);
+  assert.equal(buildA2aDiscovery(key).agentCard.skills.length, 6);
 });
 
 test("HTTP A2A detached JWS verifies with fetched public JWKS; field/header/signature tampering fails", async (t) => {
@@ -275,7 +285,7 @@ for (const [index, path] of A2A_DISCOVERY_PATHS.entries()) {
     assert.equal(
       body,
       JSON.stringify(
-        index === 0
+        index !== 1
           ? buildA2aDiscovery(key).agentCard
           : buildA2aDiscovery(key).jwks,
       ),
@@ -313,7 +323,7 @@ for (const [index, path] of A2A_DISCOVERY_PATHS.entries()) {
       common(normal);
       assert.equal(
         normal.headers.get("content-type"),
-        `${index === 0 ? "application/json" : "application/jwk-set+json"}; charset=utf-8`,
+        `${index !== 1 ? "application/json" : "application/jwk-set+json"}; charset=utf-8`,
       );
       assert.equal(
         normal.headers.get("content-length"),

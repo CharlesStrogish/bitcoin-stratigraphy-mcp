@@ -6,11 +6,13 @@ import TOML from "@iarna/toml";
 import { redirectLegacyDomain } from "./domain-redirect.mjs";
 import { groundingDiscovery } from "./grounding-discovery.mjs";
 import { agentDiscoveryHeaders } from "./agent-discovery-headers.mjs";
+import { agentDiscoveryProxy } from "./agent-discovery-proxy.mjs";
 
 const artifactDirectory = path.dirname(fileURLToPath(import.meta.url));
 
 export function createFrontendApp({
   publicDirectory = path.join(artifactDirectory, "dist/public"),
+  discoveryOrigin,
 } = {}) {
   const manifest = TOML.parse(readFileSync(
     path.join(artifactDirectory, ".replit-artifact/artifact.toml"), "utf8",
@@ -18,7 +20,6 @@ export function createFrontendApp({
   const production = manifest.services.find(({ name }) => name === "web").production;
   const app = express();
   app.disable("x-powered-by");
-  app.use(redirectLegacyDomain);
   app.use((req, res, next) => {
     for (const header of production.responseHeaders ?? []) {
       if (header.path === "/*" || header.path === req.path)
@@ -26,6 +27,9 @@ export function createFrontendApp({
     }
     next();
   });
+  app.use(agentDiscoveryHeaders);
+  app.use(agentDiscoveryProxy({ upstream: discoveryOrigin }));
+  app.use(redirectLegacyDomain);
   // These routes belong to separate artifact services, never to the SPA.
   app.use((req, res, next) => {
     if (/^\/(?:api|mcp|invoice|agent-api)(?:\/|$)/.test(req.path)) {
@@ -40,7 +44,6 @@ export function createFrontendApp({
     next();
   });
   app.use(groundingDiscovery(publicDirectory));
-  app.use(agentDiscoveryHeaders);
   // Static publication owns its subtree, including directory redirects and real
   // 404s. Future Markdown posts never need per-slug rewrites or SPA changes.
   app.use("/blog", express.static(path.join(publicDirectory, "blog"), {

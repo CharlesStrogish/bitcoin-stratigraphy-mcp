@@ -103,6 +103,44 @@ export function guardFacilitatorConfig(
         : undefined;
 }
 
+/** Shared route metadata: discovery and payment middleware consume identical terms. */
+export function guardPaymentRoutes(
+  config: Extract<GuardPaymentConfig, { enabled: true }>,
+) {
+  return Object.fromEntries(
+    (["pin", "verify"] as const).map((mode) => [
+      `POST /${mode}`,
+      {
+        accepts: {
+          scheme: "exact",
+          network: config.network,
+          payTo: config.payTo,
+          price: mode === "pin" ? config.pinPrice : config.verifyPrice,
+        },
+        description: guardDescriptions[mode],
+        mimeType: "application/json",
+        extensions: guardDiscovery(mode),
+      },
+    ]),
+  );
+}
+
+export function contextGuardPaymentRoutes(
+  config: Extract<GuardPaymentConfig, { enabled: true }>,
+  env: Environment = process.env,
+) {
+  return {
+    "POST /verify": {
+      accepts: {
+        scheme: "exact", network: config.network, payTo: config.payTo,
+        price: price(env.X402_GUARD_CONTEXT_PRICE, "X402_GUARD_CONTEXT_PRICE"),
+      },
+      description: contextGuardDescription, mimeType: "application/json",
+      extensions: contextGuardDiscovery(),
+    },
+  };
+}
+
 /** Mounted after wire-body/rate limits and before strict guard input validation.
  * The official middleware buffers the handler response until settlement succeeds;
  * a rejected settlement discards the signed receipt rather than releasing it.
@@ -159,22 +197,7 @@ export function createGuardPaymentMiddleware(
     });
   // req.path is router-local; the SDK resource URL still uses req.originalUrl.
   const middleware = paymentMiddleware(
-    Object.fromEntries(
-      (["pin", "verify"] as const).map((mode) => [
-        `POST /${mode}`,
-        {
-          accepts: {
-            scheme: "exact",
-            network: config.network,
-            payTo: config.payTo,
-            price: mode === "pin" ? config.pinPrice : config.verifyPrice,
-          },
-          description: guardDescriptions[mode],
-          mimeType: "application/json",
-          extensions: guardDiscovery(mode),
-        },
-      ]),
-    ),
+    guardPaymentRoutes(config),
     server,
   );
   return (req, res, next) => {
@@ -201,7 +224,7 @@ export function createContextGuardPaymentMiddleware(
 ): RequestHandler {
   const config = parseGuardPaymentConfig(env);
   if (!config.enabled) return (_req, _res, next) => next();
-  const contextPrice = price(env.X402_GUARD_CONTEXT_PRICE, "X402_GUARD_CONTEXT_PRICE");
+  const routes = contextGuardPaymentRoutes(config, env);
   const facilitatorConfig = guardFacilitatorConfig(config);
   if (!facilitatorConfig) {
     return (_req, res) => {
@@ -221,13 +244,7 @@ export function createContextGuardPaymentMiddleware(
       recovered: true,
       result: { success: false, errorReason: "facilitator_settlement_unconfirmed", transaction: "", network: config.network },
     }));
-  const middleware = paymentMiddleware({
-    "POST /verify": {
-      accepts: { scheme: "exact", network: config.network, payTo: config.payTo, price: contextPrice },
-      description: contextGuardDescription, mimeType: "application/json",
-      extensions: contextGuardDiscovery(),
-    },
-  }, server);
+  const middleware = paymentMiddleware(routes, server);
   return (req, res, next) => {
     // The SDK adds "private" after settlement. Retain this route's stricter
     // exact no-store contract for both successful and failed payment responses.

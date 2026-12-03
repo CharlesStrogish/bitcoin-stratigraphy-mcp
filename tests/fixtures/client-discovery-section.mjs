@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 
-// The only newly authorized section excluded from historical byte pins.
+// Only exact, authorized discovery additions are excluded from historical byte pins.
 // Match exact text once, then continue checking every original byte unchanged.
 const section = `## Published client packages
 
@@ -15,5 +15,8 @@ All four client packages are live on public registries (PyPI and npm).
 
 export function withoutPublishedClientSection(text) {
   assert.equal(text.split(section).length - 1, 1, "retain exactly the approved SDK registry addition");
-  return text.replace(section, "");
+  const pointers = "- [x402 domain discovery](https://bitcoinstratigraphy.com/.well-known/x402): direct JSON payment terms and examples for all three paid guards.\n" +
+    "- [Signed Agent Card](https://bitcoinstratigraphy.com/.well-known/agent-card.json): live interfaces, guard skills, authentication and client packages; no A2A task service.\n\n";
+  assert.equal(text.split(pointers).length - 1, 1, "retain exactly the approved direct JSON discovery pointers");
+  return text.replace(section, "").replace(pointers, "");
 }

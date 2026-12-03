@@ -12,6 +12,7 @@ export function registerA2aDiscoveryRoutes(
   const { agentCard, jwks } = buildA2aDiscovery(integrityKey);
   for (const [path, document, mediaType] of [
     [A2A_DISCOVERY_PATHS[0], agentCard, "application/json"],
+    [A2A_DISCOVERY_PATHS[2], agentCard, "application/json"],
     [A2A_DISCOVERY_PATHS[1], jwks, "application/jwk-set+json"],
   ] as const) {
     const body = JSON.stringify(document);
@@ -20,8 +21,11 @@ export function registerA2aDiscoveryRoutes(
       res.set({
         "Content-Type": `${mediaType}; charset=utf-8`,
         "Cache-Control": "public, max-age=3600",
+        "Access-Control-Allow-Origin": "*",
+        "X-Content-Type-Options": "nosniff",
         ETag: etag,
       });
+      res.removeHeader("Access-Control-Allow-Credentials");
       if (
         req
           .get("If-None-Match")

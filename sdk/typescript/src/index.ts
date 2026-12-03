@@ -5,6 +5,7 @@ import { verifyHandshake, type VerifiedHandshake } from "./trust.js";
 import { NotaryClient, persistProof, type HandshakeOptions } from "./notary.js";
 export * from "./trust.js";
 export * from "./notary.js";
+export * from "./grounding.js";
 export type SubscriptionTier = "1-day" | "30-day";
 export type AgentTier = "STANDARD" | "VIP" | "SWARM";
 export type SettlementAsset = "btc-lightning" | "l-btc" | "taproot-assets";

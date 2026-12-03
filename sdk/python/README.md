@@ -1,5 +1,41 @@
 # Bitcoin Stratigraphy: MCP Client SDK
 
+## Session grounding Quickstart
+
+```python
+from bitcoin_stratigraphy_enterprise import ground_session
+session = ground_session(verify_skill=True)
+receipt = session.verify_context({"source_id": "rag", "items": [{"id": "chunk-1", "source_type": "rag_chunk", "content": "Quarterly revenue increased."}]}, raise_on_blocked=True)
+```
+
+The default origin is https://bitcoinstratigraphy.com
+and only its configured `/.well-known/jwks.json` is fetched for trust.
+No artifact's `jwks_url` is followed. Supply independently provisioned `jwks`
+to pin trust without network discovery. Degraded anchors fail unless
+`allow_degraded_anchor=True`. Signed integrity and anchor status are checked,
+not present-day freshness, Bitcoin header inclusion, or guaranteed detection
+of all injections; apply your own beacon and block-age policy.
+
+Standalone `pin_manifest(input, ...)`, `verify_manifest(input, ...)` and
+`verify_context(input, ...)` share `base_url`, `jwks`, `payment_signer`,
+`transport`, `timeout=15.0` and `raise_on_blocked=False` keyword options.
+Session methods retain a private JWKS snapshot and accept `raise_on_blocked`.
+They return verified receipt dictionaries, never the unsigned HTTP envelope.
+Check `allow_execution` / `allow_ingestion` before acting or opt into raising.
+`verify_signed_artifact_offline(artifact, jwks, raw_skill_text=None)` is pure
+and returns a receipt dictionary or raises `GroundingVerificationError`.
+Exact UTF-8 text or bytes bind the skills manifest's SHA-256 and byte length.
+
+`PaymentRequiredError` exposes `.challenge`, `.raw_header`, and `.response`.
+An explicit synchronous `payment_signer(challenge, raw_header, response)`
+returns a `PAYMENT-SIGNATURE` string; the SDK retries the identical body once.
+Decoded, unsigned `PAYMENT-RESPONSE` metadata is `.payment_response`, an
+attribute outside the signed dictionary. The SDK never funds or signs payments.
+For testing, `transport(method, url, *, headers, body, timeout)` returns
+`GroundingResponse(status, headers, body)` with a bytes body. Standard-library
+HTTP disables redirects and bounds responses; each request has its own timeout.
+Existing clients, CLI commands and optional frameworks are unchanged.
+
 ## Install from PyPI
 
 ```bash

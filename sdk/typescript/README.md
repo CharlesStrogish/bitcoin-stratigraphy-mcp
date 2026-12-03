@@ -1,5 +1,41 @@
 # Bitcoin Stratigraphy TypeScript SDK
 
+## Session grounding Quickstart
+
+```ts
+import { groundSession } from "@bitcoin-stratigraphy/sdk";
+const session = await groundSession({ verifySkill: true });
+const receipt = await session.verifyContext({ source_id: "rag", items: [{ id: "chunk-1", source_type: "rag_chunk", content: "Quarterly revenue increased." }] }, { throwOnBlocked: true });
+```
+
+Requires Node 18+ with native fetch. The default origin is
+https://bitcoinstratigraphy.com
+and JWKS is fetched only from that configured origin's canonical
+`/.well-known/jwks.json`, never from signed or unsigned artifact URLs.
+Supply independently provisioned `jwks` to pin trust without network discovery.
+`groundSession` rejects degraded anchors unless `allowDegradedAnchor: true`.
+This checks signed integrity and anchor status, not present-day freshness,
+Bitcoin header inclusion, or guaranteed detection of every injection.
+Apply your own beacon and block-age policy.
+
+`pinManifest(input, options)`, `verifyManifest(input, options)` and
+`verifyContext(input, options)` are also standalone exports. Session methods
+reuse a detached, frozen JWKS snapshot. They return the **signed receipt**,
+not the unsigned HTTP envelope. Check `allow_execution` / `allow_ingestion`
+before acting; verification helpers support `{ throwOnBlocked: true }`.
+`verifySignedArtifactOffline({ artifact, jwks, rawSkillText? })` is pure,
+throws `GroundingVerificationError` on failure, and returns the verified artifact.
+`rawSkillText` accepts exact UTF-8 text or bytes for skills-manifest hash/length binding.
+
+Paid guards throw `PaymentRequiredError` with `.challenge`, `.rawHeader` and
+`.response` unless `paymentSigner(challenge, rawHeader, response)` is configured.
+This caller-approved callback returns a `PAYMENT-SIGNATURE` header string;
+the SDK retries the exact body **once**, verifies the receipt, and exposes
+decoded unsigned transport metadata as the non-enumerable `.paymentResponse`.
+It never signs or funds payments itself. Default `timeoutMs` is 15000 per
+request; `baseUrl` and `fetchImpl` support private deployments and local tests.
+Existing wallet clients and CLI behavior are unchanged.
+
 ## Verified, digest-only notarization in five lines
 
 Use an ESM Node application with your existing funded-wallet `payInvoice`,

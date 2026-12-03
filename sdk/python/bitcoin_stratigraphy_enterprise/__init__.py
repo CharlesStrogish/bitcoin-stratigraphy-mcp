@@ -11,6 +11,15 @@ from importlib import import_module
 __version__ = "0.2.0"
 
 _EXPORTS = {
+    "GroundingVerificationError": ("grounding", "GroundingVerificationError"),
+    "PaymentRequiredError": ("grounding", "PaymentRequiredError"),
+    "GroundedSession": ("grounding", "GroundedSession"),
+    "GroundingResponse": ("grounding", "GroundingResponse"),
+    "verify_signed_artifact_offline": ("grounding", "verify_signed_artifact_offline"),
+    "ground_session": ("grounding", "ground_session"),
+    "pin_manifest": ("grounding", "pin_manifest"),
+    "verify_manifest": ("grounding", "verify_manifest"),
+    "verify_context": ("grounding", "verify_context"),
     "BitcoinStratigraphyClient": ("client", "BitcoinStratigraphyClient"),
     "CovenantViolationError": ("trust", "CovenantViolationError"),
     "IntegrityViolationError": ("trust", "IntegrityViolationError"),

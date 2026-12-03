@@ -33,6 +33,23 @@ Data is provided AS IS and without warranty. To the fullest extent permitted by 
 - [Python SDK/client source](https://bitcoinstratigraphy.com/cookbooks/l402_client.py): HTTPX-based remote JSON-RPC client with bounded, explicit L402 Lightning payment callbacks. It never pays automatically.
 - [MCP discovery manifest](https://bitcoinstratigraphy.com/.well-known/mcp.json): direct documentation and SDK links.
 
+## Published client packages and x402 guard discovery
+
+All four client packages are live on public registries (PyPI and npm).
+
+- bitcoin-stratigraphy-enterprise — PyPI 0.3.0: https://pypi.org/project/bitcoin-stratigraphy-enterprise/ — `pip install bitcoin-stratigraphy-enterprise`.
+- bitcoin-stratigraphy-mcp-client — PyPI 0.1.0: https://pypi.org/project/bitcoin-stratigraphy-mcp-client/ — `pip install bitcoin-stratigraphy-mcp-client`.
+- @bitcoin-stratigraphy/sdk — npm 0.1.0: https://www.npmjs.com/package/@bitcoin-stratigraphy/sdk — `npm install @bitcoin-stratigraphy/sdk`; REST root and `@bitcoin-stratigraphy/sdk/mcp` entrypoints.
+- @bitcoinstratigraphy/agent-yield — npm 0.4.0: https://www.npmjs.com/package/@bitcoinstratigraphy/agent-yield — `npm install @bitcoinstratigraphy/agent-yield`.
+
+The three separate REST guard routes accept POST JSON and advertise x402 v2 Base USDC discovery at $0.005 per call:
+
+- https://bitcoinstratigraphy.com/api/v1/guard/context/verify
+- https://bitcoinstratigraphy.com/api/v1/guard/manifest/pin
+- https://bitcoinstratigraphy.com/api/v1/guard/manifest/verify
+
+Read each HTTP 402 `PAYMENT-REQUIRED` Bazaar input example and the OpenAPI request schema before a caller-authorized payment. Examples are documentation, not signed authorization or payment receipts. OpenAPI combines `https://bitcoinstratigraphy.com/api` with `/v1/guard/...`; do not duplicate or drop `/api`.
+
 ## Install and connect
 
 Hosted agents connect any MCP Streamable HTTP client to https://bitcoinstratigraphy.com/mcp; tool discovery needs no wallet credential. To run the self-hosted engine:

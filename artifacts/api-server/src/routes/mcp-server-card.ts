@@ -10,6 +10,7 @@ import { STRATIGRAPHY_TOOL_DESCRIPTIONS } from "../lib/stratigraphy-tool-descrip
 import { AUDIT_TRAJECTORY_DESCRIPTION } from "../lib/workflow-audit";
 import { MCP_NATIVE_PROMPTS, MCP_NATIVE_RESOURCES } from "../lib/mcp-native-discovery";
 import { paymentEscrowToolDefinition } from "../lib/payment-escrow-tool";
+import { clearingToolDefinitions } from "./clearing";
 
 export const MCP_RELEASE_VERSION = RELEASE_VERSION;
 export const MCP_RELEASE_DESCRIPTION =
@@ -253,6 +254,9 @@ export const registryServerCard = {
   capabilities: {
     ...mcpServerCard.capabilities,
     toolCount: mcpServerCard.capabilities.tools.length,
+    // Preserve the legacy core-card contract; expose full capacity separately.
+    platformToolCount: mcpServerCard.capabilities.tools.length + clearingToolDefinitions.length,
+    optionalTools: clearingToolDefinitions,
   },
 } as const;
 

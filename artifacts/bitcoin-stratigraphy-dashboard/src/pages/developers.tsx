@@ -105,8 +105,7 @@ export default function DevelopersPage({ base = import.meta.env.BASE_URL, prepai
               <a href="https://pypi.org/project/bitcoin-stratigraphy-enterprise/">Enterprise 0.3.0</a>,{" "}
               <a href="https://www.npmjs.com/package/@bitcoinstratigraphy/agent-yield">agent-yield 0.4.0</a>, and{" "}
               <a href="https://www.npmjs.com/package/@bitcoin-stratigraphy/sdk">TypeScript SDK 0.1.0</a>.
-              {" "}All three ship via GitHub Actions OIDC Trusted Publishing: zero long-lived
-              registry tokens, with cryptographic build provenance attestations.
+              {" "}Three registry packages (bitcoin-stratigraphy-enterprise, bitcoin-stratigraphy-mcp-client, and @bitcoinstratigraphy/agent-yield) ship via GitHub Actions OIDC Trusted Publishing with cryptographic build provenance attestations; @bitcoin-stratigraphy/sdk ships under 2FA-locked npm publishing with zero long-lived registry tokens.
               {" "}All four client packages are live on public registries (PyPI and npm).
             </p>
             <h3 className="fn-h3">Self-host the MCP server</h3>

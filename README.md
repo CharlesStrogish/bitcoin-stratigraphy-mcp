@@ -427,9 +427,8 @@ For async NIP-98 transport and framework adapters, install the separate
 pip install bitcoin-stratigraphy-mcp-client
 ```
 
-Both Python packages and `@bitcoinstratigraphy/agent-yield` ship via GitHub Actions
-OIDC Trusted Publishing: zero long-lived registry tokens, with cryptographic build
-provenance attestations. Legacy cookbook imports and CLI paths remain compatible.
+Three registry packages (bitcoin-stratigraphy-enterprise, bitcoin-stratigraphy-mcp-client, and @bitcoinstratigraphy/agent-yield) ship via GitHub Actions OIDC Trusted Publishing with cryptographic build provenance attestations; @bitcoin-stratigraphy/sdk ships under 2FA-locked npm publishing with zero long-lived registry tokens.
+Legacy cookbook imports and CLI paths remain compatible.
 
 Open **`/simulator`** on the dashboard for the **Enterprise Swarm Control Room**:
 50 synthetic agents stream 1,000 traces into a real, salted SHA-256 Merkle tree.

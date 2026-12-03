@@ -5044,6 +5044,9 @@ test("serves the public MCP discovery manifest with wildcard CORS and no payment
     mcpDiscoveryManifest.mcp.capabilities.tools.count,
     mcpServerCard.capabilities.tools.length,
   );
+  assert.equal(mcpDiscoveryManifest.mcp.capabilities.tools.platform_count, 19);
+  assert.deepEqual(mcpDiscoveryManifest.mcp.capabilities.tools.optional_tools,
+    ["clearing.create_contract", "clearing.settle_contract"]);
   assert.deepEqual(
     mcpDiscoveryManifest.mcp.capabilities.tools.namespaces,
     Object.keys(MCP_TOOL_GROUPS),

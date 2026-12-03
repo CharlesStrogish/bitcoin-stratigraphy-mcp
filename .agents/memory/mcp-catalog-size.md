@@ -31,6 +31,16 @@ Public directory handshakes may advertise the full 19-tool capacity, but must
 identify unmounted extensions as disabled and distinguish enabled execution
 from capacity. Public discovery must never mount clearing or authorize a call.
 
+For metadata-only work, advertise expanded capacity additively; do not replace
+legacy core-card arrays or reinterpret their existing count as full capacity.
+
+**Why:** The user requires discovery improvements without changing existing
+request/response schemas or the canonical execution catalog.
+
+**How to apply:** Retain the original catalog and separately describe optional
+extensions and full platform capacity. Do not assign flat core-call pricing to
+contract-funded clearing tools.
+
 **Why:** The user requested unauthenticated directory indexing of all 19 tools
 while restricting changes to HTTP routing and preserving all execution gates.
 

@@ -38,7 +38,7 @@ test("hosted MCP quickstart precedes the published wrapper without promising unp
     assert.ok(readme.includes(`pip install ${name}`));
     assert.ok(readme.includes(`https://pypi.org/project/${name}/`));
   }
-  assert.match(readme, /OIDC Trusted Publishing: zero long-lived registry tokens, with cryptographic build\s+provenance attestations/);
+  assert.ok(readme.includes("Three registry packages (bitcoin-stratigraphy-enterprise, bitcoin-stratigraphy-mcp-client, and @bitcoinstratigraphy/agent-yield) ship via GitHub Actions OIDC Trusted Publishing with cryptographic build provenance attestations; @bitcoin-stratigraphy/sdk ships under 2FA-locked npm publishing with zero long-lived registry tokens."));
   assert.match(install, /paid calls still require authorized\s+L402 settlement/);
   assert.match(install, /serverPublicKey: independentlyTrustedServerPublicKeyPem/);
 });

@@ -75,7 +75,7 @@ for (const route of ["/docs", "/cookbooks"]) {
     }
     assert.match(html, /npm 0\.4\.0/);
     assert.match(html, /GitHub Actions OIDC Trusted Publishing/);
-    assert.match(html, /zero long-lived registry tokens, with cryptographic build provenance attestations/);
+    assert.ok(html.includes("Three registry packages (bitcoin-stratigraphy-enterprise, bitcoin-stratigraphy-mcp-client, and @bitcoinstratigraphy/agent-yield) ship via GitHub Actions OIDC Trusted Publishing with cryptographic build provenance attestations; @bitcoin-stratigraphy/sdk ships under 2FA-locked npm publishing with zero long-lived registry tokens."));
     assert.ok(html.includes("All four client packages are live on public registries (PyPI and npm)."));
     assert.match(html, /npm 0\.1\.0/);
     assert.match(html, /PyPI 0\.3\.0/);

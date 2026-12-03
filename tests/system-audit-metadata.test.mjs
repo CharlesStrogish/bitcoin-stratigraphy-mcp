@@ -142,11 +142,11 @@ test("security attestation is public, prerendered and interlinked without changi
   assert.ok(!whitepaper.includes('id="security-article-jsonld"'));
 });
 
-test("registry publisher attribution preserves existing release and 16-tool metadata", () => {
+test("registry publisher attribution preserves the release and advertises 19-tool capacity", () => {
   const registry = JSON.parse(load("glama.json"));
   assert.equal(registry.publisher, origin);
   assert.equal(registry.website, origin + "/");
-  assert.equal(registry.toolCount, 16);
+  assert.equal(registry.toolCount, 19);
   assert.equal(registry.version, JSON.parse(load("package.json")).version);
   assert.equal(JSON.parse(load("mcp.json")).mcpServers["bitcoin-stratigraphy"].url, origin + "/mcp");
   assert.equal(JSON.parse(load("mcp.json")).url, origin);

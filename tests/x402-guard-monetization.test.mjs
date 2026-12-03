@@ -299,6 +299,15 @@ for (const mode of ["pin", "verify"]) {
       assert.equal(validated.valid, true, JSON.stringify(validated.errors));
       assert.equal(bazaar.info.input.method, "POST");
       assert.ok(bazaar.info.input.body.server_id);
+      // Validate exactly what the HTTP 402 header advertises, not a replacement
+      // fixture. A local unfunded host exercises the real request validator.
+      const validatorHost = await guardApp(t);
+      const exampleResponse = await post(validatorHost, mode, bazaar.info.input.body);
+      assert.equal(exampleResponse.status, 200, await exampleResponse.clone().text());
+      if (mode === "pin") {
+        assert.equal(typeof bazaar.info.input.body.tools[0].name, "string");
+        assert.equal(typeof bazaar.info.input.body.tools[0].inputSchema, "object");
+      }
       assert.ok(bazaar.info.output.example.receipt.signature_ed25519);
       assert.ok(
         Object.keys(bazaar.schema.properties.input.properties.body.properties)

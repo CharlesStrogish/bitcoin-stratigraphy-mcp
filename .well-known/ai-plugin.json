@@ -29,6 +29,17 @@
     "openapi_url": "https://bitcoinstratigraphy.com/openapi.json",
     "llms_url": "https://bitcoinstratigraphy.com/.well-known/llms.txt",
     "tool_count": 19,
+    "client_packages": [
+      {"name": "bitcoin-stratigraphy-enterprise", "version": "0.3.0", "registry_url": "https://pypi.org/project/bitcoin-stratigraphy-enterprise/", "install": "pip install bitcoin-stratigraphy-enterprise"},
+      {"name": "bitcoin-stratigraphy-mcp-client", "version": "0.1.0", "registry_url": "https://pypi.org/project/bitcoin-stratigraphy-mcp-client/", "install": "pip install bitcoin-stratigraphy-mcp-client"},
+      {"name": "@bitcoin-stratigraphy/sdk", "version": "0.1.0", "registry_url": "https://www.npmjs.com/package/@bitcoin-stratigraphy/sdk", "install": "npm install @bitcoin-stratigraphy/sdk"},
+      {"name": "@bitcoinstratigraphy/agent-yield", "version": "0.4.0", "registry_url": "https://www.npmjs.com/package/@bitcoinstratigraphy/agent-yield", "install": "npm install @bitcoinstratigraphy/agent-yield"}
+    ],
+    "guard_routes": [
+      {"method": "POST", "url": "https://bitcoinstratigraphy.com/api/v1/guard/context/verify"},
+      {"method": "POST", "url": "https://bitcoinstratigraphy.com/api/v1/guard/manifest/pin"},
+      {"method": "POST", "url": "https://bitcoinstratigraphy.com/api/v1/guard/manifest/verify"}
+    ],
     "catalog_scope": "Full capacity; call tools/list to discover host-enabled tools and current schemas.",
     "payments": {
       "l402": {

@@ -10,6 +10,7 @@ import { tsImport } from "tsx/esm/api";
 import express from "../artifacts/api-server/node_modules/express/index.js";
 import { parse as yaml } from "../artifacts/api-server/node_modules/yaml/dist/index.js";
 import { createFrontendApp } from "../artifacts/bitcoin-stratigraphy-dashboard/server.mjs";
+import { withoutPublishedClientSection } from "./fixtures/client-discovery-section.mjs";
 import { inspectMarkdown } from "../scripts/site-integrity.mjs";
 
 const lib = await tsImport(
@@ -580,7 +581,7 @@ for (const directory of ["public", "dist/public"]) {
       /Daily Security Grounding Runbook[^\n]+\n- \[Drop-In Agent Skill/,
     );
     assert.equal(
-      sha(text.replace(skillBullet + "\n", "")),
+      sha(withoutPublishedClientSection(text).replace(skillBullet + "\n", "")),
       "4a95dd4ff23b308d770a7caa98f6b2b8dfa985acd85a0196bf987f95ee953cba",
     );
     assert.match(text, /^# [^\n]+\n\n> /);

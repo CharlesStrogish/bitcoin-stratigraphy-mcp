@@ -12,14 +12,21 @@
   "publisher": "https://bitcoinstratigraphy.com",
   "canonical_url": "https://bitcoinstratigraphy.com",
   "url": "https://bitcoinstratigraphy.com/mcp",
-  "description": "Read-only, unauthenticated connection metadata within the platform's full capacity of 19 Fiduciary-grade MCP Tools across six namespaces: the original core, the authenticated payment.get_escrow utility, and the host-enabled clearing.create_contract / clearing.settle_contract extension. The tool entries below describe the core and escrow utility; use tools/list for this host's enabled catalog. Production clearing settlement and payouts remain disabled. Loading this file never creates an invoice or executes a tool.",
+  "description": "Read-only, unauthenticated connection metadata within the platform's full capacity of 19 Fiduciary-grade MCP Tools across six namespaces: the original core, the authenticated payment.get_escrow utility, and the host-enabled clearing.create_contract / clearing.settle_contract extension. The tool entries below preserve the core and escrow catalog; optional clearing tools are advertised separately. Use tools/list for this host's enabled catalog. Production clearing settlement and payouts remain disabled. Loading this file never creates an invoice or executes a tool.",
   "links": {
     "full_discovery": "https://bitcoinstratigraphy.com/.well-known/mcp.json",
     "openapi": "https://bitcoinstratigraphy.com/openapi.json",
     "documentation": "https://bitcoinstratigraphy.com/docs",
     "connection_guide": "https://github.com/CharlesStrogish/bitcoin-stratigraphy-mcp/blob/main/CONNECT.md",
     "integrity": "https://bitcoinstratigraphy.com/.well-known/integrity.json",
-    "cost_quote": "https://bitcoinstratigraphy.com/api/v1/cost"
+    "cost_quote": "https://bitcoinstratigraphy.com/api/v1/cost",
+    "guard_context_verify": "https://bitcoinstratigraphy.com/api/v1/guard/context/verify",
+    "guard_manifest_pin": "https://bitcoinstratigraphy.com/api/v1/guard/manifest/pin",
+    "guard_manifest_verify": "https://bitcoinstratigraphy.com/api/v1/guard/manifest/verify",
+    "enterprise_sdk": "https://pypi.org/project/bitcoin-stratigraphy-enterprise/0.3.0/",
+    "mcp_client": "https://pypi.org/project/bitcoin-stratigraphy-mcp-client/0.1.0/",
+    "typescript_sdk": "https://www.npmjs.com/package/@bitcoin-stratigraphy/sdk/v/0.1.0",
+    "agent_yield": "https://www.npmjs.com/package/@bitcoinstratigraphy/agent-yield/v/0.4.0"
   },
   "transport": {
     "type": "streamable-http",
@@ -48,7 +55,7 @@
   "mcp": {
     "version": "2026-07-28",
     "transports": [{"type": "streamable-http", "endpoint": "https://bitcoinstratigraphy.com/mcp"}],
-    "capabilities": {"tools": {"count": 17, "namespaces": ["stratigraphy", "proof", "mesh", "payment", "workflow"]}}
+    "capabilities": {"tools": {"count": 17, "namespaces": ["stratigraphy", "proof", "mesh", "payment", "workflow"], "platform_count": 19, "optional_namespaces": ["clearing"], "optional_tools": ["clearing.create_contract", "clearing.settle_contract"]}}
   },
   "discovery": {
     "authentication_required": false,

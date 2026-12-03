@@ -5,6 +5,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import TOML from "@iarna/toml";
 import { redirectLegacyDomain } from "./domain-redirect.mjs";
 import { groundingDiscovery } from "./grounding-discovery.mjs";
+import { agentDiscoveryHeaders } from "./agent-discovery-headers.mjs";
 
 const artifactDirectory = path.dirname(fileURLToPath(import.meta.url));
 
@@ -39,6 +40,7 @@ export function createFrontendApp({
     next();
   });
   app.use(groundingDiscovery(publicDirectory));
+  app.use(agentDiscoveryHeaders);
   // Static publication owns its subtree, including directory redirects and real
   // 404s. Future Markdown posts never need per-slug rewrites or SPA changes.
   app.use("/blog", express.static(path.join(publicDirectory, "blog"), {

@@ -8,6 +8,7 @@ import type { AddressInfo } from "node:net";
 import { createMcpDirectoryManifest, registerMcpDirectoryRoutes } from "./mcp-directory";
 import { registerPublicCors } from "../middleware/publicCors";
 import { apiRootAliases } from "../middleware/apiRootAliases";
+import { registerMcpServerCardRoute } from "./mcp-server-card";
 
 for (const clearingEnabled of [false, true]) {
 test(`directory probes preserve POST gates (clearing mounted: ${clearingEnabled})`, async () => {
@@ -15,6 +16,7 @@ test(`directory probes preserve POST gates (clearing mounted: ${clearingEnabled}
   app.use(apiRootAliases);
   registerPublicCors(app);
   registerMcpDirectoryRoutes(app, clearingEnabled);
+  registerMcpServerCardRoute(app);
   let gateCalls = 0;
   app.use((_req, res) => {
     gateCalls++;
@@ -24,6 +26,17 @@ test(`directory probes preserve POST gates (clearing mounted: ${clearingEnabled}
   await once(server, "listening");
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   try {
+    const cardResponse = await fetch(base + "/.well-known/mcp/server-card.json");
+    assert.equal(cardResponse.status, 200);
+    const card = await cardResponse.json() as {
+      toolCount: number;
+      capabilities: { tools: unknown[]; platformToolCount: number; optionalTools: { name: string }[] };
+    };
+    assert.equal(card.toolCount, 17, "preserve the published fixed-size card schema");
+    assert.equal(card.capabilities.tools.length, 17);
+    assert.equal(card.capabilities.platformToolCount, 19);
+    assert.deepEqual(card.capabilities.optionalTools.map((tool) => tool.name),
+      ["clearing.create_contract", "clearing.settle_contract"]);
     for (const path of ["/health", "/health/", "/api/health"]) {
       const response = await fetch(base + path);
       assert.equal(response.status, 200);

@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { createFrontendApp } from "../artifacts/bitcoin-stratigraphy-dashboard/server.mjs";
+import { withoutPublishedClientSection } from "./fixtures/client-discovery-section.mjs";
 import { inspectMarkdown } from "../scripts/site-integrity.mjs";
 
 const dashboard = new URL(
@@ -221,7 +222,7 @@ for (const directory of ["public", "dist/public"]) {
     assert.equal(body.split(contextBullet).length - 1, 1);
     assert.equal(
       sha256(
-        body.replace(contextBullet + "\n", "").replace(skillBullet + "\n", ""),
+        withoutPublishedClientSection(body).replace(contextBullet + "\n", "").replace(skillBullet + "\n", ""),
       ),
       priorContextGuideHash,
       "all prior llms.txt bytes must be preserved",

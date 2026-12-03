@@ -16,7 +16,7 @@ test("registry manifests agree on the live remote MCP endpoint and release", () 
   assert.equal(npmPackage.homepage, "https://bitcoinstratigraphy.com");
   assert.match(npmPackage.author, /^Charles R\. Strogish\b/);
   assert.equal(glama.version, pkg.version);
-  assert.equal(glama.toolCount, 16);
+  assert.equal(glama.toolCount, 19);
   assert.equal(glama.transport, "streamable-http");
   assert.equal(glama.url, "https://bitcoinstratigraphy.com/mcp");
   for (const phrase of [

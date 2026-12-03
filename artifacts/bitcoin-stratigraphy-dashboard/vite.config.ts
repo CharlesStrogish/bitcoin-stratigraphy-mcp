@@ -6,6 +6,7 @@ import { enterpriseSeoPlugin } from "./enterprise-seo-plugin";
 import { blogPlugin } from "./blog-plugin";
 import { redirectLegacyDomain } from "./domain-redirect.mjs";
 import { groundingDiscovery } from "./grounding-discovery.mjs";
+import { agentDiscoveryHeaders } from "./agent-discovery-headers.mjs";
 
 import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
 
@@ -64,12 +65,14 @@ export default defineConfig(({ command }) => {
           server.middlewares.use(
             groundingDiscovery(path.resolve(import.meta.dirname, "public")),
           );
+          server.middlewares.use(agentDiscoveryHeaders);
         },
         configurePreviewServer(server) {
           server.middlewares.use(redirectLegacyDomain);
           server.middlewares.use(
             groundingDiscovery(path.resolve(import.meta.dirname, "dist/public")),
           );
+          server.middlewares.use(agentDiscoveryHeaders);
         },
       },
       react(),

@@ -15,3 +15,14 @@ all four available clients; the exact releases were also verified on their regis
 **How to apply:** Verify registry releases before changing availability claims.
 Preserve the two distinct npm scopes and do not infer publication from a local
 build, package version bump, workflow configuration, or commit.
+
+Public provenance copy must distinguish the three GitHub Actions OIDC clients
+(`bitcoin-stratigraphy-enterprise`, `bitcoin-stratigraphy-mcp-client`,
+`@bitcoinstratigraphy/agent-yield`) from `@bitcoin-stratigraphy/sdk`, which uses
+2FA-locked npm publishing with zero long-lived registry tokens.
+
+**Why:** The user explicitly supplied this distinction and required the exact
+provenance sentence across public SDK documentation.
+
+**How to apply:** Preserve that distinction rather than claiming all four clients
+use OIDC Trusted Publishing.

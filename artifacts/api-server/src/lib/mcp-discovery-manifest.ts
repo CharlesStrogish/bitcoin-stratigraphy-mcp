@@ -59,7 +59,7 @@ export const mcpDiscoveryManifest = {
   title: PRODUCT_NAME,
   version: RELEASE_VERSION,
   description:
-    "Bitcoin Stratigraphy: 16 canonical MCP tools for the Hal Finney Horizon tracker ($10M / BTC USD price), 15 J/TH thermodynamic energy calculation (hashrate H/s / 1e12 * 15 watts), Sovereign Node Bitcoin Core RPC telemetry, Live L402 Satoshi settlement through configured NWC, and OpenTimestamps provenance. Two sandbox discovery tools are free; paid execution requires verified settlement.",
+    "Bitcoin Stratigraphy: 19 MCP tools at full platform capacity across six namespaces, including the original 16 core tools, authenticated payment.get_escrow and two host-enabled clearing tools, for the Hal Finney Horizon tracker ($10M / BTC USD price), 15 J/TH thermodynamic energy calculation (hashrate H/s / 1e12 * 15 watts), Sovereign Node Bitcoin Core RPC telemetry, Live L402 Satoshi settlement through configured NWC, and OpenTimestamps provenance. Two sandbox discovery tools are free; paid execution requires verified settlement. Use tools/list for this host's enabled catalog. Production clearing settlement and payouts remain disabled.",
   canonical_url: CANONICAL_ORIGIN,
   author: {
     name: CREATOR.name,
@@ -84,6 +84,13 @@ export const mcpDiscoveryManifest = {
     server_card: canonicalUrl("/.well-known/mcp/server-card.json"),
     genesis_receipt: canonicalUrl("/api/v1/escrow/genesis-receipt"),
     due_diligence_brief: canonicalUrl("/api/v1/enterprise/due-diligence-brief"),
+    guard_context_verify: canonicalUrl("/api/v1/guard/context/verify"),
+    guard_manifest_pin: canonicalUrl("/api/v1/guard/manifest/pin"),
+    guard_manifest_verify: canonicalUrl("/api/v1/guard/manifest/verify"),
+    enterprise_sdk: "https://pypi.org/project/bitcoin-stratigraphy-enterprise/0.3.0/",
+    mcp_client: "https://pypi.org/project/bitcoin-stratigraphy-mcp-client/0.1.0/",
+    typescript_sdk: "https://www.npmjs.com/package/@bitcoin-stratigraphy/sdk/v/0.1.0",
+    agent_yield: "https://www.npmjs.com/package/@bitcoinstratigraphy/agent-yield/v/0.4.0",
   },
   npm: {
     package: NPM_PACKAGE,
@@ -111,6 +118,9 @@ export const mcpDiscoveryManifest = {
       tools: {
         count: toolDescriptors.length,
         namespaces: ["stratigraphy", "proof", "mesh", "payment", "workflow"],
+        platform_count: 19,
+        optional_namespaces: ["clearing"],
+        optional_tools: ["clearing.create_contract", "clearing.settle_contract"],
       },
     },
   },

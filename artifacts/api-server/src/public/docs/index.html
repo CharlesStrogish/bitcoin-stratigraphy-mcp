@@ -84,7 +84,7 @@
       <li><a href="https://www.npmjs.com/package/@bitcoinstratigraphy/agent-yield"><code>@bitcoinstratigraphy/agent-yield</code></a> — npm 0.4.0: agent-yield client and fiduciary routing. <a href="https://github.com/CharlesStrogish/bitcoin-stratigraphy-mcp/tree/main/sdk/agent-yield">Source</a>.
         <p><code>npm install @bitcoinstratigraphy/agent-yield</code> <button class="btn sm" type="button" data-copy-text="npm install @bitcoinstratigraphy/agent-yield" aria-label="Copy agent-yield install command">Copy</button></p></li>
     </ul>
-    <p class="sdk-trust">All three registry packages ship via GitHub Actions OIDC Trusted Publishing: zero long-lived registry tokens, with cryptographic build provenance attestations.</p>
+    <p class="sdk-trust">Three registry packages (bitcoin-stratigraphy-enterprise, bitcoin-stratigraphy-mcp-client, and @bitcoinstratigraphy/agent-yield) ship via GitHub Actions OIDC Trusted Publishing with cryptographic build provenance attestations; @bitcoin-stratigraphy/sdk ships under 2FA-locked npm publishing with zero long-lived registry tokens.</p>
     <p>To build <code>@bitcoin-stratigraphy/sdk</code> from source instead, run
       <code>pnpm --dir sdk/typescript pack</code> from a repository checkout, then install the generated local archive in your ESM Node app.</p>
     <p class="sdk-trust">Trust boundary: server Ed25519 signatures authenticate tool description SHA-256 hashes in <a href="/.well-known/integrity.json">integrity.json</a> and the full 2100 bps covenant in <a href="/.well-known/covenant.json">covenant.json</a> against <a href="/.well-known/jwks.json">jwks.json</a>; whole-manifest SHA-256 and live tool input-schema integrity are enforced locally only when optional caller pins are supplied.</p>

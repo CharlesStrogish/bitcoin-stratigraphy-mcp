@@ -694,6 +694,11 @@ test("unpaid empty Bazaar probe returns x402 v2 Base USDC and realistic bounded 
   assert.equal(validateDiscoveryExtension(bazaar).valid, true);
   assert.equal(bazaar.info.input.method, "POST");
   assert.ok(bazaar.info.input.body.items[0].content);
+  // Exercise the actual route's generated schema and strict evaluator with the
+  // unchanged advertised input; no payment or facilitator is used on this host.
+  const validatorHost = await fixture(t);
+  const exampleResponse = await post(validatorHost, bazaar.info.input.body);
+  assert.equal(exampleResponse.status, 200, await exampleResponse.clone().text());
   assert.equal(
     bazaar.schema.properties.input.properties.body.$schema,
     "https://json-schema.org/draft/2020-12/schema",

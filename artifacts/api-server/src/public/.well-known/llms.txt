@@ -2,6 +2,23 @@
 
 > Indexed Bitcoin telemetry, proof lifecycle discovery, cryptographic verification, and tool-scoped Lightning L402 access over a stateless MCP endpoint.
 
+## Published client packages and x402 guard discovery
+
+All four client packages are live on public registries (PyPI and npm).
+
+- bitcoin-stratigraphy-enterprise — PyPI 0.3.0: https://pypi.org/project/bitcoin-stratigraphy-enterprise/ — `pip install bitcoin-stratigraphy-enterprise`.
+- bitcoin-stratigraphy-mcp-client — PyPI 0.1.0: https://pypi.org/project/bitcoin-stratigraphy-mcp-client/ — `pip install bitcoin-stratigraphy-mcp-client`.
+- @bitcoin-stratigraphy/sdk — npm 0.1.0: https://www.npmjs.com/package/@bitcoin-stratigraphy/sdk — `npm install @bitcoin-stratigraphy/sdk`; REST root and `@bitcoin-stratigraphy/sdk/mcp` entrypoints.
+- @bitcoinstratigraphy/agent-yield — npm 0.4.0: https://www.npmjs.com/package/@bitcoinstratigraphy/agent-yield — `npm install @bitcoinstratigraphy/agent-yield`.
+
+POST JSON to these separate REST guards; each advertises x402 v2 Base USDC discovery at $0.005 per call:
+
+- https://bitcoinstratigraphy.com/api/v1/guard/context/verify
+- https://bitcoinstratigraphy.com/api/v1/guard/manifest/pin
+- https://bitcoinstratigraphy.com/api/v1/guard/manifest/verify
+
+Read each HTTP 402 `PAYMENT-REQUIRED` Bazaar input example and the OpenAPI request schema before a caller-authorized payment. Examples are documentation, not signed authorization or payment receipts. OpenAPI combines `https://bitcoinstratigraphy.com/api` with `/v1/guard/...`; do not duplicate or drop `/api`.
+
 ## Public discovery
 
 - [MCP catalog and transport](https://bitcoinstratigraphy.com/mcp): use JSON-RPC 2.0 tools/list without payment, with the protocol-specific request envelope below.

@@ -121,6 +121,7 @@ test("dedicated pages, SPA routes, static files, HEAD and security headers remai
     const result = await request(`/${file}`, "localhost");
     assert.equal(result.status, 200);
     assert.equal(result.headers.get("access-control-allow-origin"), "*");
+    assert.equal(result.headers.get("content-type"), "text/plain; charset=utf-8");
   }
 });
 

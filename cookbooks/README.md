@@ -32,8 +32,7 @@ For Node agents, [agent-yield is live on npm](https://www.npmjs.com/package/@bit
 npm install @bitcoinstratigraphy/agent-yield
 ```
 
-All three registry packages ship via GitHub Actions OIDC Trusted Publishing:
-zero long-lived registry tokens, with cryptographic build provenance attestations.
+Three registry packages (bitcoin-stratigraphy-enterprise, bitcoin-stratigraphy-mcp-client, and @bitcoinstratigraphy/agent-yield) ship via GitHub Actions OIDC Trusted Publishing with cryptographic build provenance attestations; @bitcoin-stratigraphy/sdk ships under 2FA-locked npm publishing with zero long-lived registry tokens.
 All four client packages are live on public registries (PyPI and npm).
 The separate [TypeScript SDK](https://www.npmjs.com/package/@bitcoin-stratigraphy/sdk)
 is live on npm at 0.1.0:

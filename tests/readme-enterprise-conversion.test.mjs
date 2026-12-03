@@ -30,9 +30,10 @@ test("hosted MCP quickstart precedes the published wrapper without promising unp
   assert.match(install, /live now for immediate Streamable HTTP/);
   assert.match(install, /is live on npm at \*\*0\.4\.0\*\*/);
   assert.ok(install.includes("https://www.npmjs.com/package/@bitcoinstratigraphy/agent-yield"));
-  assert.match(install, /`@bitcoin-stratigraphy\/sdk` is a different package: it remains source\/workspace-installed\s+and is not yet published to npm/);
+  assert.ok(install.includes("https://www.npmjs.com/package/@bitcoin-stratigraphy/sdk"));
+  assert.match(install, /is a different package, live on npm at \*\*0\.1\.0\*\*/);
   assert.doesNotMatch(install, /workspace-built|separate\s+npm registry release/);
-  assert.doesNotMatch(readme, /npm install @bitcoin-stratigraphy\/sdk/);
+  assert.match(install, /npm install @bitcoin-stratigraphy\/sdk/);
   for (const name of ["bitcoin-stratigraphy-enterprise", "bitcoin-stratigraphy-mcp-client"]) {
     assert.ok(readme.includes(`pip install ${name}`));
     assert.ok(readme.includes(`https://pypi.org/project/${name}/`));

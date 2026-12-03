@@ -46,7 +46,7 @@ after(async () => {
 });
 
 for (const route of ["/docs", "/cookbooks"]) {
-  test(`${route} serves three registry SDKs, the source-only SDK and live navigation`, async () => {
+  test(`${route} serves four registry SDKs and live navigation`, async () => {
     const response = await fetch(origin + route);
     assert.equal(response.status, 200);
     const html = await response.text();
@@ -64,6 +64,7 @@ for (const route of ["/docs", "/cookbooks"]) {
       assert.ok(html.includes(distribution));
     assert.doesNotMatch(html, /public npm\/PyPI package publishing is staged next/i);
     for (const [command, registry] of [
+      ["npm install @bitcoin-stratigraphy/sdk", "https://www.npmjs.com/package/@bitcoin-stratigraphy/sdk"],
       ["pip install bitcoin-stratigraphy-enterprise", "https://pypi.org/project/bitcoin-stratigraphy-enterprise/"],
       ["pip install bitcoin-stratigraphy-mcp-client", "https://pypi.org/project/bitcoin-stratigraphy-mcp-client/"],
       ["npm install @bitcoinstratigraphy/agent-yield", "https://www.npmjs.com/package/@bitcoinstratigraphy/agent-yield"],
@@ -75,10 +76,13 @@ for (const route of ["/docs", "/cookbooks"]) {
     assert.match(html, /npm 0\.4\.0/);
     assert.match(html, /GitHub Actions OIDC Trusted Publishing/);
     assert.match(html, /zero long-lived registry tokens, with cryptographic build provenance attestations/);
-    assert.match(html, /source\/workspace-installed and is not yet published to npm/);
+    assert.ok(html.includes("All four client packages are live on public registries (PyPI and npm)."));
+    assert.match(html, /npm 0\.1\.0/);
+    assert.match(html, /PyPI 0\.3\.0/);
+    assert.doesNotMatch(html, /source\/workspace-(?:installed|only)|not yet published to npm|PyPI 0\.2\.0/);
     assert.ok(html.includes("pnpm --dir sdk/typescript pack"));
     const visible = html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
-    assert.doesNotMatch(visible, /(?:npm|pnpm|yarn)\s+(?:install|add)\s+["']?@bitcoin-stratigraphy\/sdk(?:\s|["']|$)/i);
+    assert.match(visible, /npm install @bitcoin-stratigraphy\/sdk(?:\s|$)/);
   });
 
   test(`${route} reuses the shipped five-line SDK APIs and honest trust boundaries`, async () => {
@@ -107,6 +111,7 @@ test("cookbook install buttons copy exact registry commands and report clipboard
   const html = await (await fetch(origin + "/cookbooks")).text();
   assert.ok(html.includes('<script src="/docs/assets/install-copy.js"></script>'));
   const commands = [
+    "npm install @bitcoin-stratigraphy/sdk",
     "pip install bitcoin-stratigraphy-enterprise",
     "pip install bitcoin-stratigraphy-mcp-client",
     "npm install @bitcoinstratigraphy/agent-yield",

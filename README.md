@@ -111,8 +111,12 @@ Wallet authorization and spending limits remain explicit; no global patch or
 unlimited payment permission is installed. Node.js 22+ is required.
 See the [SDK setup and framework adapters](https://github.com/CharlesStrogish/bitcoin-stratigraphy-mcp/blob/main/sdk/agent-yield/README.md).
 The published package installs without a repository checkout or compiler.
-`@bitcoin-stratigraphy/sdk` is a different package: it remains source/workspace-installed
-and is not yet published to npm.
+[`@bitcoin-stratigraphy/sdk`](https://www.npmjs.com/package/@bitcoin-stratigraphy/sdk)
+is a different package, live on npm at **0.1.0**:
+
+```sh
+npm install @bitcoin-stratigraphy/sdk
+```
 
 ## v2.1.3 — 19 Fiduciary-grade MCP Tools
 

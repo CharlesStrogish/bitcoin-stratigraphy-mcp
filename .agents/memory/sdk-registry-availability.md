@@ -1,14 +1,16 @@
 ---
 name: SDK registry availability
-description: Public SDK installation claims must distinguish three published packages from the source-only TypeScript SDK.
+description: All four client SDKs are published; preserve distinct npm scopes and exact registry versions.
 ---
 
-Only `bitcoin-stratigraphy-enterprise`, `bitcoin-stratigraphy-mcp-client`, and
-`@bitcoinstratigraphy/agent-yield` are currently live on public registries.
-Do not advertise `npm install @bitcoin-stratigraphy/sdk` as available until its
-initial npm publication occurs; keep its source/workspace installation accurate.
+All four client packages are live on public registries (PyPI and npm).
+`bitcoin-stratigraphy-enterprise` is published on PyPI at 0.3.0 and
+`@bitcoin-stratigraphy/sdk` is published on npm at 0.1.0; it is no longer
+source/workspace-only. The other published clients remain
+`bitcoin-stratigraphy-mcp-client` and `@bitcoinstratigraphy/agent-yield`.
 
-**Why:** The user explicitly required this distinction in public SDK documentation.
+**Why:** The user confirmed both releases and required public documentation to reflect
+all four available clients; the exact releases were also verified on their registries.
 
 **How to apply:** Verify registry releases before changing availability claims.
 Preserve the two distinct npm scopes and do not infer publication from a local

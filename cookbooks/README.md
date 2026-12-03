@@ -13,7 +13,7 @@ pip install bitcoin-stratigraphy-enterprise
 from bitcoin_stratigraphy_enterprise import SwarmFlightRecorder, Article12NotaryCallback
 ```
 
-Install directly from [PyPI](https://pypi.org/project/bitcoin-stratigraphy-enterprise/) (0.2.0);
+Install directly from [PyPI](https://pypi.org/project/bitcoin-stratigraphy-enterprise/) (0.3.0);
 no repository checkout is needed. Built wheels can also be installed directly.
 See `sdk/python/README.md` for packaging and framework integration.
 The original cookbook paths are compatible entry points, including their
@@ -34,8 +34,13 @@ npm install @bitcoinstratigraphy/agent-yield
 
 All three registry packages ship via GitHub Actions OIDC Trusted Publishing:
 zero long-lived registry tokens, with cryptographic build provenance attestations.
-`@bitcoin-stratigraphy/sdk` remains source/workspace-installed, not yet published
-to npm; prepare its local archive with `pnpm --dir sdk/typescript pack`.
+All four client packages are live on public registries (PyPI and npm).
+The separate [TypeScript SDK](https://www.npmjs.com/package/@bitcoin-stratigraphy/sdk)
+is live on npm at 0.1.0:
+
+```bash
+npm install @bitcoin-stratigraphy/sdk
+```
 
 The dashboard's `/simulator` route demonstrates 50 synthetic agents, real
 salted Merkle hashing and selectable inclusion proofs. Its L402/OTS anchor is

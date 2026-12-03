@@ -119,5 +119,5 @@
 - [Finality observation boundaries](finality-observation-boundaries.md) — tracking must not repeat paid execution or mint certificates; anonymous historical quote IDs do not prove ownership.
 - [Filtered install peer links](filtered-install-peer-links.md) — adding an optional peer provider can leave other workspace packages with stale links; run a full frozen install.
 - [Yield covenant scope](yield-covenant-scope.md) — SDK-only enforcement preserves anchored bytes; schema and whole-manifest guarantees require caller pins.
-- [SDK registry availability](sdk-registry-availability.md) — three SDKs are published; keep @bitcoin-stratigraphy/sdk source/workspace-only until its initial npm publication.
+- [SDK registry availability](sdk-registry-availability.md) — all four clients are published, including enterprise PyPI 0.3.0 and TypeScript npm 0.1.0.
 - [Guard receipt trust](mcp-manifest-guard-trust.md) — guard hash scope, historical beacon compatibility, pinned trust and verbatim public skill copy.

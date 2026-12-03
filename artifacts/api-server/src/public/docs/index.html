@@ -73,10 +73,11 @@
     <div class="kicker">Verified client boot / local-only hashing</div>
     <h2 id="sdk-title">Fail-Closed Client SDKs (TypeScript &amp; Python)</h2>
     <p>All four existing distributions now default to a fail-closed boot handshake before paid execution.
-      Three packages are live on public registries; <code>@bitcoin-stratigraphy/sdk</code> remains source/workspace-installed and is not yet published to npm.</p>
+      All four client packages are live on public registries (PyPI and npm).</p>
     <ul class="sdk-distributions">
-      <li><a href="https://github.com/CharlesStrogish/bitcoin-stratigraphy-mcp/tree/main/sdk/typescript"><code>@bitcoin-stratigraphy/sdk</code> — <code>sdk/typescript</code></a>: REST root and <code>@bitcoin-stratigraphy/sdk/mcp</code> entrypoints.</li>
-      <li><a href="https://pypi.org/project/bitcoin-stratigraphy-enterprise/"><code>bitcoin-stratigraphy-enterprise</code></a> — PyPI 0.2.0: synchronous Python client. <a href="https://github.com/CharlesStrogish/bitcoin-stratigraphy-mcp/tree/main/sdk/python">Source</a>.
+      <li><a href="https://www.npmjs.com/package/@bitcoin-stratigraphy/sdk"><code>@bitcoin-stratigraphy/sdk</code></a> — npm 0.1.0: REST root and <code>@bitcoin-stratigraphy/sdk/mcp</code> entrypoints. <a href="https://github.com/CharlesStrogish/bitcoin-stratigraphy-mcp/tree/main/sdk/typescript">Source</a>.
+        <p><code>npm install @bitcoin-stratigraphy/sdk</code> <button class="btn sm" type="button" data-copy-text="npm install @bitcoin-stratigraphy/sdk" aria-label="Copy TypeScript SDK install command">Copy</button></p></li>
+      <li><a href="https://pypi.org/project/bitcoin-stratigraphy-enterprise/"><code>bitcoin-stratigraphy-enterprise</code></a> — PyPI 0.3.0: synchronous Python client. <a href="https://github.com/CharlesStrogish/bitcoin-stratigraphy-mcp/tree/main/sdk/python">Source</a>.
         <p><code>pip install bitcoin-stratigraphy-enterprise</code> <button class="btn sm" type="button" data-copy-text="pip install bitcoin-stratigraphy-enterprise" aria-label="Copy enterprise SDK install command">Copy</button></p></li>
       <li><a href="https://pypi.org/project/bitcoin-stratigraphy-mcp-client/"><code>bitcoin-stratigraphy-mcp-client</code></a> — PyPI 0.1.0: async NIP-98 transport and framework adapters. <a href="https://github.com/CharlesStrogish/bitcoin-stratigraphy-mcp/tree/main/sdk/python/mcp-client">Source</a>.
         <p><code>pip install bitcoin-stratigraphy-mcp-client</code> <button class="btn sm" type="button" data-copy-text="pip install bitcoin-stratigraphy-mcp-client" aria-label="Copy MCP client install command">Copy</button></p></li>
@@ -84,7 +85,7 @@
         <p><code>npm install @bitcoinstratigraphy/agent-yield</code> <button class="btn sm" type="button" data-copy-text="npm install @bitcoinstratigraphy/agent-yield" aria-label="Copy agent-yield install command">Copy</button></p></li>
     </ul>
     <p class="sdk-trust">All three registry packages ship via GitHub Actions OIDC Trusted Publishing: zero long-lived registry tokens, with cryptographic build provenance attestations.</p>
-    <p>For the source/workspace-only <code>@bitcoin-stratigraphy/sdk</code>, run
+    <p>To build <code>@bitcoin-stratigraphy/sdk</code> from source instead, run
       <code>pnpm --dir sdk/typescript pack</code> from a repository checkout, then install the generated local archive in your ESM Node app.</p>
     <p class="sdk-trust">Trust boundary: server Ed25519 signatures authenticate tool description SHA-256 hashes in <a href="/.well-known/integrity.json">integrity.json</a> and the full 2100 bps covenant in <a href="/.well-known/covenant.json">covenant.json</a> against <a href="/.well-known/jwks.json">jwks.json</a>; whole-manifest SHA-256 and live tool input-schema integrity are enforced locally only when optional caller pins are supplied.</p>
     <p>The covenant floor cannot be relaxed below 2100 bps (21%). Provision an independent Ed25519 SPKI PEM

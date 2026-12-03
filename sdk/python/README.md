@@ -42,7 +42,7 @@ Existing clients, CLI commands and optional frameworks are unchanged.
 pip install bitcoin-stratigraphy-enterprise
 ```
 
-[`bitcoin-stratigraphy-enterprise` 0.2.0](https://pypi.org/project/bitcoin-stratigraphy-enterprise/)
+[`bitcoin-stratigraphy-enterprise` 0.3.0](https://pypi.org/project/bitcoin-stratigraphy-enterprise/)
 ships via GitHub Actions OIDC Trusted Publishing: zero long-lived registry tokens,
 with cryptographic build provenance attestations.
 

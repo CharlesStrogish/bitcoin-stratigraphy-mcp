@@ -8,7 +8,7 @@ operations. Evidence is not a legal certification or a zero-knowledge proof.
 
 from importlib import import_module
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 _EXPORTS = {
     "GroundingVerificationError": ("grounding", "GroundingVerificationError"),

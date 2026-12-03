@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bitcoin-stratigraphy-enterprise"
-version = "0.2.0"
+version = "0.3.0"
 description = "The official L402 / NIP-98 transport adapter for the Bitcoin Stratigraphy Autonomous Data Engine."
 readme = "README.md"
 requires-python = ">=3.10"

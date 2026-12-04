@@ -64,7 +64,7 @@ test("homepage trust row preserves both directory badges and adds the exact safe
   assert.match(header, /mcpservers.org · Official listing/);
   const badge = header.match(/<a\b[^>]*data-testid="link-payapi-market"[^>]*>[\s\S]*?<\/a>/)?.[0];
   assert.ok(badge);
-  assert.match(badge, /href="https:\/\/payapi.market"/);
+  assert.match(badge, /href="https:\/\/payapi\.market\/provider\/bitcoin-stratigraphy"/);
   assert.match(badge, /class="trust-listing-chip"/);
   assert.match(badge, /target="_blank"/);
   assert.match(badge, /rel="noopener noreferrer"/);

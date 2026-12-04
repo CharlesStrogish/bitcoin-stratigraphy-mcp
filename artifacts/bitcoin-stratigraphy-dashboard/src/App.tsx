@@ -94,7 +94,7 @@ function Header() {
           <TrustBadges extra={
             <a
               className="trust-listing-chip"
-              href="https://payapi.market"
+              href="https://payapi.market/provider/bitcoin-stratigraphy"
               target="_blank"
               rel="noopener noreferrer"
               data-testid="link-payapi-market"

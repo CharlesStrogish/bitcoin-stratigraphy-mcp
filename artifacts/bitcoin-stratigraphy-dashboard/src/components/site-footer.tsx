@@ -27,6 +27,13 @@ export default function SiteFooter() {
             </a>
             <a
               className="control-button"
+              href={`${import.meta.env.BASE_URL}blog/`}
+              data-testid="link-footer-blog"
+            >
+              BLOG
+            </a>
+            <a
+              className="control-button"
               href={`${import.meta.env.BASE_URL}grounding`}
               data-testid="link-footer-grounding"
             >

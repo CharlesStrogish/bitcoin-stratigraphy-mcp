@@ -295,7 +295,7 @@ test("legacy video-archive UI is removed while the hero and escrow stay", () => 
     assert.ok(!css.includes(selector), `${selector} styles are gone`);
   }
   assert.match(app, /Bitcoin <span>Stratigraphy<\/span>/);
-  assert.match(app, /<TrustBadges \/>/);
+  assert.match(app, /<TrustBadges extra=\{[\s\S]*?data-testid="link-payapi-market"[\s\S]*?\} \/>/);
   assert.match(app, /<EscrowTerminal \/>/);
   assert.match(
     app,

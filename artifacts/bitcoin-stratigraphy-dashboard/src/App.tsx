@@ -81,7 +81,7 @@ function Header() {
   return (
     <header className="topbar">
       <div className="eyebrow">
-        <span className="eyebrow-line" /> ENTERPRISE MCP SERVER / L402 ORACLE
+        <span className="eyebrow-line" /> AI AGENT SECURITY / MCP SERVER · L402 &amp; x402
       </div>
       <div className="header-main homepage-header-main">
         <div>
@@ -89,14 +89,19 @@ function Header() {
             Bitcoin <span>Stratigraphy</span>
           </h1>
           <h2 className="subtitle">
-            Enterprise-grade L402 data engine and cryptographic notary hub.
-            Providing State-Anchored AI data layers and Swarm Flight Recorders
-            for EU AI Act Article 12 compliance — Created &amp; Architected by
-            Charles R. Strogish.
-            <br />
-            Anchoring autonomous agents in thermodynamic truth to mathematically detect state drift and stop cascading peer hallucinations.
+            Fail-closed AI agent security, cryptographic notary hub, and L402/x402 data engine — Architected by Charles R. Strogish. Stop OWASP 2026 prompt injection, RAG context poisoning, and silent MCP tool rug pulls with 4 live PyPI/npm SDKs, $0.005 Base USDC x402 guards, and tamper-evident RFC 6962 flight recorders built with SHA-256 cryptographic agility to support EU AI Act Article 12 technical record-keeping.
           </h2>
-          <TrustBadges />
+          <TrustBadges extra={
+            <a
+              className="trust-listing-chip"
+              href="https://payapi.market"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="link-payapi-market"
+            >
+              PayAPI Market · 3/3 x402 Settlement-Verified
+            </a>
+          } />
         </div>
         <div className="header-actions homepage-actions">
           <section className="hero-primary-actions" aria-label="Primary actions">
@@ -152,7 +157,7 @@ function Header() {
             href={`${import.meta.env.BASE_URL}blog/`}
             data-testid="link-home-blog"
           >
-            <FileText size={14} aria-hidden="true" /> Zero-Knowledge Log
+            <FileText size={14} aria-hidden="true" /> Engineering Blog
           </a>
           <a
             className="control-button"

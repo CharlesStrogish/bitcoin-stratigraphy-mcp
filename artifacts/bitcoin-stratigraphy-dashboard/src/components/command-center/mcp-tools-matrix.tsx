@@ -12,6 +12,7 @@ import {
   type McpNamespace,
 } from "./catalog";
 import { CopyTextButton } from "./copy-text-button";
+import { ClientSdkInstalls } from "../client-sdk-installs";
 import { formatSats } from "./format";
 import { useMcpToolQuote, type McpToolQuote } from "./live-data";
 
@@ -253,6 +254,8 @@ export function McpToolsMatrix() {
           testId="button-copy-mcp-endpoint"
         />
       </p>
+
+      <ClientSdkInstalls />
 
       <div className="cc-ns-grid">
         {MCP_NAMESPACE_COLUMNS.map((column) => (

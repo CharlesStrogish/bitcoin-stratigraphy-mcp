@@ -1,0 +1,41 @@
+/* Copyright (c) 2026 Charles R. Strogish. Licensed under AGPLv3 (Commercial Licenses Available). */
+.client-sdk-installs {
+  min-width: 0;
+  margin-top: 18px;
+  padding: 14px;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--background));
+}
+.client-sdk-installs h4 {
+  margin: 0 0 10px;
+  font: 500 12px var(--app-font-mono);
+  color: hsl(var(--foreground));
+}
+.client-sdk-install-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.client-sdk-installs .cc-install {
+  box-shadow: none;
+  border-color: hsl(var(--border));
+}
+.client-sdk-installs .cc-install-command {
+  padding: 10px;
+}
+.client-sdk-installs .cc-install-command code {
+  font-size: 11.5px;
+}
+.client-sdk-installs > a {
+  display: inline-block;
+  margin-top: 10px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  color: hsl(var(--primary));
+}
+@media (max-width: 900px) {
+  .client-sdk-install-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

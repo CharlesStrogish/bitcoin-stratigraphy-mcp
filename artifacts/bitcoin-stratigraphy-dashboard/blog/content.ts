@@ -54,6 +54,24 @@ export function parseBlogPost(
   if (metadata.draft !== undefined && typeof metadata.draft !== "boolean")
     return invalid("draft must be true or false");
   if (!frontmatter[2]!.trim()) return invalid("Article body is required");
+  if (metadata.jsonLd !== undefined) {
+    const schema = metadata.jsonLd as Record<string, unknown>;
+    if (
+      !schema || typeof schema !== "object" || Array.isArray(schema) ||
+      schema["@context"] !== "https://schema.org" ||
+      schema["@type"] !== "BlogPosting" ||
+      schema.headline !== title ||
+      (schema.mainEntityOfPage as Record<string, unknown>)?.["@id"] !== pageUrl(`/blog/${slug}`)
+    ) return invalid("jsonLd must be a BlogPosting matching the article title and canonical URL");
+  }
+  if (metadata.sectioned !== undefined && typeof metadata.sectioned !== "boolean")
+    return invalid("sectioned must be true or false");
+  let html = markdown.render(frontmatter[2]!);
+  if (metadata.sectioned) {
+    let sections = 0;
+    html = html.replace(/<h2>/g, () => `${sections++ ? "</section>\n" : ""}<section>\n<h2>`);
+    if (sections) html += "</section>\n";
+  }
   for (const field of [
     "authorName",
     "authorUrl",
@@ -115,7 +133,8 @@ export function parseBlogPost(
     date: date!,
     description: description!.trim(),
     slug: slug!,
-    html: markdown.render(frontmatter[2]!),
+    html,
+    ...(metadata.jsonLd ? { jsonLd: metadata.jsonLd as Record<string, unknown> } : {}),
     ...(metadata.seoTitle ? { seoTitle: metadata.seoTitle as string } : {}),
     ...(metadata.breadcrumbLabel
       ? { breadcrumbLabel: metadata.breadcrumbLabel as string }

@@ -87,7 +87,8 @@ test("every blog entry and a future entry have identical canonical/social/JSON-L
         const schema = document["@graph"]?.find((node) => node["@type"] === "BlogPosting") ?? document;
         assert.equal(schema["@type"], "BlogPosting");
         assert.equal(schema.mainEntityOfPage["@id"], canonical, post.slug);
-        assert.equal(schema.url, canonical, post.slug);
+        if (post.jsonLd) assert.deepEqual(schema, post.jsonLd, post.slug);
+        else assert.equal(schema.url, canonical, post.slug);
       } else assert.equal(await response.text(), "");
       const redirect = await fetch(base + pathname.slice(0, -1), {
         method, redirect: "manual",

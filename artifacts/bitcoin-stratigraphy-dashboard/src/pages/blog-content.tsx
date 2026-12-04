@@ -16,6 +16,7 @@ export interface BlogPost {
   seoTitle?: string;
   breadcrumbLabel?: string;
   authorRole?: string;
+  jsonLd?: Record<string, unknown>;
 }
 
 function formatDate(date: string) {

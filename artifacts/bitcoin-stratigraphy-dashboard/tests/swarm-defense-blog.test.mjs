@@ -97,10 +97,10 @@ test("swarm defense initial head publishes exact canonical, social metadata and 
 });
 
 test("swarm defense remains L05 below L06 and sitemap preserves older article canonicals", () => {
-  assert.equal(posts[2].slug, slug);
+  assert.equal(posts[3].slug, slug);
   const index = renderBlogDocument(posts);
   const cards = [...index.matchAll(/data-testid="card-post-([^"]+)"/g)];
-  assert.equal(cards[2][1], slug);
+  assert.equal(cards[3][1], slug);
   const sitemap = blogSitemap(posts);
   assert.ok(sitemap.includes(`<loc>${canonical}</loc><lastmod>2026-11-19</lastmod>`));
   for (const previous of posts.filter((entry) => entry.date < post.date))

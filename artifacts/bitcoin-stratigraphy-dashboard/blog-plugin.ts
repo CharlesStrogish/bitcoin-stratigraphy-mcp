@@ -26,6 +26,7 @@ export function escapeHtml(value: string): string {
 }
 
 export function blogSchema(post?: BlogPost) {
+  if (post?.jsonLd) return post.jsonLd;
   const publisher = {
     "@type": "Organization",
     name: "Bitcoin Stratigraphy",

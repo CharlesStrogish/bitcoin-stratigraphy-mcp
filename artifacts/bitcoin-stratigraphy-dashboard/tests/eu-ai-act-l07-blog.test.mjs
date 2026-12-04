@@ -84,15 +84,15 @@ test("L07 emits exact SEO and a complete BlogPosting plus breadcrumb graph befor
   checkHead(renderBlogDocument(posts, post));
 });
 
-test("L07 leads the seven-entry index and has exactly one matching trailing-slash sitemap entry", () => {
-  assert.equal(posts[0].slug, slug);
-  assert.equal(posts.length, 7);
+test("L07 follows L08 in the eight-entry index and has exactly one matching trailing-slash sitemap entry", () => {
+  assert.equal(posts[1].slug, slug);
+  assert.equal(posts.length, 8);
   const index = renderBlogDocument(posts);
   const cards = [...index.matchAll(/data-testid="card-post-([^"]+)"/g)];
-  assert.equal(cards.length, 7);
-  assert.equal(cards[0][1], slug);
+  assert.equal(cards.length, 8);
+  assert.equal(cards[1][1], slug);
   assert.match(index, /class="blog-layer" aria-hidden="true">L07<\/span>/);
-  assert.match(index, /data-testid="text-post-count">7 entries<\/p>/);
+  assert.match(index, /data-testid="text-post-count">8 entries<\/p>/);
   const sitemap = blogSitemap(posts);
   const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
   assert.equal(new Set(locations).size, locations.length);

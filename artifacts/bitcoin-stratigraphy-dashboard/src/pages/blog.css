@@ -496,6 +496,22 @@ body.blog-document *::after {
   }
 }
 
+/* L08 settlement receipts keep all three columns visible on mobile. */
+[data-testid="article-fail-closed-ai-agent-security-x402-sdks-post-quantum-agility"] .blog-prose section:nth-of-type(2) table {
+  display: table;
+  table-layout: fixed;
+  width: 100%;
+}
+[data-testid="article-fail-closed-ai-agent-security-x402-sdks-post-quantum-agility"] .blog-prose section:nth-of-type(2) :is(th, td) {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 767px) {
+  [data-testid="article-fail-closed-ai-agent-security-x402-sdks-post-quantum-agility"] .blog-prose section:nth-of-type(2) :is(th, td) {
+    padding: 8px 5px;
+    font-size: 12px;
+  }
+}
+
 .blog-article-foot {
   display: flex;
   flex-wrap: wrap;

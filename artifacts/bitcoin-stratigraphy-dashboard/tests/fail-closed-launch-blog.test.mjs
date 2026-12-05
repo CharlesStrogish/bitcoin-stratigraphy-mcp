@@ -50,13 +50,23 @@ function checkArticle(html) {
   assert.equal((html.match(/<table>/g) ?? []).length, 2);
   for (const language of ["python", "typescript", "json"])
     assert.ok(html.includes(`<pre><code class="language-${language}">`));
+  for (const [url, label] of [
+    ["https://basescan.org/tx/0x0851540350afb80fd917cae6a72b82efad71fe2c8c04dde2fe69de9c6f1456ed", "BaseScan Tx 0x0851...56ed"],
+    ["https://basescan.org/tx/0xfbd1976a4322fd491c572a2aa187dd104c335fea3c1d7ea1878f506e156b4803", "BaseScan Tx 0xfbd1...4803"],
+    ["https://bitcoinstratigraphy.com/docs", "bitcoinstratigraphy.com/docs"],
+    ["https://bitcoinstratigraphy.com/cookbooks", "bitcoinstratigraphy.com/cookbooks"],
+    ["https://bitcoinstratigraphy.com/mcp", "bitcoinstratigraphy.com/mcp"],
+    ["https://payapi.market/provider/bitcoin-stratigraphy", "payapi.market/provider/bitcoin-stratigraphy"],
+    ["https://payapi.market/mcp", "payapi.market/mcp"],
+  ]) assert.ok(html.includes(`<a href="${url}">${label}</a>`), url);
+  assert.doesNotMatch(html, />0x[0-9a-f]{64}</);
   assert.doesNotMatch(html, /type="module"|id="root"/);
 }
 
 test("L08 preserves supplied body bytes and exact SEO and BlogPosting JSON-LD", () => {
   const body = source.replace(/^---\n[\s\S]*?\n---\n/, "").trim();
   assert.equal(createHash("sha256").update(body).digest("hex"),
-    "d583d48e47bda8de5f0cd0bd504944aa6691841800cfb07da3fb3a3da0057ffe");
+    "b3e6e7feca011a3d7de1913209f4c7be31c1d2108c4371620ef7750ca03d8333");
   checkArticle(renderBlogDocument(posts, post));
   assert.equal(posts[0].slug, slug);
   assert.equal(posts.length, 8);

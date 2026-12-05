@@ -84,9 +84,9 @@ For zero-signup, pay-per-call autonomous agents operating on EVM rails, all thre
 
 | Guard Route | OWASP 2026 Defense | PayAPI Settlement Verification (Base Mainnet) |
 | :--- | :--- | :--- |
-| `POST /api/v1/guard/context/verify` | **ASI01** Goal Hijack & **ASI06** RAG/Memory Poisoning | Settlement-verified · `$0.005` USDC · Base Block `65465871` · HTTP 200 real output |
-| `POST /api/v1/guard/manifest/pin` | **ASI04** MCP Supply-Chain Baseline Pinning | Settlement-verified · `$0.005` USDC · Base Block `65659052` · Tx `0x0851540350afb80fd917cae6a72b82efad71fe2c8c04dde2fe69de9c6f1456ed` |
-| `POST /api/v1/guard/manifest/verify` | **ASI04** Anti-Rug-Pull Mutation & Concealment Detection | Settlement-verified · `$0.005` USDC · Base Block `65567233` · Tx `0xfbd1976a4322fd491c572a2aa187dd104c335fea3c1d7ea1878f506e156b4803` |
+| `POST /api/v1/guard/context/verify` | **ASI01** Goal Hijack & **ASI06** RAG/Memory Poisoning | Settlement-verified · $0.005 USDC · Base Block 65465871 · HTTP 200 real output |
+| `POST /api/v1/guard/manifest/pin` | **ASI04** MCP Supply-Chain Baseline Pinning | Settlement-verified · $0.005 USDC · Base Block 65659052 · [BaseScan Tx 0x0851...56ed](https://basescan.org/tx/0x0851540350afb80fd917cae6a72b82efad71fe2c8c04dde2fe69de9c6f1456ed) |
+| `POST /api/v1/guard/manifest/verify` | **ASI04** Anti-Rug-Pull Mutation & Concealment Detection | Settlement-verified · $0.005 USDC · Base Block 65567233 · [BaseScan Tx 0xfbd1...4803](https://basescan.org/tx/0xfbd1976a4322fd491c572a2aa187dd104c335fea3c1d7ea1878f506e156b4803) |
 
 ### Stopping Silent MCP Tool Rug Pulls Before Execution
 
@@ -145,9 +145,9 @@ Bitcoin Stratigraphy's architecture is deliberately built **hash-first with expl
 
 ## Start Verifying in Under 60 Seconds
 
-* **Inspect live docs & quickstarts:** `https://bitcoinstratigraphy.com/docs` and `https://bitcoinstratigraphy.com/cookbooks`
-* **Connect via MCP (19 live tools, free `tools/list` discovery):** `https://bitcoinstratigraphy.com/mcp`
-* **Call settlement-verified x402 guards via PayAPI Market:** `https://payapi.market/mcp`
+* **Inspect live docs & quickstarts:** [bitcoinstratigraphy.com/docs](https://bitcoinstratigraphy.com/docs) and [bitcoinstratigraphy.com/cookbooks](https://bitcoinstratigraphy.com/cookbooks)
+* **Connect via MCP (19 live tools, free `tools/list` discovery):** [bitcoinstratigraphy.com/mcp](https://bitcoinstratigraphy.com/mcp)
+* **Verify all 3 settlement-verified x402 guards on PayAPI Market:** [payapi.market/provider/bitcoin-stratigraphy](https://payapi.market/provider/bitcoin-stratigraphy) (MCP search: [payapi.market/mcp](https://payapi.market/mcp))
 * **Install fail-closed SDKs:** `pip install bitcoin-stratigraphy-enterprise` or `npm install @bitcoin-stratigraphy/sdk`
 
 *All self-serve API access, prepaid Scanner Packs, and open-source packages are provided strictly AS-IS. Nothing in this article constitutes legal advice or a regulatory compliance guarantee.*

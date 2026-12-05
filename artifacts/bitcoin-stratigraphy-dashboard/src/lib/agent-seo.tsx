@@ -20,7 +20,9 @@ export const AGENT_STRUCTURED_DATA = {
       operatingSystem: "Web",
       url: `${origin}/developers/`,
       description:
-        "19 MCP tools at full capacity. Standard paid core calls require 250 sats/call over Lightning L402; two discovery tools are free. Escrow and host-enabled clearing use separate authorization and funding rules.",
+        "Fail-closed AI agent security with OWASP 2026 prompt injection, RAG poisoning, and MCP tool rug-pull defense; 4 live PyPI/npm SDKs, 19 MCP tools at full capacity, and L402/x402 payments. Standard paid core calls require 250 sats/call over Lightning L402; two discovery tools are free. Escrow and host-enabled clearing use separate authorization and funding rules.",
+      keywords: ["fail-closed AI agent security", "OWASP 2026 prompt injection defense", "RAG poisoning defense", "MCP tool rug-pull defense", "4 live PyPI/npm SDKs", "19 MCP tools", "L402/x402 payments"],
+      sameAs: ["https://payapi.market/provider/bitcoin-stratigraphy", "https://github.com/CharlesStrogish/bitcoin-stratigraphy-mcp"],
       featureList: AGENT_DISCOVERY.tools.map((tool) => tool.name),
       offers: {
         "@type": "Offer",

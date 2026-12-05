@@ -3,9 +3,9 @@ import { pageUrl } from "./site";
 export const FUNNEL_PAGES = [
   {
     path: "developers",
-    title: "BitcoinStratigraphy MCP Server | L402 Agentic Payments",
+    title: "Developers: AI Agent Security SDKs & APIs | Bitcoin Stratigraphy",
     description:
-      "AI failover protocols and LLM disaster recovery: Lightning continuity, L402 payments, and 19-tool capacity across 6 namespaces. Discover the host's enabled tools.",
+      "Integrate 4 live PyPI/npm SDKs, 19 MCP tools, and Base USDC x402 security guards with zero-redirect /.well-known/x402 and A2A agent-card discovery.",
     url: pageUrl("/developers"),
   },
   {

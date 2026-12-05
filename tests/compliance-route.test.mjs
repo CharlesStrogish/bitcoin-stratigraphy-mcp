@@ -164,8 +164,8 @@ test("dual funnels prerender exact SEO metadata and keep scanner and escrow iden
   const plugin = enterpriseSeoPlugin();
   const input = read("index.html");
   for (const [route, title, description] of [
-    ["developers", "BitcoinStratigraphy MCP Server | L402 Agentic Payments",
-      "AI failover protocols and LLM disaster recovery: Lightning continuity, L402 payments, and 19-tool capacity across 6 namespaces. Discover the host's enabled tools."],
+    ["developers", "Developers: AI Agent Security SDKs &amp; APIs | Bitcoin Stratigraphy",
+      "Integrate 4 live PyPI/npm SDKs, 19 MCP tools, and Base USDC x402 security guards with zero-redirect /.well-known/x402 and A2A agent-card discovery."],
     ["audit", "Article 12 Heuristic Prompt Risk Scan | Bitcoin Stratigraphy",
       "Run a paid keyword-based prompt risk review with a SHA-256 report hash. Results support evidence review, not legal certification, ZK proof, or Bitcoin timestamp."],
   ]) {

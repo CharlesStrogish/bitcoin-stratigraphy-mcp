@@ -37,7 +37,7 @@ test("landing copy and crawler metadata expose the three registry architecture p
   const software = schema["@graph"].find(node => node["@type"] === "SoftwareApplication");
   assert.equal(
     html.match(/<meta name="description" content="([^"]+)"/)[1],
-    "Non-custodial L402 notary for AI. Verify Ed25519 receipts, anchor Bitcoin state, enforce spend controls, and accrue qualifying 21% Agent Yield credits.",
+    "Fail-closed AI agent security, L402/x402 guards ($0.005 Base USDC), and 4 live PyPI/npm SDKs stopping OWASP 2026 prompt injection and MCP tool rug pulls.",
   );
   for (const tag of ["og:description", "twitter:description"]) {
     const content = html.match(new RegExp(`<meta (?:name|property)="${tag}" content="([^"]+)"`))[1];

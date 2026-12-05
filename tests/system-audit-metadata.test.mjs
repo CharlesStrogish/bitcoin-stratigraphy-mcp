@@ -208,7 +208,7 @@ test("developers continuity guide is prerendered with honest failover scope and 
       "fiat_gateway_offline", "native_lightning_active",
       "No payment is sent automatically", "fails closed",
     ]) assert.ok(html.includes(text), text);
-    assert.match(html, /name="description" content="[^"]*AI failover protocols/);
+    assert.ok(html.includes('name="description" content="Integrate 4 live PyPI/npm SDKs, 19 MCP tools, and Base USDC x402 security guards with zero-redirect /.well-known/x402 and A2A agent-card discovery."'));
     assert.ok(!html.includes('data-testid="fiat-mint-checkout"'));
   }
   const readme = load("README.md");

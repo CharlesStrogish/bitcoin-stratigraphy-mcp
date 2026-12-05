@@ -7,9 +7,9 @@ import { readBlogPosts } from "./blog/content";
 import { pageUrl, siteUrl } from "./src/lib/site";
 
 export const BLOG_TITLE =
-  "Enterprise AI & Bitcoin Engineering Blog | Bitcoin Stratigraphy";
+  "AI Agent Security Engineering Blog | Bitcoin Stratigraphy";
 export const BLOG_DESCRIPTION =
-  "Engineering notes on autonomous AI agents, enterprise audit evidence, MCP integrations, and Bitcoin payment infrastructure.";
+  "Deep technical architecture on fail-closed AI agent security, OWASP 2026 defense, MCP manifest pinning, L402/x402 micropayments, and post-quantum agility.";
 
 export function escapeHtml(value: string): string {
   return value.replace(

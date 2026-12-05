@@ -290,8 +290,8 @@ test("grounding production: bare and slash routes return HTTP 200 with canonical
     const html = await response.text();
     assert.match(html, /<h1>Daily AI Agent Security Grounding<\/h1>/);
     assert.match(html, /rel="canonical" href="https:\/\/bitcoinstratigraphy\.com\/grounding"/);
-    assert.match(html, /<title>Daily AI Agent Security Grounding \| Browser Ed25519 Verifier/);
-    assert.match(html, /name="description" content="Inspect today/);
+    assert.match(html, /<title>AI Agent Provenance &amp; Cryptographic Grounding \| Bitcoin Stratigraphy<\/title>/);
+    assert.match(html, /name="description" content="Hash-first SHA-256 grounding, RFC 6962 Merkle flight recorders, and Ed25519 receipts supporting AI agent provenance and EU AI Act Article 12 record-keeping\."/);
     assert.match(html, /100%|Zero receipt data/);
     assert.doesNotMatch(html, /id="escrow-application-jsonld"/);
   }

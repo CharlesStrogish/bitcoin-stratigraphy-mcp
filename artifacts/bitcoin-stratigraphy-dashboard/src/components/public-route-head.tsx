@@ -58,7 +58,12 @@ export function PublicRouteHead() {
   }, [location]);
   useEffect(() => {
     const path = location.split("?")[0]!.replace(/\/$/, "");
-    const page = path === "/privacy"
+    const page = path === ""
+      ? {
+        title: "Bitcoin Stratigraphy | Fail-Closed AI Agent Security & MCP Server",
+        description: "Fail-closed AI agent security, L402/x402 guards ($0.005 Base USDC), and 4 live PyPI/npm SDKs stopping OWASP 2026 prompt injection and MCP tool rug pulls.",
+      }
+      : path === "/privacy"
       ? { title: PRIVACY_TITLE, description: PRIVACY_DESCRIPTION }
       : path === "/grounding"
       ? { title: GROUNDING_TITLE, description: GROUNDING_DESCRIPTION }

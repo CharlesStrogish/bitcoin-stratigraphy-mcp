@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { once } from "node:events";
+import { fileURLToPath } from "node:url";
+import { tsImport } from "tsx/esm/api";
+import express from "../artifacts/bitcoin-stratigraphy-dashboard/node_modules/express/index.js";
+import { createFrontendApp } from "../artifacts/bitcoin-stratigraphy-dashboard/server.mjs";
 
 const origin = "https://bitcoinstratigraphy.com";
 const load = (file) => readFile(new URL(`../${file}`, import.meta.url), "utf8");
@@ -28,8 +33,73 @@ function meta(html, key) {
     (tag) => tag.includes(`name="${key}"`) || tag.includes(`property="${key}"`),
   );
   assert.equal(matching.length, 1, `Expected one ${key} tag`);
-  return matching[0].match(/content="([^"]*)"/)?.[1] ?? "";
+  return (matching[0].match(/content="([^"]*)"/)?.[1] ?? "").replace(/&amp;/g, "&");
 }
+
+test("all six core routes render exact AI agent security metadata before JavaScript", async (t) => {
+  const { registerDocsRoutes } = await tsImport(
+    "../artifacts/api-server/src/routes/docs.ts", import.meta.url,
+  );
+  const app = express();
+  registerDocsRoutes(app, fileURLToPath(new URL("../artifacts/api-server/src/public", import.meta.url)));
+  app.use(createFrontendApp());
+  const server = app.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  t.after(() => new Promise((resolve) => {
+    server.closeAllConnections();
+    server.close(resolve);
+  }));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  for (const [route, canonicalPath, title, description] of [
+    ["/", "/", "Bitcoin Stratigraphy | Fail-Closed AI Agent Security & MCP Server",
+      "Fail-closed AI agent security, L402/x402 guards ($0.005 Base USDC), and 4 live PyPI/npm SDKs stopping OWASP 2026 prompt injection and MCP tool rug pulls."],
+    ["/docs", "/docs", "AI Agent Security Docs: SDKs, MCP & x402 | Bitcoin Stratigraphy",
+      "Developer docs for 4 live fail-closed Python/TypeScript SDKs, 19 MCP tools, and settlement-verified Base USDC x402 prompt-injection and anti-rug-pull guards."],
+    ["/cookbooks", "/cookbooks", "AI Agent Security Cookbooks & SDK Guides | Bitcoin Stratigraphy",
+      "Production Python and TypeScript quickstarts for LangChain, LlamaIndex, and CrewAI using fail-closed handshakes, L402 macaroons, and $0.005 x402 guards."],
+    ["/blog", "/blog/", "AI Agent Security Engineering Blog | Bitcoin Stratigraphy",
+      "Deep technical architecture on fail-closed AI agent security, OWASP 2026 defense, MCP manifest pinning, L402/x402 micropayments, and post-quantum agility."],
+    ["/developers", "/developers/", "Developers: AI Agent Security SDKs & APIs | Bitcoin Stratigraphy",
+      "Integrate 4 live PyPI/npm SDKs, 19 MCP tools, and Base USDC x402 security guards with zero-redirect /.well-known/x402 and A2A agent-card discovery."],
+    ["/grounding", "/grounding", "AI Agent Provenance & Cryptographic Grounding | Bitcoin Stratigraphy",
+      "Hash-first SHA-256 grounding, RFC 6962 Merkle flight recorders, and Ed25519 receipts supporting AI agent provenance and EU AI Act Article 12 record-keeping."],
+  ]) {
+    const response = await fetch(base + route);
+    assert.equal(response.status, 200, route);
+    const html = await response.text();
+    const head = html.split("</head>")[0];
+    assert.equal((head.match(/<title>/g) ?? []).length, 1, route);
+    assert.equal(head.match(/<title>([^<]+)<\/title>/)[1].replace(/&amp;/g, "&"), title, route);
+    for (const key of ["og:title", "twitter:title"]) assert.equal(meta(head, key), title, `${route} ${key}`);
+    for (const key of ["description", "og:description", "twitter:description"])
+      assert.equal(meta(head, key), description, `${route} ${key}`);
+    assert.ok(head.includes(`rel="canonical" href="${origin}${canonicalPath}"`), route);
+    assert.equal(meta(head, "og:url"), origin + canonicalPath, route);
+    assert.equal(meta(head, "twitter:url"), origin + canonicalPath, route);
+    assert.doesNotMatch(head, /<meta\b[^>]*name="robots"[^>]*content="[^"]*noindex/, route);
+    for (const match of head.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g))
+      assert.doesNotThrow(() => JSON.parse(match[1]), route);
+  }
+});
+
+test("rendered root software schemas lead with security and link the live authority profiles", async () => {
+  const html = await load("artifacts/bitcoin-stratigraphy-dashboard/dist/public/index.html");
+  const schemas = [...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)]
+    .flatMap((match) => {
+      const schema = JSON.parse(match[1]);
+      return schema["@graph"] ?? [schema];
+    });
+  for (const identity of [origin + "/#software", origin + "/#agent-application", "Bitcoin Stratigraphy Data Engine"]) {
+    const schema = schemas.find((entry) => entry["@id"] === identity || entry.name === identity);
+    assert.ok(schema, identity);
+    assert.match(schema.description, /^Fail-closed AI agent security/);
+    for (const phrase of ["OWASP 2026", "prompt injection", "RAG poisoning", "rug-pull", "4 live PyPI/npm SDKs", "19 MCP tools", "L402", "x402"])
+      assert.ok(schema.description.includes(phrase), `${identity}: ${phrase}`);
+    assert.ok(schema.keywords.includes("fail-closed AI agent security"));
+    for (const url of ["https://payapi.market/provider/bitcoin-stratigraphy", "https://github.com/CharlesStrogish/bitcoin-stratigraphy-mcp"])
+      assert.ok(schema.sameAs.includes(url), `${identity}: ${url}`);
+  }
+});
 
 test("dashboard metadata preserves enterprise branding, attribution and batch-pricing discovery", async () => {
   const html = await load(
@@ -38,10 +108,10 @@ test("dashboard metadata preserves enterprise branding, attribution and batch-pr
   assert.equal((html.match(/<title>/g) ?? []).length, 1);
   assert.match(
     html,
-    /<title>Bitcoin Stratigraphy \| Enterprise L402 Data Engine & MCP Server<\/title>/,
+    /<title>Bitcoin Stratigraphy \| Fail-Closed AI Agent Security &amp; MCP Server<\/title>/,
   );
   for (const key of ["og:title", "twitter:title"]) {
-    assert.equal(meta(html, key), "Bitcoin Stratigraphy | Enterprise L402 Data Engine & MCP Server");
+    assert.equal(meta(html, key), "Bitcoin Stratigraphy | Fail-Closed AI Agent Security & MCP Server");
   }
   assert.equal(meta(html, "robots"), "index, follow");
   const verificationTags = [
@@ -54,12 +124,12 @@ test("dashboard metadata preserves enterprise branding, attribution and batch-pr
   ]);
   assert.equal(
     meta(html, "description"),
-    "Non-custodial L402 notary for AI. Verify Ed25519 receipts, anchor Bitcoin state, enforce spend controls, and accrue qualifying 21% Agent Yield credits.",
+    "Fail-closed AI agent security, L402/x402 guards ($0.005 Base USDC), and 4 live PyPI/npm SDKs stopping OWASP 2026 prompt injection and MCP tool rug pulls.",
   );
   for (const key of ["og:description", "twitter:description"]) {
     assert.equal(
       meta(html, key),
-      "Non-custodial L402 notary for AI. Verify Ed25519 receipts, anchor Bitcoin state, enforce spend controls, and accrue qualifying 21% Agent Yield credits.",
+      "Fail-closed AI agent security, L402/x402 guards ($0.005 Base USDC), and 4 live PyPI/npm SDKs stopping OWASP 2026 prompt injection and MCP tool rug pulls.",
       key,
     );
   }
@@ -189,6 +259,16 @@ test("crawler rules and sitemap include developer pages and MCP discovery", asyn
     assert.ok(urls.includes(origin + path), path);
   }
   assert.ok(urls.every((url) => new URL(url).origin === origin));
+  const builtSitemap = await load("artifacts/bitcoin-stratigraphy-dashboard/dist/public/sitemap.xml");
+  const { readBlogPosts } = await tsImport(
+    "../artifacts/bitcoin-stratigraphy-dashboard/blog/content.ts", import.meta.url,
+  );
+  const posts = readBlogPosts();
+  assert.equal(posts.length, 8);
+  for (const route of ["/", "/docs", "/cookbooks", "/blog/", "/grounding",
+    ...posts.map((post) => `/blog/${post.slug}/`)]) {
+    assert.equal(builtSitemap.split(`<loc>${origin}${route}</loc>`).length - 1, 1, route);
+  }
 });
 
 test("developer pages, README and AI guides expose canonical documentation links", async () => {

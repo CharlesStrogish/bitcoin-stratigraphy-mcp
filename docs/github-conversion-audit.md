@@ -207,8 +207,8 @@ reachability check, not a paid API execution or a security certification.
 | `https://github.com/CharlesStrogish/bitcoin-stratigraphy-mcp/blob/main/docs/tool-integrity.md#webhook-callback-signatures` | 200 |
 | `https://github.com/CharlesStrogish/bitcoin-stratigraphy-mcp/blob/main/npm/mcp-server/README.md` | 200 |
 | `https://github.com/CharlesStrogish/bitcoin-stratigraphy-mcp/blob/main/sdk/python/README.md` | 200 |
-| `https://glama.ai/mcp/connectors/com.bitcoinstratigraphy/bitcoin-stratigraphy-enterprise-data-engine-and-agent-notary-hub` | 200 |
-| `https://glama.ai/mcp/connectors/com.bitcoinstratigraphy/bitcoin-stratigraphy-enterprise-data-engine-and-agent-notary-hub/badges/score.svg` | 200; badge |
+| `https://glama.ai/mcp/connectors/com.bitcoinstratigraphy/mcp` | 200 |
+| `https://glama.ai/mcp/connectors/com.bitcoinstratigraphy/mcp/badges/score.svg` | 200; badge |
 | `https://img.shields.io/badge/LangChain-Ready-1C3C3C` | 200; badge |
 | `https://img.shields.io/badge/LlamaIndex-Ready-6366F1` | 200; badge |
 | `https://img.shields.io/badge/OpenTimestamps-Integrated-F7931A` | 200; badge |

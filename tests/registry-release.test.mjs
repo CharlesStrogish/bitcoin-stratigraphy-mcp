@@ -56,6 +56,10 @@ test("registry sandbox and notarization pricing claims match the release", () =>
 test("README prominently links native frameworks and all three readiness badges", () => {
   assert.match(
     readme.split("\n").slice(0, 80).join("\n"),
+    /# Bitcoin Stratigraphy — Fail-Closed AI Agent Security & MCP Server/,
+  );
+  assert.match(
+    readme,
     new RegExp(`v${pkg.version.replaceAll(".", "\\.")} — 19 Fiduciary-grade MCP Tools`),
   );
   assert.match(

@@ -1,26 +1,49 @@
-# Bitcoin Stratigraphy MCP: Enterprise Data Engine & L402 Oracle
+# Bitcoin Stratigraphy — Fail-Closed AI Agent Security & MCP Server
 
-The undisputed #1 Enterprise Data Engine for autonomous AI swarms. Deploy 19 canonical MCP tools to eradicate agent hallucinations using thermodynamic Bitcoin state-anchoring and OpenTimestamps. Built for Fortune 500 risk teams requiring automated EU AI Act compliance, zero-touch procurement, and programmatic L402 revenue sharing.
+**Fail-closed AI agent security, cryptographic notary hub, and L402/x402 data engine — Architected by Charles R. Strogish.**
 
-**v2.1.3 — 19 Fiduciary-grade MCP Tools across 6 namespaces — full platform capacity.**
-The catalog comprises the original 16 core tools, `payment.get_escrow`, and
-the host-enabled `clearing.create_contract` and `clearing.settle_contract`
-extension. Discover each host's enabled tools with `tools/list`; clearing is
-opt-in, and **production clearing settlement and payouts remain disabled**.
+Domain-verified in the Official MCP Registry (`com.bitcoinstratigraphy/mcp`) and hardened across **1,878 automated regression tests** (1,481 Node, 325 main Python, 15 additional Python, 29 standalone MCP, and 28 pipeline tests at 100% pipeline statement and branch coverage).
 
-**[Developer Portal & Live Tool Explorer](https://bitcoinstratigraphy.com/docs)** · **[Python SDK & Integration Cookbooks](https://bitcoinstratigraphy.com/cookbooks)** · **[Enterprise Troubleshooting & Disaster Recovery](https://bitcoinstratigraphy.com/developers/enterprise-troubleshooting)** · **[Zero-Trust Security Audit (1,064 Tests)](https://bitcoinstratigraphy.com/security)** · **[OWASP MCP03 Tool-Poisoning Defense Guide (Nov 19)](https://bitcoinstratigraphy.com/blog/defending-autonomous-ai-swarms-mcp-tool-poisoning-hijacking/)**
+Stop **OWASP Top 10 for Agentic Applications 2026** runtime attacks—**ASI01** (Agent Goal Hijack / prompt injection), **ASI04** (Agentic Supply Chain / silent MCP tool rug pulls), and **ASI06** (RAG & Memory Poisoning)—using **4 live PyPI/npm SDKs**, **3 settlement-verified $0.005 Base USDC x402 guards**, **19 live MCP tools**, and hash-first SHA-256 flight recorders built with cryptographic agility to support EU AI Act Article 12 technical record-keeping.
+
+**Live Surfaces:** [bitcoinstratigraphy.com](https://bitcoinstratigraphy.com) · [Developer Docs](https://bitcoinstratigraphy.com/docs) · [Cookbooks](https://bitcoinstratigraphy.com/cookbooks) · [Engineering Blog](https://bitcoinstratigraphy.com/blog/) · [PayAPI Market (3/3 Verified)](https://payapi.market/provider/bitcoin-stratigraphy) · [Glama Official Connector](https://glama.ai/mcp/connectors/com.bitcoinstratigraphy/mcp)
+
+---
+
+## 4 Live Fail-Closed Client SDKs (PyPI & npm)
+
+All four client distributions default to a **fail-closed boot handshake** before paid execution runs and hash raw payloads locally using RFC 8785 canonical UTF-8 JSON so raw payloads and private labels never leave your VPC:
+
+| Package | Registry & Version | Install Command | Role & Provenance |
+| :--- | :--- | :--- | :--- |
+| `@bitcoin-stratigraphy/sdk` | npm `0.1.0` | `npm install @bitcoin-stratigraphy/sdk` | TypeScript REST & `/mcp` client; 2FA-locked publishing |
+| `bitcoin-stratigraphy-enterprise` | PyPI `0.3.0` | `pip install bitcoin-stratigraphy-enterprise` | Synchronous Python enterprise client; GitHub Actions OIDC Trusted Publishing |
+| `bitcoin-stratigraphy-mcp-client` | PyPI `0.1.0` | `pip install bitcoin-stratigraphy-mcp-client` | Async NIP-98 transport & LangChain / LlamaIndex / CrewAI adapters; OIDC Trusted Publishing |
+| `@bitcoinstratigraphy/agent-yield` | npm `0.4.0` | `npm install @bitcoinstratigraphy/agent-yield` | Agent-yield client & fiduciary routing; OIDC Trusted Publishing |
+
+---
+
+## 3 Settlement-Verified x402 Security Guards ($0.005 Base USDC)
+
+For zero-signup, pay-per-call autonomous agents on EVM rails, all three stateless Bitcoin Stratigraphy Guard APIs are live and **3/3 settlement-verified on [PayAPI Market](https://payapi.market/provider/bitcoin-stratigraphy)** over Base (`eip155:8453`) via HTTP 402 (`x402`):
+
+* **`POST /api/v1/guard/context/verify`** *(OWASP ASI01 & ASI06)* — Screens untrusted RAG, web, email, and memory text for prompt injection and smuggling, returning an offline-verifiable Ed25519 zero-echo receipt.
+* **`POST /api/v1/guard/manifest/pin`** *(OWASP ASI04)* — Canonicalizes any remote MCP server's `tools/list` manifest via RFC 8785 into a deterministic SHA-256 baseline with an Ed25519-signed provenance receipt and invisible Unicode concealment scan.
+* **`POST /api/v1/guard/manifest/verify`** *(OWASP ASI04)* — Detects silent tool description mutations, `inputSchema` drift, and hidden prompt-injection concealment against a pinned SHA-256 baseline so orchestrators halt fail-closed before execution.
+
+---
 
 ## Enterprise Architecture & Capabilities
 
-* **Zero-Touch Enterprise Procurement:** Pre-wired for LangChain and CrewAI swarms. When an agent hits a compliance wall, it automatically requests a $500 L402 API authorization and instantly resumes operations via our automated Brevo-Stripe fulfillment loop.
-* **Zero-Trust Security & Compliance:** The [published security audit](https://bitcoinstratigraphy.com/security) reports that the architecture cleared **1,064 rigorous regression and penetration tests** with **0 critical, high, medium, or low vulnerabilities detected** in that audit. Provide your CISO with machine-readable, SHA-256 cryptographic proof of execution to support EU AI Act Article 12 compliance; the report is not a guarantee against future vulnerabilities.
-  (Historical audit snapshot; the current automated CI suite stands at
-  **1,344 passing tests**: 1,036 Node, 280 Python, and 28 pipeline tests at
-  100% pipeline statement and branch coverage.)
-* **The 21% Algorithmic Handshake:** Build your applications on top of our infrastructure. The **21% Agent Yield** programmatic pool consists of the **15% upstream origin allocation + 6% verifying caller allocation** for eligible authenticated, paid verification of the same statement. These are ledger allocations, not guaranteed income or automatic wallet payouts; other tool allocations remain unchanged.
-* **Eradicate Hallucinations:** Ground your LLMs with immutable, un-forkable truth via thermodynamic Bitcoin telemetry and OpenTimestamps state anchoring.
-* **Free Tool Discovery:** List available stratigraphy and proof tools without payment, then check per-tool satoshi prices before committing.
+* **Fail-Closed Supply-Chain & Schema Defense (OWASP ASI04 / MCP03):** Pin and verify SHA-256 tool-definition hashes and Ed25519 signatures at `/.well-known/integrity.json` and `/.well-known/jwks.json` before exposing external MCP tool schemas to an LLM.
+* **Zero-Trust Security & Regression Discipline:** The published security audit reports a historical snapshot of 1,064 regression and penetration tests with 0 critical, high, medium, or low vulnerabilities detected in that audit; the current automated CI suite stands at **1,878 passing tests** (1,481 Node, 325 main Python, 15 additional Python, 29 standalone MCP, and 28 pipeline tests at 100% pipeline statement and branch coverage). Passing automated tests demonstrates deterministic regression discipline within tested boundaries and is not a guarantee of zero vulnerabilities.
+* **Cryptographic State Grounding & Auditability:** Anchor agent decisions and dataset digests with deterministic RFC 6962 Merkle flight recorders, detached OpenTimestamps (`.ots`) receipts (`proof.notarize`), and signed Bitcoin block-tip attestations (`proof.ground`) to detect state drift and provide tamper-evident audit trails supporting EU AI Act Article 12 technical record-keeping. Verify supported receipts offline via `/static/verify.html`. *(A pending calendar receipt is not confirmed Bitcoin inclusion, a Merkle path is not a zero-knowledge proof, and technical audit artifacts are not legal advice or a regulatory compliance guarantee.)*
+* **Post-Quantum Cryptographic Agility:** Hash-first SHA-256 commitments paired with explicit caller issuer key pinning (`expected_issuer_public_key`) decoupled from transport prepare the provenance layer for hybrid classical + NIST post-quantum dual-signing (ML-DSA / SLH-DSA) without breaking existing hash commitments.
+* **Flexible Enterprise Rails (L402, x402 & Prepaid Scanner Packs):** Run native Lightning L402 macaroons with attenuated child caveats (`proof.attenuate`) across 19 live MCP tools at [https://bitcoinstratigraphy.com/mcp](https://bitcoinstratigraphy.com/mcp), pay per call in Base USDC via `x402` (`$0.005`), or use the separate Stripe-hosted **$500 Enterprise Scanner Pack** (100 prepaid heuristic scanner calls over 30 days; separate prepaid pack flow, not an automatic solver for arbitrary Lightning invoices and does not grant an AGPLv3 commercial copyright waiver).
+* **The 21% Algorithmic Handshake:** The 21% Agent Yield programmatic pool consists of a 15% upstream origin allocation + 6% verifying caller allocation for eligible authenticated, paid verification of the same statement. These are ledger allocations, not guaranteed income or automatic wallet payouts.
+* **Zero-Redirect Machine Discovery (`HTTP 200`):** Direct machine-readable discovery with zero redirects at `/.well-known/x402`, signed A2A v1.0 `/.well-known/agent-card.json`, `/.well-known/integrity.json`, `/.well-known/jwks.json`, `/llms.txt`, `/llms-full.txt`, and `/openapi.json`, plus free `tools/list` discovery on `/mcp`.
 
+**[Enterprise Troubleshooting & Disaster Recovery](https://bitcoinstratigraphy.com/developers/enterprise-troubleshooting)** · **[Zero-Trust Security Audit (1,064 Tests)](https://bitcoinstratigraphy.com/security)** · **[OWASP MCP03 Tool-Poisoning Defense Guide (Nov 19)](https://bitcoinstratigraphy.com/blog/defending-autonomous-ai-swarms-mcp-tool-poisoning-hijacking/)**
 
 ## Swarm Continuity & Disaster Recovery
 
@@ -395,7 +418,7 @@ All data is provided **"AS IS" and "AS AVAILABLE", without warranty**, express o
 implied. To the fullest extent permitted by applicable law, the Bitcoin
 Stratigraphy Data Engine and its founder/architect, **Charles R. Strogish, shall
 not be held liable for enterprise losses**, downstream financial execution,
-hallucinations, or client-system logic failures.
+or client-system logic failures.
 
 New L402 macaroons carry `liability = "charles_r_strogish_held_harmless"` in their
 authenticated HMAC chain. API responses communicate the proposed terms through
@@ -441,7 +464,7 @@ Merkle audit path, not a zero-knowledge proof.
 
 ### M2M Cryptographic Handshakes & The Zero-Trust Swarm Standard
 
-In the machine economy, autonomous agents cannot rely on trust, heuristics, or unverified peer outputs. The Bitcoin Stratigraphy Data Engine serves as the global clearinghouse and base-layer trust protocol for non-human entities. Enterprise swarms use our L402 Oracle as a zero-trust firewall to verify the outputs of other sub-agents. By requiring a Stratigraphy OpenTimestamps (.ots) receipt or Groth16 proof before accepting data from a peer agent, swarms mathematically eliminate hallucinations, prevent compute-theft, and establish an unforgeable chain of custody across the global AI network.
+Anchor agent decisions and dataset digests with deterministic RFC 6962 Merkle flight recorders, detached OpenTimestamps (`.ots`) receipts (`proof.notarize`), and signed Bitcoin block-tip attestations (`proof.ground`) to detect state drift and provide tamper-evident audit trails supporting EU AI Act Article 12 technical record-keeping. Verify supported receipts offline via `/static/verify.html`. *(A pending calendar receipt is not confirmed Bitcoin inclusion, a Merkle path is not a zero-knowledge proof, and technical audit artifacts are not legal advice or a regulatory compliance guarantee.)*
 
 - **In-band Article 12 context binding:** synchronous calls accept
   `params._meta.agentContextSha256` or `X-Agent-Context-SHA256`. A lowercase SHA-256

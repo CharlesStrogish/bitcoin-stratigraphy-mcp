@@ -9,13 +9,36 @@ test("enterprise README preserves value propositions and links the audit report 
   const capabilities = section("Enterprise Architecture & Capabilities");
   assert.ok(capabilities);
   for (const label of [
-    "Zero-Touch Enterprise Procurement", "Zero-Trust Security & Compliance",
-    "The 21% Algorithmic Handshake", "Eradicate Hallucinations", "Free Tool Discovery",
+    "Fail-Closed Supply-Chain & Schema Defense (OWASP ASI04 / MCP03)",
+    "Zero-Trust Security & Regression Discipline",
+    "Cryptographic State Grounding & Auditability",
+    "Post-Quantum Cryptographic Agility",
+    "Flexible Enterprise Rails (L402, x402 & Prepaid Scanner Packs)",
+    "The 21% Algorithmic Handshake", "Zero-Redirect Machine Discovery (`HTTP 200`)",
   ]) assert.ok(capabilities.includes(`**${label}:**`), label);
   assert.match(capabilities, /published security audit.*reports/);
-  assert.match(capabilities, /1,064 rigorous regression and penetration tests/);
+  assert.match(capabilities, /historical snapshot of 1,064 regression and penetration tests/);
   assert.match(capabilities, /0 critical, high, medium, or low vulnerabilities detected/);
-  assert.match(capabilities, /not a guarantee against future vulnerabilities/);
+  assert.match(capabilities, /not a guarantee of zero vulnerabilities/);
+  assert.match(capabilities, /1,878 passing tests/);
+  assert.match(capabilities, /1,481 Node, 325 main Python, 15 additional Python, 29 standalone MCP, and 28 pipeline tests at 100% pipeline statement and branch coverage/);
+  assert.doesNotMatch(readme, /hallucinat|immutable, un-forkable truth|1,344|1,488|1,869|1,876|\$500 L402 API authorization/i);
+  for (const path of [
+    "/.well-known/x402", "/.well-known/agent-card.json",
+    "/.well-known/integrity.json", "/.well-known/jwks.json",
+    "/llms.txt", "/llms-full.txt", "/openapi.json",
+  ]) assert.ok(capabilities.includes(`\`${path}\``), path);
+  assert.ok(readme.startsWith("# Bitcoin Stratigraphy — Fail-Closed AI Agent Security & MCP Server\n"));
+  const sdks = section("4 Live Fail-Closed Client SDKs (PyPI & npm)");
+  for (const name of [
+    "@bitcoin-stratigraphy/sdk", "bitcoin-stratigraphy-enterprise",
+    "bitcoin-stratigraphy-mcp-client", "@bitcoinstratigraphy/agent-yield",
+  ]) assert.ok(sdks.includes(`\`${name}\``), name);
+  const guards = section("3 Settlement-Verified x402 Security Guards ($0.005 Base USDC)");
+  assert.ok(guards.includes("https://payapi.market/provider/bitcoin-stratigraphy"));
+  for (const path of ["context/verify", "manifest/pin", "manifest/verify"]) {
+    assert.ok(guards.includes(`POST /api/v1/guard/${path}`), path);
+  }
   for (const [label, route] of [
     ["Enterprise Troubleshooting & Disaster Recovery", "/developers/enterprise-troubleshooting"],
     ["Zero-Trust Security Audit (1,064 Tests)", "/security"],

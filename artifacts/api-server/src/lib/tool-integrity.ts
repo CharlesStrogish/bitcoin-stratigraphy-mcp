@@ -179,6 +179,8 @@ export function createToolIntegrityManifest(
     key_id: createHash("sha256")
       .update(publicKey.export({ type: "spki", format: "der" }))
       .digest("hex"),
+    jwks_pqc_url: "https://bitcoinstratigraphy.com/.well-known/jwks-pqc.json",
+    pqc_attest_endpoint: "/api/v1/guard/pqc/attest",
     tools: Object.freeze(entries),
   });
 }

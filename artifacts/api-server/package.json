@@ -18,6 +18,7 @@
     "@getbrevo/brevo": "6.2.0",
     "@google-cloud/storage": "^9.0.0",
     "@modelcontextprotocol/sdk": "1.32.2",
+    "@noble/post-quantum": "0.7.1",
     "@replit/connectors-sdk": "^0.4.1",
     "@scure/base": "^2.0.0",
     "@scure/bip32": "2.0.1",

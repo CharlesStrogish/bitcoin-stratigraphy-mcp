@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { generateKeyPairSync } from "node:crypto";
+import { generateKeyPairSync, randomBytes } from "node:crypto";
 import { once } from "node:events";
 import { mkdtemp, writeFile, rm, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -7,6 +7,7 @@ import path from "node:path";
 import test from "node:test";
 import { tsImport } from "tsx/esm/api";
 import express from "../artifacts/api-server/node_modules/express/index.js";
+import { slh_dsa_sha2_128s } from "../artifacts/api-server/node_modules/@noble/post-quantum/slh-dsa.js";
 import { createFrontendApp } from "../artifacts/bitcoin-stratigraphy-dashboard/server.mjs";
 import { JSON_DISCOVERY_PATHS, agentDiscoveryHeaders } from "../artifacts/bitcoin-stratigraphy-dashboard/agent-discovery-headers.mjs";
 
@@ -16,13 +17,18 @@ const { buildX402DomainDiscovery } = await load("lib/x402-domain-discovery");
 const { registerA2aDiscoveryRoutes } = await load("routes/a2a-discovery");
 const { registerRugPullGuardRoutes } = await load("routes/rug-pull-guard");
 const { registerContextPoisoningGuardRoutes } = await load("routes/context-poisoning-guard");
+const { registerPqcAttestRoutes } = await load("routes/pqc-attest");
 const { apiRootAliases } = await load("middleware/apiRootAliases");
 const key = generateKeyPairSync("ed25519").privateKey;
+const pqcTestKeyHex = Buffer.from(
+  slh_dsa_sha2_128s.keygen(new Uint8Array(randomBytes(48))).secretKey,
+).toString("hex");
+const pqcEnv = { BS_PQC_SLH_DSA_SECRET_KEY_HEX: pqcTestKeyHex };
 const canonical = "https://bitcoinstratigraphy.com";
 const payTo = "0x1234567890123456789012345678901234567890";
 const paths = [
   "/api/v1/guard/context/verify", "/api/v1/guard/manifest/pin",
-  "/api/v1/guard/manifest/verify",
+  "/api/v1/guard/manifest/verify", "/api/v1/guard/pqc/attest",
 ];
 
 async function listen(t, app) {
@@ -54,10 +60,12 @@ async function fixture(t) {
   registerA2aDiscoveryRoutes(app, key);
   registerRugPullGuardRoutes(app, key, env);
   registerContextPoisoningGuardRoutes(app, key, env);
+  registerPqcAttestRoutes(app, key, env, pqcEnv);
   const api = await listen(t, app);
   const validator = express();
   registerRugPullGuardRoutes(validator, key, {});
   registerContextPoisoningGuardRoutes(validator, key, {});
+  registerPqcAttestRoutes(validator, key, {}, pqcEnv);
   const unpaidValidator = await listen(t, validator);
   const directory = await mkdtemp(path.join(tmpdir(), "direct-discovery-"));
   await writeFile(path.join(directory, "index.html"), "<html>SPA MUST NOT LEAK</html>");
@@ -116,7 +124,10 @@ test("compact x402 discovery matches actual unpaid 402 terms and examples on all
     assert.equal(manifest.x402Version, challenge.x402Version);
     for (const field of ["scheme", "payTo", "network", "asset", "amount"])
       assert.equal(resource.accepts[0][field], challenge.accepts[0][field], field);
-    assert.equal(resource.accepts[0].amount, "5000");
+    assert.equal(
+      resource.accepts[0].amount,
+      route === "/api/v1/guard/pqc/attest" ? "15000" : "5000",
+    );
     assert.equal(resource.description, challenge.resource.description);
     assert.deepEqual(resource.example, challenge.extensions.bazaar.info.input.body);
     const validated = await fetch(unpaidValidator + route, {
@@ -132,9 +143,9 @@ test("x402 discovery tracks configured network and per-route prices, and never i
   const manifest = await buildX402DomainDiscovery({
     X402_PAY_TO: payTo, X402_NETWORK: "eip155:84532",
     X402_GUARD_CONTEXT_PRICE: "$0.001", X402_GUARD_PIN_PRICE: "$0.002",
-    X402_GUARD_VERIFY_PRICE: "$0.003",
+    X402_GUARD_VERIFY_PRICE: "$0.003", X402_GUARD_PQC_PRICE: "$0.015",
   });
-  assert.deepEqual(manifest.resources.map(({ accepts: [terms] }) => terms.amount), ["1000", "2000", "3000"]);
+  assert.deepEqual(manifest.resources.map(({ accepts: [terms] }) => terms.amount), ["1000", "2000", "3000", "15000"]);
   for (const { accepts: [terms] } of manifest.resources) {
     assert.equal(terms.payTo, payTo);
     assert.equal(terms.network, "eip155:84532");

@@ -3,7 +3,10 @@
 import { x402Version } from "@x402/core";
 import { ExactEvmScheme } from "@x402/evm/exact/server";
 import {
-  contextGuardPaymentRoutes, guardPaymentRoutes, parseGuardPaymentConfig,
+  contextGuardPaymentRoutes,
+  guardPaymentRoutes,
+  parseGuardPaymentConfig,
+  pqcAttestPaymentRoutes,
 } from "./x402-guard";
 import { CANONICAL_ORIGIN, canonicalUrl } from "./public-site";
 
@@ -21,6 +24,8 @@ export async function buildX402DomainDiscovery(
       ({ route, value, prefix: "/api/v1/guard/context" })),
     ...Object.entries(guardPaymentRoutes(config)).map(([route, value]) =>
       ({ route, value, prefix: "/api/v1/guard/manifest" })),
+    ...Object.entries(pqcAttestPaymentRoutes(config, env)).map(([route, value]) =>
+      ({ route, value, prefix: "/api/v1/guard/pqc" })),
   ] : [];
   const scheme = new ExactEvmScheme();
   const resources = await Promise.all(routes.map(async ({ route, value, prefix }) => {
@@ -48,6 +53,7 @@ export async function buildX402DomainDiscovery(
       openapi: canonicalUrl("/openapi.json"), mcp: canonicalUrl("/mcp"),
       llms: canonicalUrl("/llms.txt"), llmsFull: canonicalUrl("/llms-full.txt"),
       jwks: canonicalUrl("/.well-known/jwks.json"),
+      jwksPqc: canonicalUrl("/.well-known/jwks-pqc.json"),
       agentCard: canonicalUrl("/.well-known/agent-card.json"),
       grounding: canonicalUrl("/grounding"),
     },

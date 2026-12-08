@@ -262,3 +262,76 @@ export function createContextGuardPaymentMiddleware(
     return middleware(req, res, next);
   };
 }
+
+// Additive PQC Phase 1 registration: existing manifest and context guard routes
+// and middlewares above remain completely unchanged.
+import { pqcAttestDescription, pqcAttestDiscovery } from "./pqc-guard-discovery";
+
+export function pqcAttestPaymentRoutes(
+  config: Extract<GuardPaymentConfig, { enabled: true }>,
+  env: Environment = process.env,
+) {
+  return {
+    "POST /attest": {
+      accepts: {
+        scheme: "exact",
+        network: config.network,
+        payTo: config.payTo,
+        price: price(
+          env.X402_GUARD_PQC_PRICE === undefined ? "$0.015" : env.X402_GUARD_PQC_PRICE,
+          "X402_GUARD_PQC_PRICE",
+        ),
+      },
+      description: pqcAttestDescription,
+      mimeType: "application/json",
+      extensions: pqcAttestDiscovery(),
+    },
+  };
+}
+
+export function createPqcAttestPaymentMiddleware(
+  env: Environment = process.env,
+): RequestHandler {
+  const config = parseGuardPaymentConfig(env);
+  if (!config.enabled) return (_req, _res, next) => next();
+  const routes = pqcAttestPaymentRoutes(config, env);
+  const facilitatorConfig = guardFacilitatorConfig(config);
+  if (!facilitatorConfig) {
+    return (_req, res) => {
+      res.status(503).json({ error: "X402_FACILITATOR_UNCONFIGURED" });
+    };
+  }
+  const server = new x402ResourceServer(
+    new HTTPFacilitatorClient({ ...facilitatorConfig, timeoutMs: 10_000 }),
+  )
+    .register(config.network, new ExactEvmScheme())
+    .registerExtension(bazaarResourceServerExtension)
+    .onVerifyFailure(async () => ({
+      recovered: true,
+      result: { isValid: false, invalidReason: "facilitator_verification_unavailable" },
+    }))
+    .onSettleFailure(async () => ({
+      recovered: true,
+      result: {
+        success: false,
+        errorReason: "facilitator_settlement_unconfirmed",
+        transaction: "",
+        network: config.network,
+      },
+    }));
+  const middleware = paymentMiddleware(routes, server);
+  return (req, res, next) => {
+    const setHeader = res.setHeader.bind(res);
+    res.setHeader = (name, value) =>
+      setHeader(name, name.toLowerCase() === "cache-control" ? "no-store" : value);
+    const status = res.status.bind(res);
+    res.status = (code) => {
+      if (code >= 400) {
+        res.removeHeader("X-Stratigraphy-Pqc-Verdict");
+        res.removeHeader("ETag");
+      }
+      return status(code);
+    };
+    return middleware(req, res, next);
+  };
+}

@@ -842,6 +842,74 @@ paths:
         "415": { description: Content-Encoding or character encoding is unsupported }
         "429": { description: Context guard per-client 60 requests per minute budget exhausted }
         "503": { description: Canonical signing or payment facilitator configuration unavailable }
+  /.well-known/jwks-pqc.json:
+    servers: [{ url: / }]
+    get:
+      operationId: getPqcJwks
+      summary: RFC 9964 AKP Public JWKS for NIST FIPS 205 SLH-DSA-SHA2-128s verification
+      description: >-
+        Public post-quantum verification keyset for hybrid PQC attestation receipts.
+        Fails closed with HTTP 503 when BS_PQC_SLH_DSA_SECRET_KEY_HEX is unset or invalid.
+      tags: [health]
+      security: []
+      responses:
+        "200":
+          description: RFC 9964 AKP JWKS containing the active SLH-DSA-SHA2-128s public key
+          headers:
+            Cache-Control:
+              schema: { type: string }
+              description: public, max-age=300
+          content:
+            application/jwk-set+json:
+              schema:
+                $ref: "#/components/schemas/PqcJwksDocument"
+        "503":
+          description: PQC signing key unavailable; never falls back to an empty keyset
+  /v1/guard/pqc/attest:
+    post:
+      operationId: attestHybridPqc
+      summary: Issue a hybrid Ed25519 + NIST FIPS 205 SLH-DSA-SHA2-128s attestation receipt
+      description: >-
+        Hash-first fail-closed hybrid post-quantum attestation over any 64-char lowercase
+        hex SHA-256 digest. Signs the exact same RFC 8785 canonical receipt bytes with both
+        classical Ed25519 (/.well-known/jwks.json) and NIST FIPS 205 SLH-DSA-SHA2-128s
+        (/.well-known/jwks-pqc.json). Enforces fail-closed key readiness (HTTP 503), strict
+        input validation (HTTP 400), and x402 v2 exact Base USDC payment ($0.015 / 15000
+        atomic units, HTTP 402) before executing SLH-DSA signing.
+      tags: [proof]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PqcAttestInput"
+      responses:
+        "200":
+          description: Dual-signed Ed25519 + SLH-DSA-SHA2-128s attestation receipt
+          headers:
+            Cache-Control:
+              schema: { type: string, const: "no-store" }
+            X-Stratigraphy-Pqc-Verdict:
+              schema: { type: string, const: "ATTESTED_HYBRID_PQC" }
+            PAYMENT-RESPONSE:
+              description: Base64 x402 settlement result when payment is enabled
+              schema: { type: string }
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PqcAttestResult"
+        "400": { description: Invalid JSON, invalid digest/type, or unknown top-level field }
+        "402":
+          description: x402 $0.015 Base USDC payment required before FIPS 205 signing
+          headers:
+            PAYMENT-REQUIRED:
+              description: Base64 x402 v2 exact USDC challenge with Bazaar discovery
+              schema: { type: string }
+        "413": { description: Wire body exceeds 64 KiB }
+        "415": { description: Content-Encoding or character encoding is unsupported }
+        "429": { description: Rate limit or PQC signing concurrency queue saturated }
+        "503": { description: PQC or classical signing key or x402 facilitator unavailable }
   /v1/grounding/daily:
     get:
       operationId: getDailyGroundingBeacon
@@ -7407,4 +7475,115 @@ components:
             - Unable to verify payment
       required:
         - error
+    PqcJwksDocument:
+      type: object
+      required:
+        - keys
+        - thumbprint_sha256
+      properties:
+        keys:
+          type: array
+          items:
+            type: object
+            required: [kty, alg, use, kid, pub]
+            properties:
+              kty: { type: string, enum: [AKP] }
+              alg: { type: string, enum: [SLH-DSA-SHA2-128s] }
+              use: { type: string, enum: [sig] }
+              kid: { type: string }
+              pub: { type: string }
+        thumbprint_sha256: { type: string }
+    PqcAttestInput:
+      type: object
+      additionalProperties: false
+      required:
+        - artifact_sha256
+        - artifact_type
+      properties:
+        artifact_sha256:
+          type: string
+          pattern: "^[a-f0-9]{64}$"
+        artifact_type:
+          type: string
+          enum:
+            - mcp_manifest
+            - rag_context
+            - merkle_root
+            - agent_decision
+            - custom_digest
+        subject_id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        metadata:
+          type: object
+          maxProperties: 8
+          additionalProperties:
+            oneOf:
+              - type: string
+              - type: number
+              - type: boolean
+    PqcAttestResult:
+      type: object
+      required:
+        - ok
+        - receipt
+        - verification
+      properties:
+        ok: { type: boolean, enum: [true] }
+        receipt:
+          type: object
+          required:
+            - schema_version
+            - receipt_type
+            - verdict
+            - artifact_sha256
+            - artifact_type
+            - issued_at
+            - classical_alg
+            - classical_kid
+            - classical_jwks_url
+            - pqc_alg
+            - pqc_standard
+            - pqc_kid
+            - pqc_jwks_url
+            - payload_sha256
+            - signature_ed25519
+            - signature_slh_dsa_sha2_128s
+          properties:
+            schema_version: { type: string, enum: [pqc-hybrid-attestation.v1] }
+            receipt_type: { type: string, enum: [pqc_hybrid_attestation] }
+            verdict: { type: string, enum: [ATTESTED_HYBRID_PQC] }
+            artifact_sha256: { type: string, pattern: "^[a-f0-9]{64}$" }
+            artifact_type: { type: string }
+            subject_id: { type: string }
+            metadata: { type: object }
+            issued_at: { type: string }
+            classical_alg: { type: string, enum: [Ed25519] }
+            classical_kid: { type: string }
+            classical_jwks_url: { type: string }
+            pqc_alg: { type: string, enum: [SLH-DSA-SHA2-128s] }
+            pqc_standard: { type: string, enum: [NIST-FIPS-205] }
+            pqc_kid: { type: string }
+            pqc_jwks_url: { type: string }
+            payload_sha256: { type: string, pattern: "^[a-f0-9]{64}$" }
+            signature_ed25519: { type: string }
+            signature_slh_dsa_sha2_128s: { type: string }
+        verification:
+          type: object
+          required:
+            - hybrid_mode
+            - classical_alg
+            - pqc_alg
+            - pqc_signature_bytes
+            - jwks_classical
+            - jwks_pqc
+          properties:
+            hybrid_mode: { type: string, enum: [dual_must_verify] }
+            classical_alg: { type: string, enum: [Ed25519] }
+            pqc_alg: { type: string, enum: [SLH-DSA-SHA2-128s] }
+            pqc_signature_bytes: { type: integer, enum: [7856] }
+            jwks_classical: { type: string }
+            jwks_pqc: { type: string }
+
 

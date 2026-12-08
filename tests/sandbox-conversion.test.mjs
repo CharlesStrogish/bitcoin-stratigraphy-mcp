@@ -227,6 +227,6 @@ test("proof JSON links use real allowlisted navigation handlers rather than a su
     assert.ok(body && typeof body === "object", path);
     if (path === "/server.json")
       assert.equal(body.name, "com.bitcoinstratigraphy/mcp");
-    if (path.endsWith("integrity.json")) assert.equal(body.tools.length, 17);
+    if (path.endsWith("integrity.json")) assert.equal(body.tools.length, 18);
   }
 });

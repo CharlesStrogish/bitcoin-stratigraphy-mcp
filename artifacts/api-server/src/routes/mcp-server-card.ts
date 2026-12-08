@@ -2,7 +2,10 @@
 // Dual-licensed under AGPLv3 and Commercial terms.
 import type { Express } from "express";
 import { licensingCompliance } from "../lib/licensing-compliance";
-import { mcpToolPrices } from "../lib/mcp-pricing";
+import {
+  PQC_ATTEST_TOOL_PRICE_SATS,
+  mcpToolPrices,
+} from "../lib/mcp-pricing";
 import { ENGINE_DESCRIPTION, MCP_TOOL_GROUPS } from "../lib/engine-metadata";
 import { mcpDiscoveryManifest } from "../lib/mcp-discovery-manifest";
 import { CANONICAL_ORIGIN, RELEASE_VERSION, canonicalUrl } from "../lib/public-site";
@@ -230,7 +233,23 @@ export const mcpServerCard = {
             : {}),
         },
       },
-    })), paymentEscrowToolDefinition],
+    })), paymentEscrowToolDefinition, {
+      name: "proof.attest_pqc",
+      title: "Attest Digest with Hybrid Post-Quantum Signatures",
+      description:
+        "Issue a dual-signed Ed25519 + NIST FIPS 205 SLH-DSA-SHA2-128s hybrid post-quantum receipt over a caller-supplied 64-character lowercase hex SHA-256 digest. Costs 750 sats via L402.",
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: false,
+        l402: {
+          amountSats: PQC_ATTEST_TOOL_PRICE_SATS,
+          batchSize: 100,
+          batchHeader: "X-L402-Batch-Size",
+        },
+      },
+    }],
   },
 };
 

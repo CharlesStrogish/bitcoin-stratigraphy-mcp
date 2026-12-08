@@ -57,6 +57,7 @@ export const MCP_TOOL_GROUPS = {
       "proof.submit",
       "proof.notarize",
       "proof.ground",
+      "proof.attest_pqc",
     ],
   },
   mesh: {

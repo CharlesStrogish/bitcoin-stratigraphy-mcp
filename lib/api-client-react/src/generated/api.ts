@@ -98,6 +98,9 @@ import type {
   PaymentConfigurationError,
   PinMcpGuardManifest200,
   PinMcpGuardManifestBody,
+  PqcAttestInput,
+  PqcAttestResult,
+  PqcJwksDocument,
   ProvenanceAnchorStatus,
   ProvenanceChainStatus,
   PublicMetadataResponse,
@@ -390,6 +393,156 @@ export const useVerifyContextGuard = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getVerifyContextGuardMutationOptions(options));
+    }
+
+export const getGetPqcJwksUrl = () => {
+
+
+
+
+  return `/api/.well-known/jwks-pqc.json`
+}
+
+/**
+ * Public post-quantum verification keyset for hybrid PQC attestation receipts. Fails closed with HTTP 503 when BS_PQC_SLH_DSA_SECRET_KEY_HEX is unset or invalid.
+ * @summary RFC 9964 AKP Public JWKS for NIST FIPS 205 SLH-DSA-SHA2-128s verification
+ */
+export const getPqcJwks = async ( options?: Parameters<typeof customFetch>[1]): Promise<PqcJwksDocument> => {
+
+  return customFetch<PqcJwksDocument>(getGetPqcJwksUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPqcJwksQueryKey = () => {
+    return [
+    `/api/.well-known/jwks-pqc.json`
+    ] as const;
+    }
+
+
+export const getGetPqcJwksQueryOptions = <TData = Awaited<ReturnType<typeof getPqcJwks>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPqcJwks>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPqcJwksQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPqcJwks>>> = ({ signal }) => getPqcJwks({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPqcJwks>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPqcJwksQueryResult = NonNullable<Awaited<ReturnType<typeof getPqcJwks>>>
+export type GetPqcJwksQueryError = ErrorType<void>
+
+
+/**
+ * @summary RFC 9964 AKP Public JWKS for NIST FIPS 205 SLH-DSA-SHA2-128s verification
+ */
+
+export function useGetPqcJwks<TData = Awaited<ReturnType<typeof getPqcJwks>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPqcJwks>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPqcJwksQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getAttestHybridPqcUrl = () => {
+
+
+
+
+  return `/api/v1/guard/pqc/attest`
+}
+
+/**
+ * Hash-first fail-closed hybrid post-quantum attestation over any 64-char lowercase hex SHA-256 digest. Signs the exact same RFC 8785 canonical receipt bytes with both classical Ed25519 (/.well-known/jwks.json) and NIST FIPS 205 SLH-DSA-SHA2-128s (/.well-known/jwks-pqc.json). Enforces fail-closed key readiness (HTTP 503), strict input validation (HTTP 400), and x402 v2 exact Base USDC payment ($0.015 / 15000 atomic units, HTTP 402) before executing SLH-DSA signing.
+ * @summary Issue a hybrid Ed25519 + NIST FIPS 205 SLH-DSA-SHA2-128s attestation receipt
+ */
+export const attestHybridPqc = async (pqcAttestInput: PqcAttestInput, options?: Parameters<typeof customFetch>[1]): Promise<PqcAttestResult> => {
+
+  return customFetch<PqcAttestResult>(getAttestHybridPqcUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(pqcAttestInput)
+  }
+);}
+
+
+
+
+
+export const getAttestHybridPqcMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof attestHybridPqc>>, TError,{data: BodyType<PqcAttestInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof attestHybridPqc>>, TError,{data: BodyType<PqcAttestInput>}, TContext> => {
+
+const mutationKey = ['attestHybridPqc'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof attestHybridPqc>>, {data: BodyType<PqcAttestInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  attestHybridPqc(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AttestHybridPqcMutationResult = NonNullable<Awaited<ReturnType<typeof attestHybridPqc>>>
+    export type AttestHybridPqcMutationBody = BodyType<PqcAttestInput>
+    export type AttestHybridPqcMutationError = ErrorType<void>
+
+    /**
+ * @summary Issue a hybrid Ed25519 + NIST FIPS 205 SLH-DSA-SHA2-128s attestation receipt
+ */
+export const useAttestHybridPqc = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof attestHybridPqc>>, TError,{data: BodyType<PqcAttestInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof attestHybridPqc>>,
+        TError,
+        {data: BodyType<PqcAttestInput>},
+        TContext
+      > => {
+      return useMutation(getAttestHybridPqcMutationOptions(options));
     }
 
 export const getGetDailyGroundingBeaconUrl = () => {

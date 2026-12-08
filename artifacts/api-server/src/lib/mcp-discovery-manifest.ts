@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Charles R. Strogish. Licensed under AGPLv3 (Commercial Licenses Available).
 import { mcpToolDefinitions } from "../routes/mcp";
-import { mcpToolPrices } from "./mcp-pricing";
+import { PQC_ATTEST_TOOL_PRICE_SATS, mcpToolPrices } from "./mcp-pricing";
 import {
   MCP_NATIVE_PROMPTS,
   MCP_NATIVE_RESOURCES,
@@ -31,6 +31,7 @@ const MACRO_BATCH_CALLS = 10000;
 /** Descriptors mirror the live tools/list registry; they do not register tools. */
 const toolDescriptors = mcpToolDefinitions.map((tool) => {
   const priceSats = tool.name === "payment.get_escrow" ? 0
+    : tool.name === "proof.attest_pqc" ? PQC_ATTEST_TOOL_PRICE_SATS
     : mcpToolPrices[tool.name as keyof typeof mcpToolPrices];
   return {
     name: tool.name,
@@ -118,7 +119,7 @@ export const mcpDiscoveryManifest = {
       tools: {
         count: toolDescriptors.length,
         namespaces: ["stratigraphy", "proof", "mesh", "payment", "workflow"],
-        platform_count: 19,
+        platform_count: 20,
         optional_namespaces: ["clearing"],
         optional_tools: ["clearing.create_contract", "clearing.settle_contract"],
       },

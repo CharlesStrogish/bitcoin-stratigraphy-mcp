@@ -31,17 +31,17 @@ new Function("require", "module", "exports", compiled.code)(
 const { AGENT_DISCOVERY, AGENT_STRUCTURED_DATA, AgentDiscoveryContent } =
   module.exports;
 
-test("agent catalog lists all 19 canonical tools with accurate payment scopes", () => {
+test("agent catalog lists all 20 canonical tools with accurate payment scopes", () => {
   const names = AGENT_DISCOVERY.tools.map((tool) => tool.name);
-  assert.equal(names.length, 19);
-  assert.equal(new Set(names).size, 19);
+  assert.equal(names.length, 20);
+  assert.equal(new Set(names).size, 20);
   assert.deepEqual(
     names.filter((name) => name.startsWith("clearing.")),
     ["clearing.create_contract", "clearing.settle_contract"],
   );
   assert.equal(
     AGENT_DISCOVERY.tools.filter((tool) => tool.access === "l402").length,
-    14,
+    15,
   );
   assert.deepEqual(
     AGENT_DISCOVERY.tools
@@ -64,7 +64,7 @@ test("SoftwareApplication and Product JSON-LD separate MCP access from scanner c
     (entry) => entry["@type"] === "SoftwareApplication",
   );
   const product = graph.find((entry) => entry["@type"] === "Product");
-  assert.equal(software.featureList.length, 19);
+  assert.equal(software.featureList.length, 20);
   assert.equal(software.offers.price, "0.00000250");
   assert.equal(software.offers.priceCurrency, "BTC");
   assert.equal(product.name, "$500 Enterprise API Block");

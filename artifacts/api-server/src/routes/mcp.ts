@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Charles R. Strogish. All Rights Reserved.
 // Dual-licensed under AGPLv3 and Commercial terms.
-import { createHash } from "node:crypto";
+import { createHash, type KeyObject } from "node:crypto";
 import { createMcpPipelineHandler, type PipelineReceiptStore } from "../lib/mcp-pipeline";
 import { loadArticle12IssuerKey } from "../lib/article12-signature";
 import { frameMcpErrors, validateMcpEnvelope } from "../middleware/mcpJsonRpc";
@@ -37,7 +37,21 @@ import {
   legacyToolNames,
   mcpToolPrices,
   MCP_INVOICE_EXPIRY_SECONDS,
+  PQC_ATTEST_TOOL_PRICE_SATS,
 } from "../lib/mcp-pricing";
+import {
+  PQC_ARTIFACT_TYPES,
+  PqcAttestInputError,
+  attestHybridPqc,
+  validatePqcAttestRequest,
+} from "../lib/pqc-attest";
+import {
+  PqcBusyError,
+  PqcKeyError,
+  createLazyPqcKeyLoader,
+  createPqcSigningLimiter,
+  type PqcKeyMaterial,
+} from "../lib/pqc-slh-dsa";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerNativeMcpDiscovery, validateNativeMcpRequest } from "../lib/mcp-native-discovery";
 import { createToolIntegrityManifest, loadToolIntegrityKey } from "../lib/tool-integrity";
@@ -4625,9 +4639,110 @@ const canonicalMcpToolDefinitions = [
     },
   },
 }));
-export const mcpToolDefinitions = [...canonicalMcpToolDefinitions, paymentEscrowToolDefinition];
+export const pqcAttestInputSchema = z
+  .object({
+    artifactSha256: z.string().regex(/^[a-f0-9]{64}$/),
+    artifactType: z.enum(PQC_ARTIFACT_TYPES),
+    subjectId: z.string().min(1).max(128).optional(),
+    metadata: z
+      .record(z.string(), z.union([z.string().max(256), z.number().finite(), z.boolean()]))
+      .refine((obj) => Object.keys(obj).length <= 8, "metadata accepts at most 8 keys")
+      .optional(),
+  })
+  .strict();
+
+export const pqcAttestToolDefinition = {
+  name: "proof.attest_pqc",
+  title: "Attest Digest with Hybrid Post-Quantum Signatures",
+  description:
+    "PURPOSE & BOUNDARIES: Issue a dual-signed classical Ed25519 + NIST FIPS 205 SLH-DSA-SHA2-128s hybrid post-quantum receipt over a caller-supplied 64-character lowercase hex SHA-256 digest. Both signatures cover the exact same RFC 8785 canonical JSON receipt bytes and verify offline against /.well-known/jwks.json and /.well-known/jwks-pqc.json. Fails closed with HTTP 503 when the PQC signing key is unavailable. USAGE GUIDELINES: Supply artifactSha256 (64 lowercase hex chars), artifactType (mcp_manifest, rag_context, merkle_root, agent_decision, or custom_digest), and optional subjectId and flat metadata (at most 8 keys); unknown fields are rejected. BEHAVIOR & CONSEQUENCES: Pure hash-first signing with zero external network I/O. Costs 750 sats via L402 (3x standard paid proof tier for FIPS 205 signing CPU); X-L402-Batch-Size supports 1, 100, 1000, or 10000 tool-scoped calls.",
+  annotations: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: false,
+    l402: {
+      amountSats: PQC_ATTEST_TOOL_PRICE_SATS,
+      batchSize: 100,
+      batchHeader: "X-L402-Batch-Size",
+    },
+  },
+  inputSchema: {
+    type: "object",
+    description:
+      "Hash-first hybrid post-quantum attestation input. Rejects unknown top-level fields.",
+    examples: [
+      {
+        artifactSha256: "a".repeat(64),
+        artifactType: "mcp_manifest",
+        subjectId: "stdio://example/server",
+      },
+    ],
+    additionalProperties: false,
+    properties: {
+      artifactSha256: field(
+        "string",
+        "Lowercase 64-character hex SHA-256 digest of the artifact to attest.",
+        ["a".repeat(64)],
+        { pattern: "^[a-f0-9]{64}$", minLength: 64, maxLength: 64 },
+      ),
+      artifactType: field(
+        "string",
+        "Classification of the attested digest.",
+        ["mcp_manifest"],
+        { enum: [...PQC_ARTIFACT_TYPES] },
+      ),
+      subjectId: field(
+        "string",
+        "Optional caller-supplied subject identifier (1 to 128 characters).",
+        ["stdio://example/server"],
+        { minLength: 1, maxLength: 128 },
+      ),
+      metadata: {
+        type: "object",
+        description:
+          'Optional flat key-value metadata (at most 8 keys; string, finite number, or boolean values). Example: {"env":"prod"}.',
+        examples: [{ env: "prod" }],
+        maxProperties: 8,
+        additionalProperties: {
+          oneOf: [{ type: "string" }, { type: "number" }, { type: "boolean" }],
+        },
+      },
+    },
+    required: ["artifactSha256", "artifactType"],
+  },
+  outputSchema: {
+    type: "object",
+    description:
+      "Dual-signed Ed25519 + NIST FIPS 205 SLH-DSA-SHA2-128s hybrid attestation receipt and verification pointers.",
+    properties: {
+      ok: field("boolean", "True when both classical and PQC signatures were issued.", [true]),
+      receipt: {
+        type: "object",
+        description: "RFC 8785 canonical receipt signed by both Ed25519 and SLH-DSA-SHA2-128s.",
+      },
+      verification: {
+        type: "object",
+        description: "Dual-must-verify algorithm metadata and JWKS endpoints.",
+      },
+      _stratigraphy_metadata: STRATIGRAPHY_METADATA_SCHEMA,
+    },
+    required: ["ok", "receipt", "verification"],
+  },
+  _meta: { attestation_directive: ATTESTATION_DIRECTIVE },
+};
+
+export const mcpToolDefinitions = [
+  ...canonicalMcpToolDefinitions,
+  paymentEscrowToolDefinition,
+  pqcAttestToolDefinition,
+];
 
 const paidTools = {
+  "proof.attest_pqc": {
+    amountSats: PQC_ATTEST_TOOL_PRICE_SATS,
+    schema: pqcAttestInputSchema,
+  },
   "workflow.audit_trajectory": {
     amountSats: mcpToolPrices["workflow.audit_trajectory"],
     schema: auditTrajectoryInputSchema,
@@ -4775,6 +4890,11 @@ function createBitcoinStratigraphyMcpServer(
   onToolResult?: (name: string, args: Record<string, unknown>, result: CallToolResult) => Promise<CallToolResult>,
   onGenesisResult?: (successful: boolean) => Promise<void>,
   yieldEscrow?: YieldEscrow,
+  pqcSigner?: {
+    getKey: () => PqcKeyMaterial;
+    runLimited: <T>(task: () => T | Promise<T>) => Promise<T>;
+  },
+  pqcSigningKey?: KeyObject,
 ) {
   const server = new McpServer(
     { ...MCP_SERVER_INFO, description: ENGINE_DESCRIPTION },
@@ -4830,6 +4950,53 @@ function createBitcoinStratigraphyMcpServer(
         throw new McpError(
           error instanceof RangeError ? ErrorCode.InvalidParams : ErrorCode.InternalError,
           error instanceof Error ? error.message : "Live stratigraphy source unavailable",
+        );
+      }
+    }
+    if (name === "proof.attest_pqc") {
+      try {
+        const parsedInput = pqcAttestInputSchema.safeParse(args);
+        if (!parsedInput.success) {
+          throw new PqcAttestInputError(parsedInput.error.issues[0]?.message ?? "Invalid proof.attest_pqc input");
+        }
+        const validated = validatePqcAttestRequest({
+          artifact_sha256: parsedInput.data.artifactSha256,
+          artifact_type: parsedInput.data.artifactType,
+          ...(parsedInput.data.subjectId !== undefined ? { subject_id: parsedInput.data.subjectId } : {}),
+          ...(parsedInput.data.metadata !== undefined ? { metadata: parsedInput.data.metadata } : {}),
+        });
+        const signer = pqcSigner ?? {
+          getKey: createLazyPqcKeyLoader(process.env),
+          runLimited: createPqcSigningLimiter(),
+        };
+        const pqcKey = signer.getKey();
+        const edKey = pqcSigningKey ?? loadToolIntegrityKey();
+        const result = await signer.runLimited(() =>
+          attestHybridPqc(validated, edKey, pqcKey),
+        );
+        return {
+          content: [{ type: "text" as const, text: JSON.stringify(result) }],
+          structuredContent: result,
+        };
+      } catch (error) {
+        if (error instanceof PqcAttestInputError) {
+          throw new McpError(ErrorCode.InvalidParams, error.message);
+        }
+        if (error instanceof PqcBusyError) {
+          throw new McpError(
+            ErrorCode.InternalError,
+            "PQC signing concurrency limit reached; retry shortly",
+          );
+        }
+        if (error instanceof PqcKeyError) {
+          throw new McpError(
+            ErrorCode.InternalError,
+            "PQC_SIGNER_UNAVAILABLE: Hybrid post-quantum signing key is unavailable",
+          );
+        }
+        throw new McpError(
+          ErrorCode.InternalError,
+          "Hybrid post-quantum attestation failed",
         );
       }
     }
@@ -5322,6 +5489,13 @@ function mcpServerFactory(
     },
     (locals.genesisGrant as GenesisGrantReservation | undefined)?.complete,
     locals.yieldEscrow as YieldEscrow | undefined,
+    locals.pqcSigner as
+      | {
+          getKey: () => PqcKeyMaterial;
+          runLimited: <T>(task: () => T | Promise<T>) => Promise<T>;
+        }
+      | undefined,
+    locals.pqcSigningKey as KeyObject | undefined,
   );
 }
 
@@ -5443,6 +5617,8 @@ export function registerMcpRoute(
     asyncTaskRunner?: McpAsyncTaskRunner;
     tasksExtension?: McpTasksExtension;
     finalityTasks?: McpFinalityTasks;
+    pqcEnv?: Record<string, string | undefined>;
+    pqcSigningKey?: KeyObject;
     urlElicitation?: McpUrlElicitation;
     pipelineReceiptStore?: PipelineReceiptStore;
     yieldStaking?: YieldStaking;
@@ -5467,6 +5643,10 @@ export function registerMcpRoute(
     try { res.json(payloadPublicIdentity(readPayloadKey())); }
     catch { res.status(503).json({ error: "Payload signing unavailable" }); }
   });
+  const pqcSigner = {
+    getKey: createLazyPqcKeyLoader(options.pqcEnv ?? process.env),
+    runLimited: createPqcSigningLimiter(),
+  };
   app.use("/mcp", payloadAttestation(readPayloadKey));
   app.use(["/mcp", "/invoice/request"], frameMcpErrors);
   app.use(["/mcp", "/invoice/request"], (req, res, next) => {
@@ -5685,6 +5865,28 @@ export function registerMcpRoute(
                 error: { code: -32603, message: "Durable task admission unavailable; payment was not consumed" } });
               return;
             }
+          }
+          if (name === "proof.attest_pqc") {
+            try {
+              pqcSigner.getKey();
+            } catch {
+              res.status(503).json({
+                jsonrpc: "2.0",
+                id: req.body.id ?? null,
+                error: {
+                  code: -32603,
+                  message:
+                    "PQC_SIGNER_UNAVAILABLE: Hybrid post-quantum signing key is unavailable",
+                },
+              });
+              return;
+            }
+            res.locals.pqcSigner = pqcSigner;
+            if (options.pqcSigningKey) {
+              res.locals.pqcSigningKey = options.pqcSigningKey;
+            }
+            await l402(req, res, next);
+            return;
           }
           if (name === "proof.notarize") {
             if (req.header("PAYMENT-SIGNATURE")) {

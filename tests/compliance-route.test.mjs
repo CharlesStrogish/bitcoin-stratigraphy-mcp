@@ -222,7 +222,7 @@ test("agent SEO is additive and all dedicated pages emit initial HTML discovery"
     const graph = JSON.parse(structured[1])["@graph"];
     const software = graph.find((entry) => entry["@type"] === "SoftwareApplication");
     const product = graph.find((entry) => entry["@type"] === "Product");
-    assert.equal(software.featureList.length, 19);
+    assert.equal(software.featureList.length, 20);
     assert.equal(product.name, "$500 Enterprise API Block");
     assert.equal(product.offers[0].price, "500.00");
     for (const name of software.featureList) {

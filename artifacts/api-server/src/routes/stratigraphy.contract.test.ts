@@ -770,7 +770,7 @@ test("retrieves indexed proof payloads and receipts, and reports MCP prices with
       name: string;
       inputSchema: { oneOf?: Array<Record<string, any>> };
     }>;
-    assert.equal(listedTools.length, 17);
+    assert.equal(listedTools.length, 18);
     const paymentTool = listedTools.find(
       ({ name }) => name === "payment.get_info",
     );
@@ -1733,7 +1733,7 @@ test("serves exact stratigraphy descriptions across tools/list and all discovery
     string,
     { description: string }
   >;
-  assert.equal(listed.result.tools.length, 17);
+  assert.equal(listed.result.tools.length, 18);
   for (const [name, expected] of Object.entries(STRATIGRAPHY_TOOL_DESCRIPTIONS)) {
     assert.equal(listed.result.tools.find((tool) => tool.name === name)?.description, expected, `${name} tools/list`);
     assert.equal(primaryStratigraphyContracts[name].description, expected, `${name} contract overlay`);
@@ -1948,6 +1948,7 @@ test("exposes the stratigraphy MCP tool with structured quantitative data", asyn
       "proof.notarize",
       "workflow.audit_trajectory",
       "payment.get_escrow",
+      "proof.attest_pqc",
     ],
   );
   for (const unregisteredTool of [
@@ -5044,7 +5045,7 @@ test("serves the public MCP discovery manifest with wildcard CORS and no payment
     mcpDiscoveryManifest.mcp.capabilities.tools.count,
     mcpServerCard.capabilities.tools.length,
   );
-  assert.equal(mcpDiscoveryManifest.mcp.capabilities.tools.platform_count, 19);
+  assert.equal(mcpDiscoveryManifest.mcp.capabilities.tools.platform_count, 20);
   assert.deepEqual(mcpDiscoveryManifest.mcp.capabilities.tools.optional_tools,
     ["clearing.create_contract", "clearing.settle_contract"]);
   assert.deepEqual(
@@ -5143,7 +5144,7 @@ test("serves the CISO due-diligence brief publicly without creating invoices", a
 test("rejects malformed envelopes and unexpected arguments for all 16 tools without payment", async () => {
   const invoicesBefore = mcpInvoiceCount;
   const names = mcpServerCard.capabilities.tools.map((tool) => tool.name);
-  assert.equal(names.length, 17);
+  assert.equal(names.length, 18);
   const headers = {
     "Content-Type": "application/json",
     Accept: "application/json",
@@ -5238,7 +5239,7 @@ test("exactly two canonical sandbox tools and their aliases execute without invo
     name: string;
     annotations: { l402: { amountSats: number } };
   }>;
-  assert.equal(tools.length, 17);
+  assert.equal(tools.length, 18);
   assert.deepEqual(
     tools
       .filter((tool) => tool.annotations.l402?.amountSats === 0)
@@ -5248,7 +5249,7 @@ test("exactly two canonical sandbox tools and their aliases execute without invo
   );
   assert.equal(
     tools.filter((tool) => tool.annotations.l402?.amountSats > 0).length,
-    14,
+    15,
   );
   for (const name of ["mesh.get_status", "payment.get_info"]) {
     const response = await fetch(`${baseUrl}/mcp`, {
@@ -5291,7 +5292,7 @@ test("serves the public MCP server card without an L402 challenge", async () => 
   assert.deepEqual(card, registryServerCard);
   assert.equal(card.version, registryServerCard.version);
   assert.equal(card.serverInfo.version, card.version);
-  assert.equal(card.toolCount, 17);
+  assert.equal(card.toolCount, 18);
   assert.equal(card.capabilities.tools.length, card.toolCount);
   assert.ok(
     card.capabilities.tools.some(

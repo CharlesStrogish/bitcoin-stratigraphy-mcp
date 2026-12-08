@@ -6,6 +6,7 @@ process.env.NODE_ENV = "test";
 
 const outputs = [
   "./dist/sandbox-notary.test.js",
+  "./dist/pqc-mcp-tool.test.js",
   "./dist/mcp-registry.test.js",
   "./dist/mcp-finality-tasks.test.js",
   "./dist/mcp-url-elicitation.test.js",
@@ -280,6 +281,7 @@ await build({
     "postgres-ssl-mode.test": "./tests/unit/postgres-ssl-mode.test.ts",
     "api-root-aliases.test": "./tests/unit/api-root-aliases.test.ts",
     "tool-integrity.test": "./tests/unit/tool-integrity.test.ts",
+    "pqc-mcp-tool.test": "./tests/unit/pqc-mcp-tool.test.ts",
   },
   outdir: "./dist",
   bundle: true,

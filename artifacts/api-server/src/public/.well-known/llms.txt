@@ -138,6 +138,7 @@ access fees and does not enable automated payouts or refunds.
 - `proof.list` — discover proof lifecycle records; free.
 - `proof.submit` — submit proof evidence; standard paid L402.
 - `proof.ground` — signed Bitcoin-tip context; standard paid L402.
+- `proof.attest_pqc` — dual-signed Ed25519 + NIST FIPS 205 SLH-DSA-SHA2-128s hybrid post-quantum receipt (750 sats L402).
 - `payment.get_info` — payment terms or settlement verification; standard paid L402.
 - `mesh.get_status` — configured peer status; standard paid L402.
 - `mesh.broadcast` — distribute a signed stored snapshot; standard paid L402.

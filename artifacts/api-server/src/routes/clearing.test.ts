@@ -195,9 +195,9 @@ test("clearing catalog and dispatch never replace any sealed core contract", asy
     { jsonrpc: "2.0", id: "list", method: "tools/list" },
     null,
   );
-  assert.equal(listed.body.result.tools.length, 19);
+  assert.equal(listed.body.result.tools.length, 20);
   assert.deepEqual(
-    listed.body.result.tools.slice(0, 17),
+    listed.body.result.tools.slice(0, 18),
     JSON.parse(JSON.stringify(mcpToolDefinitions)),
   );
   assert.deepEqual(
@@ -226,7 +226,7 @@ test("clearing catalog and dispatch never replace any sealed core contract", asy
     const result = await post(f.url, envelope(tool.name, {}), null);
     assert.deepEqual(result.body, { untouched: true });
   }
-  assert.equal(f.nextCalls, 17);
+  assert.equal(f.nextCalls, 18);
   assert.equal(statements.length, queries);
   assert.equal(invoiceCalls, invoices);
   assert.equal(Object.keys(mcpToolPrices).length, 16);
@@ -470,7 +470,7 @@ test("ambiguous invoice creation leaves one durable pending intent and never ret
   assert.equal(row?.invoice, null);
 });
 
-test("production MCP mounting advertises 19 tools while default core hosts retain 17", async () => {
+test("production MCP mounting advertises 20 tools while default core hosts retain 18", async () => {
   for (const enabled of [false, true]) {
     const app = express();
     app.use(express.json());
@@ -502,9 +502,9 @@ test("production MCP mounting advertises 19 tools while default core hosts retai
     });
     assert.equal(response.status, 200);
     const result = (await response.json()) as RpcReply;
-    assert.equal(result.result.tools.length, enabled ? 19 : 17);
+    assert.equal(result.result.tools.length, enabled ? 20 : 18);
     assert.deepEqual(
-      result.result.tools.slice(0, 17),
+      result.result.tools.slice(0, 18),
       JSON.parse(JSON.stringify(mcpToolDefinitions)),
     );
     if (enabled) {

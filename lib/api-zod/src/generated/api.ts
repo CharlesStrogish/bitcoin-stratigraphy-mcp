@@ -198,6 +198,77 @@ export const VerifyContextGuardResponse = zod.object({
 
 
 /**
+ * Public post-quantum verification keyset for hybrid PQC attestation receipts. Fails closed with HTTP 503 when BS_PQC_SLH_DSA_SECRET_KEY_HEX is unset or invalid.
+ * @summary RFC 9964 AKP Public JWKS for NIST FIPS 205 SLH-DSA-SHA2-128s verification
+ */
+export const GetPqcJwksResponse = zod.object({
+  "keys": zod.array(zod.object({
+  "kty": zod.enum(['AKP']),
+  "alg": zod.enum(['SLH-DSA-SHA2-128s']),
+  "use": zod.enum(['sig']),
+  "kid": zod.string(),
+  "pub": zod.string()
+})),
+  "thumbprint_sha256": zod.string()
+})
+
+
+/**
+ * Hash-first fail-closed hybrid post-quantum attestation over any 64-char lowercase hex SHA-256 digest. Signs the exact same RFC 8785 canonical receipt bytes with both classical Ed25519 (/.well-known/jwks.json) and NIST FIPS 205 SLH-DSA-SHA2-128s (/.well-known/jwks-pqc.json). Enforces fail-closed key readiness (HTTP 503), strict input validation (HTTP 400), and x402 v2 exact Base USDC payment ($0.015 / 15000 atomic units, HTTP 402) before executing SLH-DSA signing.
+ * @summary Issue a hybrid Ed25519 + NIST FIPS 205 SLH-DSA-SHA2-128s attestation receipt
+ */
+export const attestHybridPqcBodyArtifactSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const attestHybridPqcBodySubjectIdMax = 128;
+
+
+
+export const AttestHybridPqcBody = zod.object({
+  "artifact_sha256": zod.string().regex(attestHybridPqcBodyArtifactSha256RegExp),
+  "artifact_type": zod.enum(['mcp_manifest', 'rag_context', 'merkle_root', 'agent_decision', 'custom_digest']),
+  "subject_id": zod.string().min(1).max(attestHybridPqcBodySubjectIdMax).optional(),
+  "metadata": zod.record(zod.string(), zod.union([zod.string(),zod.number(),zod.boolean()])).optional()
+})
+
+export const attestHybridPqcResponseReceiptArtifactSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const attestHybridPqcResponseReceiptPayloadSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const AttestHybridPqcResponse = zod.object({
+  "ok": zod.literal(true),
+  "receipt": zod.object({
+  "schema_version": zod.enum(['pqc-hybrid-attestation.v1']),
+  "receipt_type": zod.enum(['pqc_hybrid_attestation']),
+  "verdict": zod.enum(['ATTESTED_HYBRID_PQC']),
+  "artifact_sha256": zod.string().regex(attestHybridPqcResponseReceiptArtifactSha256RegExp),
+  "artifact_type": zod.string(),
+  "subject_id": zod.string().optional(),
+  "metadata": zod.looseObject({
+
+}).optional(),
+  "issued_at": zod.string(),
+  "classical_alg": zod.enum(['Ed25519']),
+  "classical_kid": zod.string(),
+  "classical_jwks_url": zod.string(),
+  "pqc_alg": zod.enum(['SLH-DSA-SHA2-128s']),
+  "pqc_standard": zod.enum(['NIST-FIPS-205']),
+  "pqc_kid": zod.string(),
+  "pqc_jwks_url": zod.string(),
+  "payload_sha256": zod.string().regex(attestHybridPqcResponseReceiptPayloadSha256RegExp),
+  "signature_ed25519": zod.string(),
+  "signature_slh_dsa_sha2_128s": zod.string()
+}),
+  "verification": zod.object({
+  "hybrid_mode": zod.enum(['dual_must_verify']),
+  "classical_alg": zod.enum(['Ed25519']),
+  "pqc_alg": zod.enum(['SLH-DSA-SHA2-128s']),
+  "pqc_signature_bytes": zod.literal(7856),
+  "jwks_classical": zod.string(),
+  "jwks_pqc": zod.string()
+})
+})
+
+
+/**
  * Public read-only session entry beacon. Verify against an independently trusted canonical JWKS key using the daily-security-grounding/v1 domain, then apply local clock and Bitcoin-anchor freshness policy. An anchored result reports observed mainnet tip metadata, not a proof of consensus; unavailable telemetry is explicitly degraded with null anchor fields. x402 enabled describes configured capability, not facilitator health.
  * @summary Get the free Ed25519-signed daily agent security grounding beacon
  */
@@ -1508,7 +1579,7 @@ export const GetNostrDiscoveryInfoResponse = zod.record(zod.string(), zod.unknow
 export const getToolIntegrityManifestResponseKeyIdRegExp = new RegExp('^[0-9a-f]{64}$');
 export const getToolIntegrityManifestResponseToolsItemDescriptionHashRegExp = new RegExp('^[0-9a-f]{64}$');
 export const getToolIntegrityManifestResponseToolsMin = 16;
-export const getToolIntegrityManifestResponseToolsMax = 17;
+export const getToolIntegrityManifestResponseToolsMax = 18;
 
 
 
@@ -1549,8 +1620,8 @@ export const GetWellKnownLlmsResponse = zod.string()
  * Public, finite discovery independent of tool execution and payment. The static card version is not the engine release or MCP protocol version.
  * @summary Static public MCP server discovery
  */
-export const getRegistryServerCardResponseToolCountMin = 17;
-export const getRegistryServerCardResponseToolCountMax = 17;
+export const getRegistryServerCardResponseToolCountMin = 18;
+export const getRegistryServerCardResponseToolCountMax = 18;
 
 
 
@@ -1881,8 +1952,8 @@ export const GetMcpConfigurationManifestResponse = zod.object({
  */
 export const getMcpDiscoveryManifestResponseToolsItemPriceSatsMin = 0;
 
-export const getMcpDiscoveryManifestResponseToolsMin = 17;
-export const getMcpDiscoveryManifestResponseToolsMax = 17;
+export const getMcpDiscoveryManifestResponseToolsMin = 18;
+export const getMcpDiscoveryManifestResponseToolsMax = 18;
 
 export const getMcpDiscoveryManifestResponseL402PreflightGenesisReceiptMerkleRootRegExp = new RegExp('^[0-9a-f]{64}$');
 

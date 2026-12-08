@@ -58,6 +58,8 @@ const rawText = raw.toString("utf8");
 const metadata = yaml(/^---\n([\s\S]*?)\n---\n/.exec(rawText)[1]);
 const cacheControl = "public, max-age=300, stale-while-revalidate=600";
 const manifestPath = "/.well-known/agent-skills.json";
+const pqcBullet =
+  "- `proof.attest_pqc` — dual-signed Ed25519 + NIST FIPS 205 SLH-DSA-SHA2-128s hybrid post-quantum receipt (750 sats L402).";
 const skillBullet =
   "- [Drop-In Agent Skill (SKILL.md)](/SKILL.md): Installable Agent Skill for Claude Code, Cursor, Codex, OpenClaw, and LangGraph runtimes with live SHA-256 + Ed25519 provenance published at `/.well-known/agent-skills.json`.";
 const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
@@ -581,7 +583,7 @@ for (const directory of ["public", "dist/public"]) {
       /Daily Security Grounding Runbook[^\n]+\n- \[Drop-In Agent Skill/,
     );
     assert.equal(
-      sha(withoutPublishedClientSection(text).replace(skillBullet + "\n", "")),
+      sha(withoutPublishedClientSection(text).replace(skillBullet + "\n", "").replace(pqcBullet + "\n", "")),
       "4a95dd4ff23b308d770a7caa98f6b2b8dfa985acd85a0196bf987f95ee953cba",
     );
     assert.match(text, /^# [^\n]+\n\n> /);

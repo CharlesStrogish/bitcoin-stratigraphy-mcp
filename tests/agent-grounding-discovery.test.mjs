@@ -25,6 +25,8 @@ const runbookHash =
   "6eb4e1393205646c0053afafce33284904c1eda0d934b839cdf7341bd62e9396";
 const priorRunbookHash =
   "9249f107ead502475686eb5757dad6774b2b37b98df588d0545eb28a1ad97761";
+const pqcBullet =
+  "- `proof.attest_pqc` — dual-signed Ed25519 + NIST FIPS 205 SLH-DSA-SHA2-128s hybrid post-quantum receipt (750 sats L402).";
 const priorContextGuideHash =
   "d8f46bfd37835140c76e0d73fdae9403e6bf47afa2f396162fb5fd05ba9868d7";
 const contextBullet =
@@ -222,7 +224,7 @@ for (const directory of ["public", "dist/public"]) {
     assert.equal(body.split(contextBullet).length - 1, 1);
     assert.equal(
       sha256(
-        withoutPublishedClientSection(body).replace(contextBullet + "\n", "").replace(skillBullet + "\n", ""),
+        withoutPublishedClientSection(body).replace(contextBullet + "\n", "").replace(skillBullet + "\n", "").replace(pqcBullet + "\n", ""),
       ),
       priorContextGuideHash,
       "all prior llms.txt bytes must be preserved",
@@ -245,7 +247,7 @@ for (const directory of ["public", "dist/public"]) {
     const end = body.indexOf("## Agent discovery, pricing and funding", start);
     assert.ok(end > start);
     assert.equal(
-      sha256(body.slice(0, start) + body.slice(end)),
+      sha256((body.slice(0, start) + body.slice(end)).replace(pqcBullet + "\n", "")),
       priorGuideHash,
     );
     for (const entry of [

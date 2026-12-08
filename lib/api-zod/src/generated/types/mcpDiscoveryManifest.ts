@@ -35,8 +35,8 @@ export interface McpDiscoveryManifest {
   npm: McpDiscoveryManifestNpm;
   /**
      * Descriptors mirroring the live tools/list catalog; tools/list remains authoritative.
-     * @minItems 17
-     * @maxItems 17
+     * @minItems 18
+     * @maxItems 18
      */
   tools: McpDiscoveryManifestToolsItem[];
   l402: McpDiscoveryManifestL402;

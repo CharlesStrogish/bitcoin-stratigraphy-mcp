@@ -135,7 +135,7 @@ export function buildA2aDiscovery(privateKey: KeyObject) {
         id: "opentimestamps-notarization",
         name: "OpenTimestamps notarization",
         description:
-          "Generate cryptographic receipts and request or verify OpenTimestamps (.ots) Bitcoin anchoring with proof.notarize and proof.verify.",
+          "Generate cryptographic receipts, hybrid Ed25519 + NIST FIPS 205 SLH-DSA-SHA2-128s post-quantum attestations, and OpenTimestamps (.ots) Bitcoin anchoring with proof.notarize, proof.attest_pqc, and proof.verify.",
         tags: ["bitcoin", "opentimestamps", "receipts"],
         examples: [
           "Notarize an audit digest with proof.notarize, then check its receipt with proof.verify.",

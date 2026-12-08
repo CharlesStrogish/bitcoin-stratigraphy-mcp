@@ -379,7 +379,7 @@ for (const intent of [
       try {
         const before = await f.request("/.well-known/integrity.json");
         assert.equal(before.response.status, 200);
-        assert.equal(Object.keys(before.data.tools).length, 17);
+        assert.equal(Object.keys(before.data.tools).length, 18);
         const { response, data } = await f.rpc(version, intent);
         assert.equal(response.status, 200);
         assert.equal(response.headers.get("cache-control"), "no-store");

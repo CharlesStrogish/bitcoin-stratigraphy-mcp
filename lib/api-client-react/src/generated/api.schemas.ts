@@ -1446,7 +1446,7 @@ export interface ToolIntegrityManifest {
   key_id: string;
   /**
      * @minItems 16
-     * @maxItems 17
+     * @maxItems 18
      */
   tools: ToolIntegrityEntry[];
 }
@@ -1882,8 +1882,8 @@ export interface RegistryServerCard {
   /** Canonical Streamable HTTP endpoint, https://bitcoinstratigraphy.com/mcp */
   url: string;
   /**
-     * @minimum 17
-     * @maximum 17
+     * @minimum 18
+     * @maximum 18
      */
   toolCount: number;
   capabilities: RegistryServerCardCapabilities;
@@ -2587,8 +2587,8 @@ export interface McpDiscoveryManifest {
   npm: McpDiscoveryManifestNpm;
   /**
      * Descriptors mirroring the live tools/list catalog; tools/list remains authoritative.
-     * @minItems 17
-     * @maxItems 17
+     * @minItems 18
+     * @maxItems 18
      */
   tools: McpDiscoveryManifestToolsItem[];
   l402: McpDiscoveryManifestL402;
@@ -4033,6 +4033,175 @@ export const WalletGatewayErrorError = {
 
 export interface WalletGatewayError {
   error: WalletGatewayErrorError;
+}
+
+export type PqcJwksDocumentKeysItemKty = typeof PqcJwksDocumentKeysItemKty[keyof typeof PqcJwksDocumentKeysItemKty];
+
+
+export const PqcJwksDocumentKeysItemKty = {
+  AKP: 'AKP',
+} as const;
+
+export type PqcJwksDocumentKeysItemAlg = typeof PqcJwksDocumentKeysItemAlg[keyof typeof PqcJwksDocumentKeysItemAlg];
+
+
+export const PqcJwksDocumentKeysItemAlg = {
+  'SLH-DSA-SHA2-128s': 'SLH-DSA-SHA2-128s',
+} as const;
+
+export type PqcJwksDocumentKeysItemUse = typeof PqcJwksDocumentKeysItemUse[keyof typeof PqcJwksDocumentKeysItemUse];
+
+
+export const PqcJwksDocumentKeysItemUse = {
+  sig: 'sig',
+} as const;
+
+export type PqcJwksDocumentKeysItem = {
+  kty: PqcJwksDocumentKeysItemKty;
+  alg: PqcJwksDocumentKeysItemAlg;
+  use: PqcJwksDocumentKeysItemUse;
+  kid: string;
+  pub: string;
+};
+
+export interface PqcJwksDocument {
+  keys: PqcJwksDocumentKeysItem[];
+  thumbprint_sha256: string;
+}
+
+export type PqcAttestInputArtifactType = typeof PqcAttestInputArtifactType[keyof typeof PqcAttestInputArtifactType];
+
+
+export const PqcAttestInputArtifactType = {
+  mcp_manifest: 'mcp_manifest',
+  rag_context: 'rag_context',
+  merkle_root: 'merkle_root',
+  agent_decision: 'agent_decision',
+  custom_digest: 'custom_digest',
+} as const;
+
+export type PqcAttestInputMetadata = {[key: string]: string | number | boolean};
+
+export interface PqcAttestInput {
+  /** @pattern ^[a-f0-9]{64}$ */
+  artifact_sha256: string;
+  artifact_type: PqcAttestInputArtifactType;
+  /**
+     * @minLength 1
+     * @maxLength 128
+     */
+  subject_id?: string;
+  metadata?: PqcAttestInputMetadata;
+}
+
+export type PqcAttestResultReceiptSchemaVersion = typeof PqcAttestResultReceiptSchemaVersion[keyof typeof PqcAttestResultReceiptSchemaVersion];
+
+
+export const PqcAttestResultReceiptSchemaVersion = {
+  'pqc-hybrid-attestationv1': 'pqc-hybrid-attestation.v1',
+} as const;
+
+export type PqcAttestResultReceiptReceiptType = typeof PqcAttestResultReceiptReceiptType[keyof typeof PqcAttestResultReceiptReceiptType];
+
+
+export const PqcAttestResultReceiptReceiptType = {
+  pqc_hybrid_attestation: 'pqc_hybrid_attestation',
+} as const;
+
+export type PqcAttestResultReceiptVerdict = typeof PqcAttestResultReceiptVerdict[keyof typeof PqcAttestResultReceiptVerdict];
+
+
+export const PqcAttestResultReceiptVerdict = {
+  ATTESTED_HYBRID_PQC: 'ATTESTED_HYBRID_PQC',
+} as const;
+
+export type PqcAttestResultReceiptMetadata = { [key: string]: unknown };
+
+export type PqcAttestResultReceiptClassicalAlg = typeof PqcAttestResultReceiptClassicalAlg[keyof typeof PqcAttestResultReceiptClassicalAlg];
+
+
+export const PqcAttestResultReceiptClassicalAlg = {
+  Ed25519: 'Ed25519',
+} as const;
+
+export type PqcAttestResultReceiptPqcAlg = typeof PqcAttestResultReceiptPqcAlg[keyof typeof PqcAttestResultReceiptPqcAlg];
+
+
+export const PqcAttestResultReceiptPqcAlg = {
+  'SLH-DSA-SHA2-128s': 'SLH-DSA-SHA2-128s',
+} as const;
+
+export type PqcAttestResultReceiptPqcStandard = typeof PqcAttestResultReceiptPqcStandard[keyof typeof PqcAttestResultReceiptPqcStandard];
+
+
+export const PqcAttestResultReceiptPqcStandard = {
+  'NIST-FIPS-205': 'NIST-FIPS-205',
+} as const;
+
+export type PqcAttestResultReceipt = {
+  schema_version: PqcAttestResultReceiptSchemaVersion;
+  receipt_type: PqcAttestResultReceiptReceiptType;
+  verdict: PqcAttestResultReceiptVerdict;
+  /** @pattern ^[a-f0-9]{64}$ */
+  artifact_sha256: string;
+  artifact_type: string;
+  subject_id?: string;
+  metadata?: PqcAttestResultReceiptMetadata;
+  issued_at: string;
+  classical_alg: PqcAttestResultReceiptClassicalAlg;
+  classical_kid: string;
+  classical_jwks_url: string;
+  pqc_alg: PqcAttestResultReceiptPqcAlg;
+  pqc_standard: PqcAttestResultReceiptPqcStandard;
+  pqc_kid: string;
+  pqc_jwks_url: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  payload_sha256: string;
+  signature_ed25519: string;
+  signature_slh_dsa_sha2_128s: string;
+};
+
+export type PqcAttestResultVerificationHybridMode = typeof PqcAttestResultVerificationHybridMode[keyof typeof PqcAttestResultVerificationHybridMode];
+
+
+export const PqcAttestResultVerificationHybridMode = {
+  dual_must_verify: 'dual_must_verify',
+} as const;
+
+export type PqcAttestResultVerificationClassicalAlg = typeof PqcAttestResultVerificationClassicalAlg[keyof typeof PqcAttestResultVerificationClassicalAlg];
+
+
+export const PqcAttestResultVerificationClassicalAlg = {
+  Ed25519: 'Ed25519',
+} as const;
+
+export type PqcAttestResultVerificationPqcAlg = typeof PqcAttestResultVerificationPqcAlg[keyof typeof PqcAttestResultVerificationPqcAlg];
+
+
+export const PqcAttestResultVerificationPqcAlg = {
+  'SLH-DSA-SHA2-128s': 'SLH-DSA-SHA2-128s',
+} as const;
+
+export type PqcAttestResultVerificationPqcSignatureBytes = typeof PqcAttestResultVerificationPqcSignatureBytes[keyof typeof PqcAttestResultVerificationPqcSignatureBytes];
+
+
+export const PqcAttestResultVerificationPqcSignatureBytes = {
+  NUMBER_7856: 7856,
+} as const;
+
+export type PqcAttestResultVerification = {
+  hybrid_mode: PqcAttestResultVerificationHybridMode;
+  classical_alg: PqcAttestResultVerificationClassicalAlg;
+  pqc_alg: PqcAttestResultVerificationPqcAlg;
+  pqc_signature_bytes: PqcAttestResultVerificationPqcSignatureBytes;
+  jwks_classical: string;
+  jwks_pqc: string;
+};
+
+export interface PqcAttestResult {
+  ok: true;
+  receipt: PqcAttestResultReceipt;
+  verification: PqcAttestResultVerification;
 }
 
 /**

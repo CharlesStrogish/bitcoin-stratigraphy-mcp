@@ -28,7 +28,7 @@
     "mcp_url": "https://bitcoinstratigraphy.com/mcp",
     "openapi_url": "https://bitcoinstratigraphy.com/openapi.json",
     "llms_url": "https://bitcoinstratigraphy.com/.well-known/llms.txt",
-    "tool_count": 19,
+    "tool_count": 20,
     "client_packages": [
       {"name": "bitcoin-stratigraphy-enterprise", "version": "0.3.0", "registry_url": "https://pypi.org/project/bitcoin-stratigraphy-enterprise/", "install": "pip install bitcoin-stratigraphy-enterprise"},
       {"name": "bitcoin-stratigraphy-mcp-client", "version": "0.1.0", "registry_url": "https://pypi.org/project/bitcoin-stratigraphy-mcp-client/", "install": "pip install bitcoin-stratigraphy-mcp-client"},
@@ -151,6 +151,11 @@
         "name": "payment.get_escrow",
         "description": "Look up escrow state with the required caller authorization.",
         "access": "authenticated_lookup"
+      },
+      {
+        "name": "proof.attest_pqc",
+        "description": "Issue a dual-signed Ed25519 + NIST FIPS 205 SLH-DSA-SHA2-128s hybrid post-quantum receipt over a SHA-256 digest.",
+        "access": "l402"
       },
       {
         "name": "clearing.create_contract",

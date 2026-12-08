@@ -7,7 +7,7 @@ import express from "express";
 import { registerMcpServerCardRoute } from "../../src/routes/mcp-server-card";
 import { registerMachineMatrixRoutes } from "../../src/routes/machine-matrix";
 import { mcpToolDefinitions } from "../../src/routes/mcp";
-import { mcpToolPrices } from "../../src/lib/mcp-pricing";
+import { PQC_ATTEST_TOOL_PRICE_SATS, mcpToolPrices } from "../../src/lib/mcp-pricing";
 import { mcpDiscoveryManifest } from "../../src/lib/mcp-discovery-manifest";
 import { apiRootAliases } from "../../src/middleware/apiRootAliases";
 
@@ -26,7 +26,7 @@ function loadMatrixSnapshot(): MatrixSnapshot {
 
 function assertMatrixMatchesRuntime(snapshot: MatrixSnapshot): void {
   const runtime = mcpDiscoveryManifest;
-  assert.equal(runtime.tools.length, 17);
+  assert.equal(runtime.tools.length, 18);
   assert.equal(snapshot.version, runtime.version, "release version drift");
   assert.equal(
     snapshot.version,
@@ -217,20 +217,24 @@ test("public MCP configuration returns 200 and exactly 16 canonical tools withou
       assert.equal(response.headers.get("www-authenticate"), null);
       assert.equal(response.headers.get("access-control-allow-origin"), "*");
       const manifest = await response.json();
-      assert.equal(manifest.tools.length, 17);
-      assert.equal(manifest.mcp.capabilities.tools.count, 17);
+      assert.equal(manifest.tools.length, 18);
+      assert.equal(manifest.mcp.capabilities.tools.count, 18);
       assert.deepEqual(
         manifest.tools.map((tool: { name: string }) => tool.name),
         mcpToolDefinitions.map((tool) => tool.name),
       );
       assert.equal(
         new Set(manifest.tools.map((tool: { name: string }) => tool.name)).size,
-        17,
+        18,
       );
       for (const tool of manifest.tools) {
         assert.equal(
           tool.price_sats,
-          tool.name === "payment.get_escrow" ? 0 : mcpToolPrices[tool.name as keyof typeof mcpToolPrices],
+          tool.name === "payment.get_escrow"
+            ? 0
+            : tool.name === "proof.attest_pqc"
+              ? PQC_ATTEST_TOOL_PRICE_SATS
+              : mcpToolPrices[tool.name as keyof typeof mcpToolPrices],
         );
         assert.equal(tool.payment_required, tool.price_sats > 0);
       }

@@ -142,12 +142,15 @@ export function createToolIntegrityManifest(
   generatedAt = new Date(),
 ) {
   validateKey(privateKey);
+  const hasEscrow = tools.some((tool) => tool.name === "payment.get_escrow");
+  const hasPqcAttest = tools.some((tool) => tool.name === "proof.attest_pqc");
+  const expectedLength = 16 + (hasEscrow ? 1 : 0) + (hasPqcAttest ? 1 : 0);
   if (
-    !(tools.length === 16 || tools.length === 17 && tools.some(tool => tool.name === "payment.get_escrow")) ||
+    tools.length !== expectedLength ||
     new Set(tools.map((tool) => tool.name)).size !== tools.length
   ) {
     throw new Error(
-      "Tool integrity requires 16 uniquely named core MCP tools and optionally payment.get_escrow.",
+      "Tool integrity requires 16 uniquely named core MCP tools and optional additive tools (payment.get_escrow, proof.attest_pqc).",
     );
   }
   const entries = tools.map((tool) => {

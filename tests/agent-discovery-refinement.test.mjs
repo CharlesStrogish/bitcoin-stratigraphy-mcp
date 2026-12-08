@@ -25,22 +25,22 @@ test("OpenAPI guard server/path composition resolves every existing paid guard u
   }
 });
 
-test("passive discovery agrees on 19-tool capacity, four published clients and three guard URLs", () => {
+test("passive discovery agrees on 20-tool capacity, four published clients and three guard URLs", () => {
   const plugin = json(".well-known/ai-plugin.json")["x-agent-discovery"];
   const config = json(".well-known/mcp-configuration.json");
-  assert.equal(plugin.tool_count, 19);
-  assert.equal(config.mcp.capabilities.tools.count, 17);
-  assert.equal(config.mcp.capabilities.tools.platform_count, 19);
+  assert.equal(plugin.tool_count, 20);
+  assert.equal(config.mcp.capabilities.tools.count, 18);
+  assert.equal(config.mcp.capabilities.tools.platform_count, 20);
   assert.equal(new Set([
     ...config.mcp.capabilities.tools.namespaces,
     ...config.mcp.capabilities.tools.optional_namespaces,
   ]).size, 6);
-  assert.equal(config.tools.length, 17, "preserve the canonical runtime catalog");
+  assert.equal(config.tools.length, 18, "preserve the canonical runtime catalog");
   const capacityNames = [
     ...config.tools.map((tool) => tool.name),
     ...config.mcp.capabilities.tools.optional_tools,
   ];
-  assert.equal(new Set(capacityNames).size, 19);
+  assert.equal(new Set(capacityNames).size, 20);
   assert.deepEqual(capacityNames.sort(),
     plugin.tools.map((tool) => tool.name).sort());
   assert.equal(json("glama.json").toolCount, 19);

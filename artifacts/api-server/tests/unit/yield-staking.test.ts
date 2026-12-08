@@ -26,7 +26,7 @@ function nip98(url: string, body: string, key = ownerKey, time = Math.floor(Date
 after(async () => { await pool.end(); });
 
 test("all original 16 MCP definitions retain their exact pre-staking contracts", () => {
-  const core = mcpToolDefinitions.filter(tool => tool.name !== "payment.get_escrow");
+  const core = mcpToolDefinitions.filter(tool => tool.name !== "payment.get_escrow" && tool.name !== "proof.attest_pqc");
   assert.equal(core.length, 16);
   // The approved mesh completeness note is documentation-only. Keep the
   // original sealed baseline for every other byte, including all schemas.
@@ -232,8 +232,8 @@ test("yield staking uses durable, exclusive receipt reservations across PostgreS
       const theirs = await post("/mcp", rpc, {}, otherKey);
       assert.deepEqual(theirs.body.result.structuredContent, await a.get(other));
       const list = await post("/mcp", { jsonrpc: "2.0", id: 2, method: "tools/list" });
-      assert.equal(list.body.result.tools.length, 17);
-      assert.equal(mcpToolDefinitions.filter(tool => tool.name !== "payment.get_escrow").length, 16);
+      assert.equal(list.body.result.tools.length, 18);
+      assert.equal(mcpToolDefinitions.filter(tool => tool.name !== "payment.get_escrow" && tool.name !== "proof.attest_pqc").length, 16);
     });
     await t.test("storage failure prevents execution; a lost commit acknowledgement retries without double credit", async () => {
       let fail = true;

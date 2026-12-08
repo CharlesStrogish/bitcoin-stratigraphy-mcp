@@ -51,10 +51,11 @@ type EscrowOptions = {
 export function assertEscrowMcpRegistryIntegrity(): void {
   const schemas = openApiDocument["x-mcp-tools"] as Record<string, unknown>;
   const names = Object.keys(mcpToolPrices).sort();
-  if (names.length !== 16 || mcpDiscoveryManifest.mcp.capabilities.tools.count !== 17
+  if (names.length !== 16 || mcpDiscoveryManifest.mcp.capabilities.tools.count !== 18
       || !Object.hasOwn(schemas, "payment.get_escrow")
-      || JSON.stringify(names) !== JSON.stringify(Object.keys(schemas).filter(name => name !== "payment.get_escrow").sort())) {
-    throw new Error("Escrow mount requires the canonical 16-tool MCP catalog");
+      || !Object.hasOwn(schemas, "proof.attest_pqc")
+      || JSON.stringify(names) !== JSON.stringify(Object.keys(schemas).filter(name => name !== "payment.get_escrow" && name !== "proof.attest_pqc").sort())) {
+    throw new Error("Escrow mount requires the canonical 16-tool core MCP catalog plus additive payment.get_escrow and proof.attest_pqc");
   }
 }
 

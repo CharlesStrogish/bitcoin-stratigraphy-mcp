@@ -23,6 +23,16 @@ export const mcpToolPrices = Object.freeze({
 
 export const MCP_INVOICE_EXPIRY_SECONDS = 3600;
 
+/**
+ * Additive PQC hybrid attestation tool price: 750 sats (3x the 250-sat standard
+ * paid proof tier, proportional to $0.015 vs $0.005 on x402 for FIPS 205 signing CPU).
+ */
+export const PQC_ATTEST_TOOL_PRICE_SATS = 750;
+
+export const additiveMcpToolPrices = Object.freeze({
+  "proof.attest_pqc": PQC_ATTEST_TOOL_PRICE_SATS,
+});
+
 export const legacyToolNames = {
   "stratigraphy.latest": "stratigraphy.list",
   "proof.status": "proof.list",
@@ -64,10 +74,14 @@ export function quoteMcpTools(tools: string[]) {
     const canonical = Object.hasOwn(pricingSelectors, tool)
       ? pricingSelectors[tool as keyof typeof pricingSelectors]
       : canonicalToolName(tool);
-    if (!Object.hasOwn(mcpToolPrices, canonical)) {
+    const allPrices: Record<string, number> = {
+      ...mcpToolPrices,
+      ...additiveMcpToolPrices,
+    };
+    if (!Object.hasOwn(allPrices, canonical)) {
       throw new RangeError("Unknown MCP tool or pricing selector");
     }
-    const priceSats = mcpToolPrices[canonical as keyof typeof mcpToolPrices];
+    const priceSats = allPrices[canonical]!;
     // Existing executable aliases retain their original paid credential scope.
     const executionTool = Object.hasOwn(legacyToolNames, tool)
       ? tool

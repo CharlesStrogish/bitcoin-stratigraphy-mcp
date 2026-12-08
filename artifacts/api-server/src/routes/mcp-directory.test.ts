@@ -32,9 +32,9 @@ test(`directory probes preserve POST gates (clearing mounted: ${clearingEnabled}
       toolCount: number;
       capabilities: { tools: unknown[]; platformToolCount: number; optionalTools: { name: string }[] };
     };
-    assert.equal(card.toolCount, 17, "preserve the published fixed-size card schema");
-    assert.equal(card.capabilities.tools.length, 17);
-    assert.equal(card.capabilities.platformToolCount, 19);
+    assert.equal(card.toolCount, 18, "preserve the published fixed-size card schema");
+    assert.equal(card.capabilities.tools.length, 18);
+    assert.equal(card.capabilities.platformToolCount, 20);
     assert.deepEqual(card.capabilities.optionalTools.map((tool) => tool.name),
       ["clearing.create_contract", "clearing.settle_contract"]);
     for (const path of ["/health", "/health/", "/api/health"]) {
@@ -48,11 +48,11 @@ test(`directory probes preserve POST gates (clearing mounted: ${clearingEnabled}
       assert.equal(response.status, 200);
       assert.equal(response.headers.get("www-authenticate"), null);
       const manifest = await response.json() as ReturnType<typeof createMcpDirectoryManifest>;
-      assert.equal(manifest.toolCount, 19);
-      assert.equal(manifest.enabledToolCount, clearingEnabled ? 19 : 17);
-      assert.equal(manifest.capabilities.tools.length, 19);
-      assert.equal(new Set(manifest.capabilities.tools.map((tool: { name: string }) => tool.name)).size, 19);
-      assert.equal(manifest.capabilities.tools.filter((tool: { enabled: boolean }) => tool.enabled).length, clearingEnabled ? 19 : 17);
+      assert.equal(manifest.toolCount, 20);
+      assert.equal(manifest.enabledToolCount, clearingEnabled ? 20 : 18);
+      assert.equal(manifest.capabilities.tools.length, 20);
+      assert.equal(new Set(manifest.capabilities.tools.map((tool: { name: string }) => tool.name)).size, 20);
+      assert.equal(manifest.capabilities.tools.filter((tool: { enabled: boolean }) => tool.enabled).length, clearingEnabled ? 20 : 18);
       assert.deepEqual(manifest.capabilities.tools.filter((tool: { enabled: boolean }) => !tool.enabled)
         .map((tool: { name: string }) => tool.name), clearingEnabled ? [] : ["clearing.create_contract", "clearing.settle_contract"]);
       assert.equal(manifest.productionClearingSettlementEnabled, false);

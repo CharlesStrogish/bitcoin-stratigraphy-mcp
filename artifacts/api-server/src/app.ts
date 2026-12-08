@@ -243,6 +243,7 @@ registerMcpRoute(app, {
   meshService,
   publicRateLimiter,
   asyncTaskRunner: createMcpAsyncTaskRunner({ signingKey: toolIntegrityKey }),
+  pqcSigningKey: toolIntegrityKey,
 });
 registerToolIntegrityRoute(app, mcpToolDefinitions, toolIntegrityKey);
 registerNostrStatusRoute(app);

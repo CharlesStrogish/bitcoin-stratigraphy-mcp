@@ -18,8 +18,8 @@ export interface RegistryServerCard {
   /** Canonical Streamable HTTP endpoint, https://bitcoinstratigraphy.com/mcp */
   url: string;
   /**
-     * @minimum 17
-     * @maximum 17
+     * @minimum 18
+     * @maximum 18
      */
   toolCount: number;
   capabilities: RegistryServerCardCapabilities;

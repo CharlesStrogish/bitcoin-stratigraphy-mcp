@@ -145,7 +145,7 @@ test("third article shares the existing index and article styling with complete 
   const post = posts.find((entry) => entry.slug === slug);
   assert.ok(post);
   assert.ok(posts.length >= 3);
-  assert.equal(posts[0].slug, "fail-closed-ai-agent-security-x402-sdks-post-quantum-agility");
+  assert.equal(posts[0].slug, "stopping-silent-mcp-tool-rug-pulls-langchain-crewai");
   assert.equal(post.date, "2026-11-17");
   const html = renderBlogDocument(posts, post);
   const index = renderBlogDocument(posts);
@@ -233,7 +233,7 @@ test("index has a Blog schema, native article links and prefixed asset/navigatio
   assert.equal(blogSchema()["@type"], "Blog");
   assert.match(html, /<main/);
   assert.match(html, /<h1 class="blog-title">The Zero-Knowledge <span>Log<\/span><\/h1>/);
-  assert.match(html, /<p class="blog-kicker">.*ENTERPRISE AI COMPLIANCE<\/p>/);
+  assert.match(html, /<p class="blog-kicker">.*AI AGENT SECURITY ENGINEERING<\/p>/);
   assert.ok(html.includes(`href="/preview/blog/${posts[0].slug}/"`));
   assert.match(html, /href="\/preview\/favicon.png"/);
   assert.match(html, /href="\/preview\/developers"/);

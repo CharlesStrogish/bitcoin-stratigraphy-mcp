@@ -129,7 +129,7 @@ export default function BlogContent({
           <>
             <header className="blog-index-head">
               <p className="blog-kicker">
-                <span className="blog-rule" aria-hidden="true" /> ENTERPRISE AI COMPLIANCE
+                <span className="blog-rule" aria-hidden="true" /> AI AGENT SECURITY ENGINEERING
               </p>
               <h1 className="blog-title">
                 The Zero-Knowledge <span>Log</span>

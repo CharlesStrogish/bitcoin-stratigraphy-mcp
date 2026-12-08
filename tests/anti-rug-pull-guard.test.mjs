@@ -385,7 +385,7 @@ test("guard imports contain no network clients or dynamic fetch paths", () => {
 test("HTTP routes: shared live JWKS, strict validation, byte cap and rate limiting", async (t) => {
   const app = express();
   registerA2aDiscoveryRoutes(app, privateKey);
-  registerRugPullGuardRoutes(app, privateKey);
+  registerRugPullGuardRoutes(app, privateKey, {});
   const server = app.listen(0, "127.0.0.1");
   await once(server, "listening");
   t.after(() => {

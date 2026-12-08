@@ -345,3 +345,76 @@ test("production serves blog index and arbitrary generated slugs before the SPA,
   );
   assert.equal(await (await fetch(base)).text(), "UNCHANGED SPA");
 });
+
+test("GET /blog performs a single-hop 301 redirect to /blog/ which serves HTTP 200 with canonical link", async (t) => {
+  const server = createFrontendApp().listen(0, "127.0.0.1");
+  await once(server, "listening");
+  t.after(() => new Promise((resolve) => server.close(resolve)));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const bare = await fetch(`${base}/blog`, { redirect: "manual" });
+  assert.equal(bare.status, 301);
+  const location = bare.headers.get("location");
+  assert.equal(location, "/blog/");
+  assert.doesNotMatch(location, /^http:\/\//i);
+  const resolved = await fetch(`${base}${location}`, { redirect: "manual" });
+  assert.equal(resolved.status, 200);
+  assert.match(resolved.headers.get("content-type"), /text\/html/);
+  const html = await resolved.text();
+  assert.ok(
+    html.includes(`<link rel="canonical" href="${origin}/blog/">`),
+    "blog index must declare canonical trailing-slash URL",
+  );
+});
+
+test("built HTML, nav templates, and sitemap link directly to canonical trailing-slash /blog/ URLs without redirect hops", async () => {
+  const posts = readBlogPosts();
+  const distPublic = new URL("../dist/public/", import.meta.url);
+  const htmlPaths = [
+    new URL("blog/index.html", distPublic),
+    ...posts.map((post) => new URL(`blog/${post.slug}/index.html`, distPublic)),
+  ];
+  let checkedBlogLinks = 0;
+  for (const fileUrl of htmlPaths) {
+    const html = await readFile(fileUrl, "utf8");
+    const hrefs = [...html.matchAll(/href="([^"]+)"/g)].map((match) => match[1]);
+    for (const href of hrefs) {
+      if (
+        href === "/blog" ||
+        href.startsWith("/blog/") ||
+        href === `${origin}/blog` ||
+        href.startsWith(`${origin}/blog/`)
+      ) {
+        checkedBlogLinks += 1;
+        const normalized = href.split(/[?#]/)[0];
+        assert.ok(
+          normalized.endsWith("/"),
+          `non-canonical blog link without trailing slash in ${fileUrl.pathname}: ${href}`,
+        );
+      }
+    }
+  }
+  assert.ok(checkedBlogLinks >= posts.length + 2);
+
+  const sitemap = await readFile(new URL("sitemap.xml", distPublic), "utf8");
+  const blogLocs = [...sitemap.matchAll(/<loc>(https:\/\/bitcoinstratigraphy\.com\/blog[^<]*)<\/loc>/g)].map(
+    (match) => match[1],
+  );
+  assert.equal(blogLocs.length, posts.length + 1);
+  for (const loc of blogLocs) {
+    assert.ok(loc.endsWith("/"), `non-canonical blog sitemap loc: ${loc}`);
+  }
+
+  for (const template of [
+    "../src/App.tsx",
+    "../src/components/site-footer.tsx",
+    "../src/pages/blog-content.tsx",
+    "../src/pages/developers.tsx",
+  ]) {
+    const source = await readFile(new URL(template, import.meta.url), "utf8");
+    assert.doesNotMatch(
+      source,
+      /href=(?:"\/blog"|'\/blog'|\{[^}]*["'`]\/?blog["'`]\})/,
+      `bare /blog link found in ${template}`,
+    );
+  }
+});

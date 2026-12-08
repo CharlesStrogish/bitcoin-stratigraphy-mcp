@@ -137,3 +137,62 @@ test("L09 built production route returns HTTP 200, redirects bare path 301, and 
     }
   }
 });
+
+test("L09 built HTML exposes canonical link, BlogPosting JSON-LD fields, and single-hop redirect from bare slug", async (t) => {
+  const html = await readFile(
+    new URL(`../dist/public/blog/${slug}/index.html`, import.meta.url),
+    "utf8",
+  );
+  assert.equal(
+    (html.match(/<link rel="canonical"[^>]*>/g) ?? []).length,
+    1,
+  );
+  assert.ok(html.includes(`<link rel="canonical" href="${canonical}">`));
+  const jsonLdMatch = html.match(
+    /<script id="blog-jsonld" type="application\/ld\+json">([^<]+)<\/script>/,
+  );
+  assert.ok(jsonLdMatch);
+  const schema = JSON.parse(jsonLdMatch[1]);
+  assert.equal(schema["@type"], "BlogPosting");
+  assert.equal(schema.headline, headline);
+  assert.equal(schema.datePublished, "2026-12-07");
+  assert.deepEqual(schema.author, {
+    "@type": "Person",
+    name: "Charles R. Strogish",
+    url: "https://bitcoinstratigraphy.com",
+  });
+  assert.deepEqual(schema.mainEntityOfPage, {
+    "@type": "WebPage",
+    "@id": canonical,
+  });
+
+  const server = createFrontendApp().listen(0, "127.0.0.1");
+  await once(server, "listening");
+  t.after(() => new Promise((resolve) => server.close(resolve)));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const bare = await fetch(`${base}/blog/${slug}`, { redirect: "manual" });
+  assert.equal(bare.status, 301);
+  const location = bare.headers.get("location");
+  assert.equal(location, `/blog/${slug}/`);
+  const final = await fetch(`${base}${location}`, { redirect: "manual" });
+  assert.equal(final.status, 200);
+});
+
+test("live /blog/ index renders AI AGENT SECURITY ENGINEERING eyebrow and lists L09 before L08", async (t) => {
+  const server = createFrontendApp().listen(0, "127.0.0.1");
+  await once(server, "listening");
+  t.after(() => new Promise((resolve) => server.close(resolve)));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const response = await fetch(`${base}/blog/`, { redirect: "manual" });
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.ok(html.includes('<link rel="canonical" href="https://bitcoinstratigraphy.com/blog/">'));
+  assert.match(html, /<p class="blog-kicker">.*AI AGENT SECURITY ENGINEERING<\/p>/);
+  assert.doesNotMatch(html, /ENTERPRISE AI COMPLIANCE/);
+  const l09Pos = html.indexOf(`data-testid="card-post-${slug}"`);
+  const l08Pos = html.indexOf(
+    'data-testid="card-post-fail-closed-ai-agent-security-x402-sdks-post-quantum-agility"',
+  );
+  assert.ok(l09Pos > 0 && l08Pos > 0, "both L09 and L08 cards must be present");
+  assert.ok(l09Pos < l08Pos, "L09 must appear before L08 on /blog/");
+});

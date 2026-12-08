@@ -9,10 +9,12 @@ import {
   verify as cryptoVerify,
 } from "node:crypto";
 import { once } from "node:events";
+import { readFileSync } from "node:fs";
 import { performance } from "node:perf_hooks";
 import test from "node:test";
 import { tsImport } from "tsx/esm/api";
 import express from "../artifacts/api-server/node_modules/express/index.js";
+import { parse as parseYaml } from "../artifacts/api-server/node_modules/yaml/dist/index.js";
 import { slh_dsa_sha2_128s } from "../artifacts/api-server/node_modules/@noble/post-quantum/slh-dsa.js";
 
 const load = (name) =>
@@ -34,7 +36,9 @@ const {
   verifySlhDsaSha2128s,
 } = await load("lib/pqc-slh-dsa");
 const { verifyHybridPqcReceipt } = await load("lib/pqc-attest");
-const { openApiDocument } = await load("openapi");
+const openApiDocument = parseYaml(
+  readFileSync(new URL("../lib/api-spec/openapi.yaml", import.meta.url), "utf8"),
+);
 
 const ed25519PrivateKey = generateKeyPairSync("ed25519").privateKey;
 const ephemeralSeed = new Uint8Array(randomBytes(48));

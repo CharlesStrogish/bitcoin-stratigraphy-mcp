@@ -26,9 +26,12 @@ const pqcTestKeyHex = Buffer.from(
 const pqcEnv = { BS_PQC_SLH_DSA_SECRET_KEY_HEX: pqcTestKeyHex };
 const canonical = "https://bitcoinstratigraphy.com";
 const payTo = "0x1234567890123456789012345678901234567890";
-const paths = [
+const cardGuardPaths = [
   "/api/v1/guard/context/verify", "/api/v1/guard/manifest/pin",
-  "/api/v1/guard/manifest/verify", "/api/v1/guard/pqc/attest",
+  "/api/v1/guard/manifest/verify",
+];
+const paths = [
+  ...cardGuardPaths, "/api/v1/guard/pqc/attest",
 ];
 
 async function listen(t, app) {
@@ -171,7 +174,7 @@ test("signed card mirrors advertise only real interfaces, four live SDKs and tru
   assert.equal(card.securitySchemes.nip98.httpAuthSecurityScheme.scheme, "Nostr");
   assert.equal(card.signatures.length, 1, "retain the existing signed discovery contract");
   const endpoints = new Set(card.skills.flatMap((skill) => skill["x-endpoints"]));
-  assert.deepEqual([...endpoints].sort(), [...paths, "/mcp", "/grounding"].map((route) => canonical + route).sort());
+  assert.deepEqual([...endpoints].sort(), [...cardGuardPaths, "/mcp", "/grounding"].map((route) => canonical + route).sort());
   assert.doesNotMatch(JSON.stringify(card), /https:\/\/bitcoinstratigraphy\.com\/a2a/);
   assert.deepEqual(card.clientPackages.map(({ name, version }) => [name, version]), [
     ["bitcoin-stratigraphy-enterprise", "0.3.0"], ["bitcoin-stratigraphy-mcp-client", "0.1.0"],

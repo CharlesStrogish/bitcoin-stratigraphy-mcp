@@ -43,7 +43,7 @@ const pqcAttestExampleOutput = {
     pqc_jwks_url: PQC_JWKS_URL,
     payload_sha256: "0".repeat(64),
     signature_ed25519: "A".repeat(86),
-    signature_slh_dsa_sha2_128s: "A".repeat(10475),
+    signature_slh_dsa_sha2_128s: "<base64url-7856-byte-slh-dsa-sha2-128s-signature>",
   },
   verification: {
     hybrid_mode: "dual_must_verify",

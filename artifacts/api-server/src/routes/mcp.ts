@@ -4655,7 +4655,7 @@ export const pqcAttestToolDefinition = {
   name: "proof.attest_pqc",
   title: "Attest Digest with Hybrid Post-Quantum Signatures",
   description:
-    "PURPOSE & BOUNDARIES: Issue a dual-signed classical Ed25519 + NIST FIPS 205 SLH-DSA-SHA2-128s hybrid post-quantum receipt over a caller-supplied 64-character lowercase hex SHA-256 digest. Both signatures cover the exact same RFC 8785 canonical JSON receipt bytes and verify offline against /.well-known/jwks.json and /.well-known/jwks-pqc.json. Fails closed with HTTP 503 when the PQC signing key is unavailable. USAGE GUIDELINES: Supply artifactSha256 (64 lowercase hex chars), artifactType (mcp_manifest, rag_context, merkle_root, agent_decision, or custom_digest), and optional subjectId and flat metadata (at most 8 keys); unknown fields are rejected. BEHAVIOR & CONSEQUENCES: Pure hash-first signing with zero external network I/O. Costs 750 sats via L402 (3x standard paid proof tier for FIPS 205 signing CPU); X-L402-Batch-Size supports 1, 100, 1000, or 10000 tool-scoped calls.",
+    "PURPOSE & BOUNDARIES: Issue a dual-signed classical Ed25519 + NIST FIPS 205 SLH-DSA-SHA2-128s hybrid post-quantum receipt over a caller-supplied 64-character lowercase hex SHA-256 digest. Both signatures cover the exact same RFC 8785 canonical JSON receipt bytes and verify offline against /.well-known/jwks.json and /.well-known/jwks-pqc.json. Do not use this tool for OpenTimestamps Bitcoin-block anchoring (use proof.notarize) or tip-grounded context receipts (use proof.ground). Fails closed with HTTP 503 when the PQC signing key is unavailable. USAGE GUIDELINES: Supply artifactSha256 (64 lowercase hex chars), artifactType (mcp_manifest, rag_context, merkle_root, agent_decision, or custom_digest), and optional subjectId and flat metadata (at most 8 keys); unknown fields are rejected. BEHAVIOR & CONSEQUENCES: Pure hash-first signing with zero external network I/O. Costs 750 sats via L402 (3x standard paid proof tier for FIPS 205 signing CPU); X-L402-Batch-Size supports 1, 100, 1000, or 10000 tool-scoped calls.",
   annotations: {
     readOnlyHint: true,
     destructiveHint: false,
@@ -4713,17 +4713,43 @@ export const pqcAttestToolDefinition = {
   },
   outputSchema: {
     type: "object",
+    additionalProperties: false,
     description:
       "Dual-signed Ed25519 + NIST FIPS 205 SLH-DSA-SHA2-128s hybrid attestation receipt and verification pointers.",
+    examples: [
+      {
+        ok: true,
+        receipt: {
+          schema_version: "pqc-hybrid-attestation.v1",
+          receipt_type: "pqc_hybrid_attestation",
+          verdict: "ATTESTED",
+          artifact_sha256: "a".repeat(64),
+          artifact_type: "mcp_manifest",
+          classical_alg: "Ed25519",
+          pqc_alg: "SLH-DSA-SHA2-128s",
+          pqc_standard: "NIST-FIPS-205",
+        },
+        verification: {
+          hybrid_mode: "dual_must_verify",
+          classical_alg: "Ed25519",
+          pqc_alg: "SLH-DSA-SHA2-128s",
+          pqc_signature_bytes: 7856,
+        },
+      },
+    ],
     properties: {
       ok: field("boolean", "True when both classical and PQC signatures were issued.", [true]),
       receipt: {
         type: "object",
-        description: "RFC 8785 canonical receipt signed by both Ed25519 and SLH-DSA-SHA2-128s.",
+        description:
+          'RFC 8785 canonical receipt signed by both Ed25519 and SLH-DSA-SHA2-128s. Example: {"schema_version":"pqc-hybrid-attestation.v1","verdict":"ATTESTED"}.',
+        examples: [{ schema_version: "pqc-hybrid-attestation.v1", verdict: "ATTESTED" }],
       },
       verification: {
         type: "object",
-        description: "Dual-must-verify algorithm metadata and JWKS endpoints.",
+        description:
+          'Dual-must-verify algorithm metadata and JWKS endpoints. Example: {"hybrid_mode":"dual_must_verify","pqc_signature_bytes":7856}.',
+        examples: [{ hybrid_mode: "dual_must_verify", pqc_signature_bytes: 7856 }],
       },
       _stratigraphy_metadata: STRATIGRAPHY_METADATA_SCHEMA,
     },

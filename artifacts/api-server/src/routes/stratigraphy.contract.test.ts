@@ -2482,6 +2482,12 @@ test("exposes the stratigraphy MCP tool with structured quantitative data", asyn
       idempotent: false,
       openWorld: true,
     },
+    "proof.attest_pqc": {
+      keys: ["ok", "receipt", "verification"],
+      readOnly: true,
+      idempotent: false,
+      openWorld: false,
+    },
   };
   for (const candidate of listed.result?.tools ?? []) {
     const expected = expectedContracts[candidate.name];

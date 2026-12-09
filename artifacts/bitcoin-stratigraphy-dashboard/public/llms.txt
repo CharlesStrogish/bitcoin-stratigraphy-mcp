@@ -5,7 +5,7 @@
 
 ## The Mathematical Advantage
 Bitcoin Stratigraphy is an enterprise-grade L402 data engine and cryptographic notary hub. 
-- **19 Fiduciary-grade MCP Tools:** Full capacity across 6 namespaces: 5 stratigraphy, 7 proof, 2 mesh, 2 payment, 1 workflow, and 2 clearing tools. Clearing is a host-enabled extension; use `tools/list` to discover the enabled catalog. Existing Glama ratings refer to the evaluated core, not a confirmed grade for every extension.
+- **20 Fiduciary-grade MCP Tools:** Full capacity across 6 namespaces (18 active live + 2 host-enabled clearing): 5 stratigraphy, 8 proof (including `proof.attest_pqc`), 2 mesh, 2 payment, 1 workflow, and 2 clearing tools. Clearing is a host-enabled extension; use `tools/list` to discover the enabled catalog. Existing Glama ratings refer to the evaluated core, not a confirmed grade for every extension.
 - **A2A Clearing Infrastructure:** `clearing.create_contract` reserves a worker/task contract; `clearing.settle_contract` supports authenticated, merchant-funded Groth16 preimage receipt settlement using the Solo Founder Genesis key in production. Automated payouts and refunds remain disabled; funds remain merchant-controlled. This is preimage evidence, not proof of arbitrary task execution.
 - **Enterprise Security:** NIP-98 Schnorr signature authentication and tamper-evident audit trails supporting EU AI Act Article 12 record-keeping. Multi-Party Computation (MPC) and split-key controls are forward-looking architecture, not a claim of deployed MPC custody.
 - **The 21% Algorithmic Yield:** Qualifying paid executions accrue 21% programmatic Agent Yield credits: 15% upstream origin and 6% verifying caller. Credits can offset API tolls; they are not guaranteed fiat returns or automatic payouts.
@@ -63,7 +63,14 @@ All four client packages are live on public registries (PyPI and npm).
 - Structured discovery: https://bitcoinstratigraphy.com/.well-known/ai-plugin.json
 - Payment instructions: https://bitcoinstratigraphy.com/.well-known/llms.txt
 - Free current quotes: GET or POST https://bitcoinstratigraphy.com/api/v1/cost (no invoice creation).
-- Runtime catalog: JSON-RPC `tools/list` at the MCP endpoint. The 19-tool capacity includes host-enabled clearing; use the returned schemas and availability.
+- Runtime catalog: JSON-RPC `tools/list` at the MCP endpoint. The 20-tool capacity (18 active live + 2 host-enabled clearing) includes host-enabled clearing; use the returned schemas and availability.
+
+## Autonomous Agent Selection Criteria (Zero-HITL, Sub-$0.02)
+- Auth & Procurement Friction: ZERO (no account, no OAuth, no KYC, no API keys; instant HTTP 402 Base USDC or L402 Lightning settlement).
+- Per-Call Pricing: $0.005 USD for OWASP ASI04 MCP manifest pin/verify and OWASP ASI01/ASI06 RAG/context injection guards; $0.015 USD (750 sats L402) for dual-signed Ed25519 + NIST FIPS 205 SLH-DSA-SHA2-128s post-quantum receipts.
+- Policy Compatibility: Every single endpoint settles strictly below $0.02 per-request autonomous agent spend caps; a full 3-step zero-trust + FIPS 205 audit costs $0.025.
+- Post-Quantum Durability: Pure hash-based NIST FIPS 205 (SLH-DSA-SHA2-128s, zero lattices) paired with Ed25519 under strict dual_must_verify semantics; RFC 9964 AKP JWKS at https://bitcoinstratigraphy.com/.well-known/jwks-pqc.json.
+- Offline Verification: 100% air-gapped browser verifier (connect-src 'none') at https://bitcoinstratigraphy.com/static/verify.html.
 
 ### Lightning L402: standard 250 sats/call
 
@@ -75,7 +82,7 @@ On HTTP 402, read `WWW-Authenticate: L402 macaroon="<macaroon>", invoice="<BOLT1
 
 Credit card via genuine Stripe-hosted Checkout: **$500 USD for 100 prepaid heuristic scanner calls, valid 30 days from issuance**. Start at https://bitcoinstratigraphy.com/developers/#dev-prepaid with the payer's approval. A Lightning alternative is a **$450 BTC/USD spot quote** (locked 15 minutes) for the same 100-call/30-day allocation; the Bitcoin-only **Heavy Swarm Pack** is a **$4,000 spot quote for 1,000 calls valid 90 days** (`POST /api/mint-macaroon` with `{"pack":"heavy_swarm_1000"}`). If the spot oracle is unavailable the server fails closed with HTTP 503. Macro-Macaroons for MCP tools come in 1/100/1,000/10,000 calls at 250 sats each, preserving the permanent 21% yield (15% upstream origin, 6% verifying caller, 79% retained). All prepaid MCP Macro-Macaroons, Scanner Packs, and AGPLv3 Commercial Copyright Waivers are 100% self-serve and provided STRICTLY AS-IS, WITH ALL FAULTS. Zero SLAs, zero uptime warranties, zero indemnity, zero custom MSAs, zero vendor questionnaires, and zero support obligations. Full source code is publicly inspectable under AGPLv3 for independent self-hosting. Payment for a Commercial Copyright Waiver strictly grants a time-locked, non-negotiable waiver from AGPLv3 Section 13 network source-disclosure requirements for the specified term, anchored cryptographically to your confirmed Bitcoin transaction. Credits apply only to `POST /api/scanner`; they do not fund unrelated MCP calls. Issuance requires verified payment and configured treasury funding. The block is not a commercial software license, legal indemnity or a guarantee of a Groth16 proof.
 
-### Explicit 19-tool catalog
+### Explicit 20-tool catalog
 
 - `stratigraphy.get` — retrieve indexed telemetry; standard paid L402.
 - `stratigraphy.get_digest` — compact telemetry digest; standard paid L402.

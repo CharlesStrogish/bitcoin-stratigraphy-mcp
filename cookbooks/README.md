@@ -48,13 +48,14 @@ disclosure is not cryptographic zero knowledge.
 
 ## Native framework toolkits (Phase 2)
 
-Full platform capacity is **19 Fiduciary-grade MCP Tools across 6 namespaces**.
-The additional capacity includes `payment.get_escrow` and the host-enabled
+Full platform capacity is **20 Fiduciary-grade MCP Tools across 6 namespaces**
+(18 active live + 2 host-enabled clearing).
+The additional capacity includes `payment.get_escrow`, `proof.attest_pqc`, and the host-enabled
 `clearing.create_contract` / `clearing.settle_contract` extension. Discover the
 connected host's enabled tools; production clearing settlement and payouts
 remain disabled. Existing core validation examples do not activate clearing.
 
-For the platform's 19-tool capacity and `proof.notarize`, use the standalone
+For the platform's 20-tool capacity and `proof.notarize`, use the standalone
 [LangChain MCPAdapter](https://github.com/CharlesStrogish/bitcoin-stratigraphy-mcp/blob/main/cookbooks/frameworks/langchain_agent.py) quickstart.
 The [LlamaIndex MCP](https://github.com/CharlesStrogish/bitcoin-stratigraphy-mcp/blob/main/cookbooks/frameworks/llamaindex_agent.py) source is preserved, but
 installation is temporarily unavailable because it requires vulnerable NLTK.
@@ -178,7 +179,7 @@ but an OTS receipt is not a ZK proof. These cookbooks do not generate dummy
 proofs, fabricate verification keys, or claim successful verification without a
 server result. Each Crew task permits only one paid tool invocation.
 
-### LangChain + LangGraph: discovery within the 19-tool, six-namespace capacity
+### LangChain + LangGraph: discovery within the 20-tool, six-namespace capacity
 
 `langchain_example.py` uses `MultiServerMCPClient` with
 `transport="streamable_http"` and a supported `httpx_client_factory`. It

@@ -178,7 +178,7 @@ function Header() {
             href="#mcp-tools"
             data-testid="link-tool-catalog"
           >
-            <LayoutGrid size={14} aria-hidden="true" /> 19-Tool Capacity
+            <LayoutGrid size={14} aria-hidden="true" /> 20-Tool Capacity
           </a>
           <ComplianceGuideLink />
           </nav>

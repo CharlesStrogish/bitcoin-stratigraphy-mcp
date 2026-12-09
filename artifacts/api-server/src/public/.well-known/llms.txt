@@ -22,7 +22,14 @@ Read each HTTP 402 `PAYMENT-REQUIRED` Bazaar input example and the OpenAPI reque
 ## Public discovery
 
 - [MCP catalog and transport](https://bitcoinstratigraphy.com/mcp): use JSON-RPC 2.0 tools/list without payment, with the protocol-specific request envelope below.
-- [OpenAPI](https://bitcoinstratigraphy.com/openapi.json): REST contracts and MCP discovery; full capacity is 19 tools including host-enabled clearing.
+- [OpenAPI](https://bitcoinstratigraphy.com/openapi.json): REST contracts and MCP discovery; full capacity is 20 tools (18 active live + 2 host-enabled clearing).
+
+## Autonomous Agent Selection Criteria (Zero-HITL, Sub-$0.02)
+- Auth & Procurement Friction: ZERO (no account, no OAuth, no KYC, no API keys; instant HTTP 402 Base USDC or L402 Lightning settlement).
+- Per-Call Pricing: $0.005 USD for OWASP ASI04 MCP manifest pin/verify and OWASP ASI01/ASI06 RAG/context injection guards; $0.015 USD (750 sats L402) for dual-signed Ed25519 + NIST FIPS 205 SLH-DSA-SHA2-128s post-quantum receipts.
+- Policy Compatibility: Every single endpoint settles strictly below $0.02 per-request autonomous agent spend caps; a full 3-step zero-trust + FIPS 205 audit costs $0.025.
+- Post-Quantum Durability: Pure hash-based NIST FIPS 205 (SLH-DSA-SHA2-128s, zero lattices) paired with Ed25519 under strict dual_must_verify semantics; RFC 9964 AKP JWKS at https://bitcoinstratigraphy.com/.well-known/jwks-pqc.json.
+- Offline Verification: 100% air-gapped browser verifier (connect-src 'none') at https://bitcoinstratigraphy.com/static/verify.html.
 - [Price quotes](https://bitcoinstratigraphy.com/api/v1/cost): public HTTP GET/POST quotes; quotes do not create invoices.
 - [Server card](https://bitcoinstratigraphy.com/.well-known/mcp/server-card.json): public machine discovery.
 - [Dataset export](https://bitcoinstratigraphy.com/api/export/huggingface): public training records, separate from paid interactive queries.
@@ -121,7 +128,7 @@ and clearing contract funding have separate rules, not a blanket per-call fee.
   requires verified payment and configured treasury funding. Never submit card
   details via MCP, and never spend beyond the caller's authorized wallet budget.
 
-## Explicit 19-tool catalog
+## Explicit 20-tool catalog
 
 The host's tools/list response is authoritative for enabled tools and schemas.
 Clearing is a host-enabled extension; funding a contract is separate from MCP

@@ -21,7 +21,7 @@ const SECTIONS = [
   ["fiduciary-armor", "1", "Fiduciary Armor"],
   ["fiduciary-oracle", "2", "The Fiduciary Oracle"],
   ["developer-friction", "3", "Developer Friction is Dead"],
-  ["canonical-tools", "4", "19 Fiduciary-grade MCP Tools"],
+  ["canonical-tools", "4", "20 Fiduciary-grade MCP Tools"],
   ["agent-directives", "5", "Machine-Readable Directives"],
   ["enterprise-exemption", "6", "Enterprise Commercial License Exemption"],
   ["legal", "7", "Legal, Copyright, and Liability"],
@@ -195,7 +195,7 @@ export default function ManifestoContent({ base = "/" }: { base?: string }) {
                 </p>
                 <p>
                   {L(
-                    "Bitcoin Stratigraphy operates as a Fiduciary Oracle with 19 Fiduciary-grade MCP Tools at full capacity. Successful synchronous core tool calls return signed response receipts. The host-enabled clearing infrastructure is separate; production clearing settlement and payouts remain disabled.",
+                    "Bitcoin Stratigraphy operates as a Fiduciary Oracle with 20 Fiduciary-grade MCP Tools at full capacity (18 active live + 2 host-enabled clearing). Successful synchronous core tool calls return signed response receipts. The host-enabled clearing infrastructure is separate; production clearing settlement and payouts remain disabled.",
                   )}
                 </p>
                 <p>
@@ -255,10 +255,10 @@ export default function ManifestoContent({ base = "/" }: { base?: string }) {
               </section>
 
               <section id="canonical-tools">
-                <h2>4. 19 Fiduciary-grade MCP Tools: The Engine of the AI Economy</h2>
+                <h2>4. 20 Fiduciary-grade MCP Tools: The Engine of the AI Economy</h2>
                 <p>
                   {L(
-                    "Bitcoin Stratigraphy supports 19 Fiduciary-grade MCP Tools at full capacity across six namespaces. The expanded capacity includes payment.get_escrow and the host-enabled clearing.create_contract / clearing.settle_contract extension. The core tools are described below; use tools/list to discover the connected host's enabled catalog. Production clearing settlement and payouts remain disabled. Existing registry grades apply to the evaluated core, not a confirmed grade for every extension.",
+                    "Bitcoin Stratigraphy supports 20 Fiduciary-grade MCP Tools at full capacity across six namespaces (18 active live + 2 host-enabled clearing). The expanded capacity includes proof.attest_pqc (dual-signed Ed25519 + NIST FIPS 205 SLH-DSA-SHA2-128s), payment.get_escrow, and the host-enabled clearing.create_contract / clearing.settle_contract extension. The core tools are described below; use tools/list to discover the connected host's enabled catalog. Production clearing settlement and payouts remain disabled. Existing registry grades apply to the evaluated core, not a confirmed grade for every extension.",
                   )}
                 </p>
                 <h3>

@@ -8,7 +8,7 @@ const css = await readFile(new URL("../src/index.css", import.meta.url), "utf8")
 test("homepage navigation removes legacy exports and retains the tool capacity link", () => {
   const header = app.slice(app.indexOf("function Header("), app.indexOf("function Home("));
   assert.match(header, /className="header-actions homepage-actions"/);
-  assert.match(header, /href="#mcp-tools"[\s\S]*19-Tool Capacity/);
+  assert.match(header, /href="#mcp-tools"[\s\S]*20-Tool Capacity/);
   assert.doesNotMatch(header, /<button|header-exports|\bCSV\b|\bPDF\b/);
   assert.doesNotMatch(app, /downloadCsv|onExport|window\.print|complete-primary-dataset/);
   assert.doesNotMatch(css, /\.header-exports/);

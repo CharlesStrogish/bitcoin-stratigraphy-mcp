@@ -1,8 +1,9 @@
 # Bitcoin Stratigraphy MCP client SDK
 
 Existing Node and Python MCP clients with generic tool calls and typed
-convenience methods. The platform supports 19 MCP tools at full capacity,
-including `payment.get_escrow` and the host-enabled `clearing.*` namespace;
+convenience methods. The platform supports 20 canonical MCP tools at full capacity
+(18 active live + 2 host-enabled clearing), including `proof.attest_pqc`,
+`payment.get_escrow`, and the host-enabled `clearing.*` namespace;
 discover the connected host's enabled catalog with `listTools`/`list_tools`
 (`tools/list` on the wire) rather than treating this guide as the catalog.
 Production clearing settlement and payouts remain disabled.

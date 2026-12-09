@@ -5,7 +5,7 @@ import snapshot from "../lib/security-regression-artifact.json";
 const SURFACES = [
   {
     title: "Ed25519 Tool Manifest",
-    description: "SHA-256 hashes + Ed25519 signatures sealing all 17 sealed production tools inside our 19-tool MCP surface against OWASP MCP03 schema poisoning.",
+    description: "SHA-256 hashes + Ed25519 signatures sealing all 18 active live production tools inside our 20-tool MCP surface (18 active live + 2 host-enabled clearing) against OWASP MCP03 schema poisoning.",
     paths: ["/.well-known/integrity.json"],
   },
   {

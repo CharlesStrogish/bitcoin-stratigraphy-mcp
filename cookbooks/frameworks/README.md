@@ -1,7 +1,7 @@
 # Native framework agent quickstarts
 
-Discover the host's enabled tools within the platform's **19-tool capacity**
-through Streamable HTTP MCP at:
+Discover the host's enabled tools within the platform's **20-tool capacity**
+(18 active live + 2 host-enabled clearing) through Streamable HTTP MCP at:
 
 `https://bitcoinstratigraphy.com/mcp`
 

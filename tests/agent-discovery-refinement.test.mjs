@@ -43,7 +43,7 @@ test("passive discovery agrees on 20-tool capacity, four published clients and t
   assert.equal(new Set(capacityNames).size, 20);
   assert.deepEqual(capacityNames.sort(),
     plugin.tools.map((tool) => tool.name).sort());
-  assert.equal(json("glama.json").toolCount, 19);
+  assert.equal(json("glama.json").toolCount, 20);
   assert.deepEqual(plugin.guard_routes.map(({ method, url }) => {
     assert.equal(method, "POST");
     return url;

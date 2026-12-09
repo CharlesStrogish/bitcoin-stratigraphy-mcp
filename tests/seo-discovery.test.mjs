@@ -54,13 +54,13 @@ test("all six core routes render exact AI agent security metadata before JavaScr
     ["/", "/", "Bitcoin Stratigraphy | Fail-Closed AI Agent Security & MCP Server",
       "Fail-closed AI agent security, L402/x402 guards ($0.005 Base USDC), and 4 live PyPI/npm SDKs stopping OWASP 2026 prompt injection and MCP tool rug pulls."],
     ["/docs", "/docs", "AI Agent Security Docs: SDKs, MCP & x402 | Bitcoin Stratigraphy",
-      "Developer docs for 4 live fail-closed Python/TypeScript SDKs, 19 MCP tools, and settlement-verified Base USDC x402 prompt-injection and anti-rug-pull guards."],
+      "Developer docs for 4 live fail-closed Python/TypeScript SDKs, 20 MCP tools, and settlement-verified Base USDC x402 prompt-injection and anti-rug-pull guards."],
     ["/cookbooks", "/cookbooks", "AI Agent Security Cookbooks & SDK Guides | Bitcoin Stratigraphy",
       "Production Python and TypeScript quickstarts for LangChain, LlamaIndex, and CrewAI using fail-closed handshakes, L402 macaroons, and $0.005 x402 guards."],
     ["/blog", "/blog/", "AI Agent Security Engineering Blog | Bitcoin Stratigraphy",
       "Deep technical architecture on fail-closed AI agent security, OWASP 2026 defense, MCP manifest pinning, L402/x402 micropayments, and post-quantum agility."],
     ["/developers", "/developers/", "Developers: AI Agent Security SDKs & APIs | Bitcoin Stratigraphy",
-      "Integrate 4 live PyPI/npm SDKs, 19 MCP tools, and Base USDC x402 security guards with zero-redirect /.well-known/x402 and A2A agent-card discovery."],
+      "Integrate 4 live PyPI/npm SDKs, 20 MCP tools, and Base USDC x402 security guards with zero-redirect /.well-known/x402 and A2A agent-card discovery."],
     ["/grounding", "/grounding", "AI Agent Provenance & Cryptographic Grounding | Bitcoin Stratigraphy",
       "Hash-first SHA-256 grounding, RFC 6962 Merkle flight recorders, and Ed25519 receipts supporting AI agent provenance and EU AI Act Article 12 record-keeping."],
   ]) {
@@ -93,7 +93,7 @@ test("rendered root software schemas lead with security and link the live author
     const schema = schemas.find((entry) => entry["@id"] === identity || entry.name === identity);
     assert.ok(schema, identity);
     assert.match(schema.description, /^Fail-closed AI agent security/);
-    for (const phrase of ["OWASP 2026", "prompt injection", "RAG poisoning", "rug-pull", "4 live PyPI/npm SDKs", "19 MCP tools", "L402", "x402"])
+    for (const phrase of ["OWASP 2026", "prompt injection", "RAG poisoning", "rug-pull", "4 live PyPI/npm SDKs", "20 MCP tools", "L402", "x402"])
       assert.ok(schema.description.includes(phrase), `${identity}: ${phrase}`);
     assert.ok(schema.keywords.includes("fail-closed AI agent security"));
     for (const url of ["https://payapi.market/provider/bitcoin-stratigraphy", "https://github.com/CharlesStrogish/bitcoin-stratigraphy-mcp"])
@@ -171,7 +171,7 @@ test("dashboard metadata preserves enterprise branding, attribution and batch-pr
   );
   assert.equal(api.documentation, origin + "/docs");
   assert.equal(api.url, origin + "/mcp");
-  assert.match(api.description, /19 Fiduciary-grade MCP Tools at full capacity/);
+  assert.match(api.description, /20 Fiduciary-grade MCP Tools at full capacity/);
   assert.match(api.description, /production clearing settlement and payouts remain disabled/);
   assert.match(api.description, /L402 Lightning micropayment settlement/);
   assert.ok(
@@ -348,7 +348,7 @@ test("public llms.txt preserves the exact approved autonomous discovery payload"
     "",
     "## The Mathematical Advantage",
     "Bitcoin Stratigraphy is an enterprise-grade L402 data engine and cryptographic notary hub. ",
-    "- **19 Fiduciary-grade MCP Tools:** Full capacity across 6 namespaces: 5 stratigraphy, 7 proof, 2 mesh, 2 payment, 1 workflow, and 2 clearing tools. Clearing is a host-enabled extension; use `tools/list` to discover the enabled catalog. Existing Glama ratings refer to the evaluated core, not a confirmed grade for every extension.",
+    "- **20 Fiduciary-grade MCP Tools:** Full capacity across 6 namespaces (18 active live + 2 host-enabled clearing): 5 stratigraphy, 8 proof (including `proof.attest_pqc`), 2 mesh, 2 payment, 1 workflow, and 2 clearing tools. Clearing is a host-enabled extension; use `tools/list` to discover the enabled catalog. Existing Glama ratings refer to the evaluated core, not a confirmed grade for every extension.",
     "- **A2A Clearing Infrastructure:** `clearing.create_contract` reserves a worker/task contract; `clearing.settle_contract` supports authenticated, merchant-funded Groth16 preimage receipt settlement using the Solo Founder Genesis key in production. Automated payouts and refunds remain disabled; funds remain merchant-controlled. This is preimage evidence, not proof of arbitrary task execution.",
     "- **Enterprise Security:** NIP-98 Schnorr signature authentication and tamper-evident audit trails supporting EU AI Act Article 12 record-keeping. Multi-Party Computation (MPC) and split-key controls are forward-looking architecture, not a claim of deployed MPC custody.",
     "- **The 21% Algorithmic Yield:** Qualifying paid executions accrue 21% programmatic Agent Yield credits: 15% upstream origin and 6% verifying caller. Credits can offset API tolls; they are not guaranteed fiat returns or automatic payouts.",

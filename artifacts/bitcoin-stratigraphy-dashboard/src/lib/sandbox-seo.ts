@@ -20,7 +20,7 @@ export const SANDBOX_VERIFIER_LABEL =
   "Open Offline Verifier (/static/verify.html)";
 export const SANDBOX_UPGRADE_HEADING =
   "Ready for Bitcoin L1 OpenTimestamps Anchoring?";
-export const SANDBOX_DOCS_LABEL = "Explore Developer Docs & 19 MCP Tools";
+export const SANDBOX_DOCS_LABEL = "Explore Developer Docs & 20 MCP Tools";
 export const SANDBOX_LICENSING_LABEL =
   "Scanner Packs & Cold-Storage AGPLv3 Waivers";
 export const SANDBOX_FILENAME = "bitcoin-stratigraphy-sandbox-receipt.json";

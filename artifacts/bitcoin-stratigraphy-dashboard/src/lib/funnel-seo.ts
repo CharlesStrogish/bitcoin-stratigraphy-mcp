@@ -5,7 +5,7 @@ export const FUNNEL_PAGES = [
     path: "developers",
     title: "Developers: AI Agent Security SDKs & APIs | Bitcoin Stratigraphy",
     description:
-      "Integrate 4 live PyPI/npm SDKs, 19 MCP tools, and Base USDC x402 security guards with zero-redirect /.well-known/x402 and A2A agent-card discovery.",
+      "Integrate 4 live PyPI/npm SDKs, 20 MCP tools, and Base USDC x402 security guards with zero-redirect /.well-known/x402 and A2A agent-card discovery.",
     url: pageUrl("/developers"),
   },
   {

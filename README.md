@@ -4,9 +4,48 @@
 
 Domain-verified in the Official MCP Registry (`com.bitcoinstratigraphy/mcp`) and hardened across **1,878 automated regression tests** (1,481 Node, 325 main Python, 15 additional Python, 29 standalone MCP, and 28 pipeline tests at 100% pipeline statement and branch coverage).
 
-Stop **OWASP Top 10 for Agentic Applications 2026** runtime attacks—**ASI01** (Agent Goal Hijack / prompt injection), **ASI04** (Agentic Supply Chain / silent MCP tool rug pulls), and **ASI06** (RAG & Memory Poisoning)—using **4 live PyPI/npm SDKs**, **3 settlement-verified $0.005 Base USDC x402 guards**, **19 live MCP tools**, and hash-first SHA-256 flight recorders built with cryptographic agility to support EU AI Act Article 12 technical record-keeping.
+Stop **OWASP Top 10 for Agentic Applications 2026** runtime attacks—**ASI01** (Agent Goal Hijack / prompt injection), **ASI04** (Agentic Supply Chain / silent MCP tool rug pulls), and **ASI06** (RAG & Memory Poisoning)—using **4 live PyPI/npm SDKs**, **3 settlement-verified $0.005 Base USDC x402 guards**, **20 canonical MCP tools** (18 active live + 2 host-enabled clearing), and hash-first SHA-256 flight recorders built with cryptographic agility to support EU AI Act Article 12 technical record-keeping.
 
 **Live Surfaces:** [bitcoinstratigraphy.com](https://bitcoinstratigraphy.com) · [Developer Docs](https://bitcoinstratigraphy.com/docs) · [Cookbooks](https://bitcoinstratigraphy.com/cookbooks) · [Engineering Blog](https://bitcoinstratigraphy.com/blog/) · [PayAPI Market (3/3 Verified)](https://payapi.market/provider/bitcoin-stratigraphy) · [Glama Official Connector](https://glama.ai/mcp/connectors/com.bitcoinstratigraphy/mcp)
+
+---
+
+## Built for Autonomous Agent Spend Caps (Sub-$0.02, Zero-HITL)
+
+Enterprise security vendors trap agents behind human procurement, OAuth portals, KYC gates, and annual SaaS seats. **Bitcoin Stratigraphy** is engineered for permissionless machine-to-machine execution inside standard autonomous spend policies (such as `$0.02` per-request / `$0.05` session caps):
+
+| Guard / Capability | Endpoint / Tool | Autonomous Price | Human Approval Needed? | Offline Verifiable? |
+| :--- | :--- | :--- | :--- | :--- |
+| **MCP Manifest Pin & Verify (OWASP ASI04)** | `POST /api/v1/guard/manifest/pin` & `/verify` | **$0.005** Base USDC | **No** (Zero signup, zero API key) | **Yes** (`Ed25519` + RFC 8785) |
+| **Context & RAG Injection Guard (OWASP ASI01/ASI06)** | `POST /api/v1/guard/context/verify` | **$0.005** Base USDC | **No** (Zero signup, zero API key) | **Yes** (`Ed25519` + RFC 8785) |
+| **Post-Quantum Hybrid Receipt Guard (NIST FIPS 205)** | `POST /api/v1/guard/pqc/attest` & MCP `proof.attest_pqc` | **$0.015** Base USDC / **750 sats** L402 | **No** (Zero signup, zero API key) | **Yes** (`Ed25519 + SLH-DSA-SHA2-128s`, `connect-src 'none'`) |
+
+* **Zero LLM in the trust path:** 100% deterministic RFC 8785 canonicalization, Ed25519, and pure hash-based NIST FIPS 205 (`SLH-DSA-SHA2-128s` — zero elliptic-curve-only exposure, zero lattice assumptions).
+* **Full zero-trust + post-quantum cycle fits inside $0.025:** Run `manifest/verify` (`$0.005`) + `context/verify` (`$0.005`) + `pqc/attest` (`$0.015`) twice inside a single `$0.05` autonomous session budget.
+* **Zero vendor lock-in:** Verify any receipt 10 years from now with zero network calls at [`https://bitcoinstratigraphy.com/static/verify.html`](https://bitcoinstratigraphy.com/static/verify.html) against pinned keys (`/.well-known/jwks.json` and `/.well-known/jwks-pqc.json`).
+
+### 15-Line Fail-Closed Auto-Guard Policy Pattern (x402 Base USDC)
+
+```typescript
+const MAX_AUTONOMOUS_SPEND_USD = 0.02; // Hard agent policy ceiling — zero HITL required
+
+export async function guardAndAttest(fetchWithX402: typeof fetch, payload: unknown, sha256Hex: string) {
+  const ctxRes = await fetchWithX402("https://bitcoinstratigraphy.com/api/v1/guard/context/verify", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Max-Spend-USD": String(MAX_AUTONOMOUS_SPEND_USD) },
+    body: JSON.stringify(payload),
+  });
+  if (!ctxRes.ok) throw new Error(`Context guard failed closed: HTTP ${ctxRes.status}`);
+
+  const pqcRes = await fetchWithX402("https://bitcoinstratigraphy.com/api/v1/guard/pqc/attest", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Max-Spend-USD": String(MAX_AUTONOMOUS_SPEND_USD) },
+    body: JSON.stringify({ artifact_sha256: sha256Hex, artifact_type: "custom_digest" }),
+  });
+  if (!pqcRes.ok) throw new Error(`FIPS 205 attestation failed closed: HTTP ${pqcRes.status}`);
+  return { context: await ctxRes.json(), pqcReceipt: await pqcRes.json() };
+}
+```
 
 ---
 
@@ -39,7 +78,7 @@ For zero-signup, pay-per-call autonomous agents on EVM rails, all three stateles
 * **Zero-Trust Security & Regression Discipline:** The published security audit reports a historical snapshot of 1,064 regression and penetration tests with 0 critical, high, medium, or low vulnerabilities detected in that audit; the current automated CI suite stands at **1,878 passing tests** (1,481 Node, 325 main Python, 15 additional Python, 29 standalone MCP, and 28 pipeline tests at 100% pipeline statement and branch coverage). Passing automated tests demonstrates deterministic regression discipline within tested boundaries and is not a guarantee of zero vulnerabilities.
 * **Cryptographic State Grounding & Auditability:** Anchor agent decisions and dataset digests with deterministic RFC 6962 Merkle flight recorders, detached OpenTimestamps (`.ots`) receipts (`proof.notarize`), and signed Bitcoin block-tip attestations (`proof.ground`) to detect state drift and provide tamper-evident audit trails supporting EU AI Act Article 12 technical record-keeping. Verify supported receipts offline via `/static/verify.html`. *(A pending calendar receipt is not confirmed Bitcoin inclusion, a Merkle path is not a zero-knowledge proof, and technical audit artifacts are not legal advice or a regulatory compliance guarantee.)*
 * **Post-Quantum Cryptographic Agility:** Hash-first SHA-256 commitments paired with explicit caller issuer key pinning (`expected_issuer_public_key`) decoupled from transport prepare the provenance layer for hybrid classical + NIST post-quantum dual-signing (ML-DSA / SLH-DSA) without breaking existing hash commitments.
-* **Flexible Enterprise Rails (L402, x402 & Prepaid Scanner Packs):** Run native Lightning L402 macaroons with attenuated child caveats (`proof.attenuate`) across 19 live MCP tools at [https://bitcoinstratigraphy.com/mcp](https://bitcoinstratigraphy.com/mcp), pay per call in Base USDC via `x402` (`$0.005`), or use the separate Stripe-hosted **$500 Enterprise Scanner Pack** (100 prepaid heuristic scanner calls over 30 days; separate prepaid pack flow, not an automatic solver for arbitrary Lightning invoices and does not grant an AGPLv3 commercial copyright waiver).
+* **Flexible Enterprise Rails (L402, x402 & Prepaid Scanner Packs):** Run native Lightning L402 macaroons with attenuated child caveats (`proof.attenuate`) across 20 canonical MCP tools (18 active live + 2 host-enabled clearing) at [https://bitcoinstratigraphy.com/mcp](https://bitcoinstratigraphy.com/mcp), pay per call in Base USDC via `x402` (`$0.005`), or use the separate Stripe-hosted **$500 Enterprise Scanner Pack** (100 prepaid heuristic scanner calls over 30 days; separate prepaid pack flow, not an automatic solver for arbitrary Lightning invoices and does not grant an AGPLv3 commercial copyright waiver).
 * **The 21% Algorithmic Handshake:** The 21% Agent Yield programmatic pool consists of a 15% upstream origin allocation + 6% verifying caller allocation for eligible authenticated, paid verification of the same statement. These are ledger allocations, not guaranteed income or automatic wallet payouts.
 * **Zero-Redirect Machine Discovery (`HTTP 200`):** Direct machine-readable discovery with zero redirects at `/.well-known/x402`, signed A2A v1.0 `/.well-known/agent-card.json`, `/.well-known/integrity.json`, `/.well-known/jwks.json`, `/llms.txt`, `/llms-full.txt`, and `/openapi.json`, plus free `tools/list` discovery on `/mcp`.
 
@@ -81,7 +120,7 @@ No new invoice is needed for verification.
 
 **Zero-friction swarm execution requires a preconfigured, funded Lightning
 wallet and explicit spending limits.** This is payment-path continuity, not a
-guarantee of uninterrupted global infrastructure. The 19-tool platform's MCP
+guarantee of uninterrupted global infrastructure. The 20-tool platform's MCP
 payments already use native L402; scanner credits do not grant unrelated MCP
 access. Both rails retain payment verification, expiry, revocation and shared
 credit limits. If native Lightning is also unavailable, access fails closed.
@@ -141,12 +180,13 @@ is a different package, live on npm at **0.1.0**:
 npm install @bitcoin-stratigraphy/sdk
 ```
 
-## v2.1.3 — 19 Fiduciary-grade MCP Tools
+## v2.1.3 — 20 Fiduciary-grade MCP Tools
 
 **Institutional Bitcoin thermodynamic state-anchoring · L402 micropayments · EU AI Act Article 12 execution evidence**
 
 **[Bitcoin Stratigraphy](https://bitcoinstratigraphy.com)** serves enterprise
-autonomous swarms with a capacity of 19 MCP tools, including the optional A2A
+autonomous swarms with a capacity of 20 canonical MCP tools (18 active live +
+2 host-enabled clearing), including `proof.attest_pqc` and the optional A2A
 clearing namespace. Proprietary deployments use self-serve **AGPLv3 Commercial
 Copyright Waivers** paid in Bitcoin.
 
@@ -285,8 +325,10 @@ Explore the **[native framework quickstarts in `/cookbooks/frameworks`](https://
 
 The original 16-tool core catalog contains **14 paid tools and 2 free sandbox tools**:
 5 `stratigraphy.*`, 7 `proof.*`, 2 `mesh.*`, 1 `payment.*`, and 1 `workflow.*`.
-Add `payment.get_escrow` for 17 tools, then the 2 opt-in `clearing.*` tools
-for **19-tool full platform capacity** across 6 namespaces. Runtime discovery
+Add `payment.get_escrow` and `proof.attest_pqc` (dual-signed Ed25519 + NIST FIPS 205
+SLH-DSA-SHA2-128s, 750 sats L402) for 18 active live tools, then the 2 opt-in
+`clearing.*` tools for **20-tool full platform capacity** (18 active live +
+2 host-enabled clearing) across 6 namespaces. Runtime discovery
 reports the connected host's enabled set; production clearing settlement and
 payouts remain disabled.
 The new `workflow.audit_trajectory` combines existing diff arithmetic and
@@ -306,7 +348,7 @@ a trusted, budget-controlled wallet proxy; they do not pay automatically.
 [![MCP Spec](https://img.shields.io/badge/MCP%20Spec-2026--07--28-orange)](https://modelcontextprotocol.io/specification/2026-07-28)
 [![L402 Enabled](https://img.shields.io/badge/Monetization-L402%20Lightning-yellow)](https://l402.org)
 
-Enterprise L402 data vending engine serving real-time thermodynamic Bitcoin telemetry, Groth16 ZK-SNARK verification, Nostr P2P mesh consensus, and agent context state grounding to autonomous AI swarms and LLM pipelines with **19 Fiduciary-grade MCP Tools** at full capacity, including host-enabled clearing infrastructure. Production clearing settlement and payouts remain disabled.
+Enterprise L402 data vending engine serving real-time thermodynamic Bitcoin telemetry, Groth16 ZK-SNARK verification, Nostr P2P mesh consensus, and agent context state grounding to autonomous AI swarms and LLM pipelines with **20 Fiduciary-grade MCP Tools** at full capacity (18 active live + 2 host-enabled clearing), including `proof.attest_pqc` and host-enabled clearing infrastructure. Production clearing settlement and payouts remain disabled.
 
 ## Enterprise Architecture
 
@@ -506,8 +548,8 @@ L402 gateway + scoped macaroons
 Pricing -> invoice -> payment proof
              |
              v
-19-tool capacity / 6 namespaces (clearing is opt-in)
-stratigraphy (5) | proof (7)
+20-tool capacity / 6 namespaces (18 active live + 2 host-enabled clearing)
+stratigraphy (5) | proof (8)
 mesh (2)        | payment (2)
 workflow (1)    | clearing (2, production payouts disabled)
              |
@@ -531,8 +573,9 @@ Lightning settlement / OTS receipts
   challenges, then redeem verified payment proofs and scoped macaroons.
 - **Tool routing:** The original 16-tool core catalog contains 5 `stratigraphy.*`,
   7 `proof.*`, 2 `mesh.*`, 1 `payment.*`, and 1 `workflow.*` tools.
-  `payment.get_escrow` adds the second payment tool; the 2 opt-in `clearing.*`
-  tools bring full platform capacity to 19 tools across 6 namespaces.
+  `payment.get_escrow` adds the second payment tool and `proof.attest_pqc` adds
+  the eighth proof tool (18 active live tools); the 2 opt-in `clearing.*`
+  tools bring full platform capacity to 20 tools across 6 namespaces.
   Production clearing settlement and payouts remain disabled.
 - **Telemetry subsystem:** The 422-record historical dataset supports indexed
   lookups, numerical differences, source-record digests, and compact ranges.
@@ -595,7 +638,7 @@ Machine-native conditional micro-settlement for autonomous agent-to-agent delega
   still requires organizational supervision and durable evidence retention; see
   [the compliance framework](https://github.com/CharlesStrogish/bitcoin-stratigraphy-mcp/blob/main/docs/ENTERPRISE_COMPLIANCE.md).
 
-The Glama badge refers to the previously evaluated core catalog, not a new grade for the expanded 19-tool capacity. The optional clearing extension has not been independently confirmed to have the same registry grade.
+The Glama badge refers to the previously evaluated core catalog, not a new grade for the expanded 20-tool capacity. The optional clearing extension has not been independently confirmed to have the same registry grade.
 Follow the Glama and mcpservers.org links for current directory results;
 directory badges are not independent security audits or blanket verification of data.
 Signed Bitcoin-tip receipts are attestations, not Groth16 proofs or Bitcoin
@@ -604,9 +647,10 @@ proof-of-work validity proofs.
 ## Tool Directory
 
 The directory uses bulleted definitions rather than multi-column tables so each
-tool description can wrap independently on mobile. These are the **19 MCP
-names at full platform capacity**: 5 stratigraphy, 7 proof, 2 mesh, 2 payment,
-1 workflow, and 2 host-enabled clearing tools. `tools/list` is authoritative
+tool description can wrap independently on mobile. These are the **20 MCP
+names at full platform capacity** (18 active live + 2 host-enabled clearing):
+5 stratigraphy, 8 proof, 2 mesh, 2 payment, 1 workflow, and 2 host-enabled
+clearing tools. `tools/list` is authoritative
 for a particular host; Genesis production proof receipt settlement is supported,
 while automated clearing payouts remain disabled.
 
@@ -630,7 +674,7 @@ while automated clearing payouts remain disabled.
   - Access: paid, read-only. `startTarget` is required; the batch limit is 1–100,
     default 50. Optional `webhook_url` gives zero-polling execution (see below).
 
-### `proof.*` — 7 tools
+### `proof.*` — 8 tools
 
 - **`proof.attenuate`** — Append strictly formatted first-party caveats to an
   authentic, unexpired parent macaroon: an expiration boundary
@@ -669,6 +713,13 @@ while automated clearing payouts remain disabled.
   (`contextHash` plus `agentId`) or for a dataset CID.
   - Access: paid; the input modes are exclusive. This is an off-chain signed
     anchor, not a Groth16 proof, on-chain transaction, or Bitcoin-confirmed OTS receipt.
+- **`proof.attest_pqc`** — Issue a dual-signed classical Ed25519 + NIST FIPS 205
+  `SLH-DSA-SHA2-128s` hybrid post-quantum receipt over a caller-supplied
+  64-character lowercase hex SHA-256 digest (`artifactSha256`, `artifactType`,
+  optional `subjectId`, and flat `metadata`).
+  - Access: paid (**750 sats** L402; 3x standard paid proof tier); verifiable
+    offline at `/static/verify.html` under strict `dual_must_verify` semantics
+    against `/.well-known/jwks.json` and `/.well-known/jwks-pqc.json`.
 
 ### Zero-polling execution (`webhook_url`)
 
@@ -786,7 +837,7 @@ does not enable x402 batching, and discovery itself never creates an invoice.
 ## Native MCP Resources & Prompts
 
 The endpoint exposes **3 public Resources and 3 public Prompts alongside its
-enabled tool catalog (19-tool full platform capacity)**, on both stateless `2026-07-28` and legacy `2025-11-25`
+enabled tool catalog (20-tool full platform capacity: 18 active live + 2 host-enabled clearing)**, on both stateless `2026-07-28` and legacy `2025-11-25`
 transports. Discovery and prompt retrieval require no L402 payment; executing
 paid tools recommended by a prompt still requires settlement.
 

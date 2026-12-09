@@ -1769,7 +1769,7 @@ test("keeps OpenAPI MCP tool descriptions and selector/output schemas in parity"
   assert.equal(sharedDocument.info?.["x-operational-description"], ENGINE_DESCRIPTION);
   assert.deepEqual(publicDocument.info, sharedDocument.info);
   const registryDescription = String(glamaMetadata.description);
-  assert.ok(registryDescription.startsWith("OpenTimestamps AI Notary Hub: 19 Fiduciary-grade MCP Tools"));
+  assert.ok(registryDescription.startsWith("OpenTimestamps AI Notary Hub: 20 Fiduciary-grade MCP Tools"));
   assert.ok(registryDescription.includes("14 paid L402 tools and 2 free sandbox tools"));
   assert.ok(registryDescription.includes("Production clearing settlement and payouts remain disabled"));
   assert.ok(registryDescription.endsWith(ENGINE_DESCRIPTION));

@@ -148,17 +148,17 @@ test("initial HTTP HTML contains all four proof cards, exact comparison rows and
   );
   for (const expected of [
     "VERIFY, DON'T TRUST",
-    "Why Our 19 MCP Tools Are Verifiably Enterprise-Safe",
+    "Why Our 20 MCP Tools Are Verifiably Enterprise-Safe",
     "Every security claim behind Bitcoin Stratigraphy resolves to a live, machine-verifiable cryptographic artifact—zero black boxes, zero hidden custody.",
     "Official MCP Registry Verified",
     "Published as an active domain-verified remote server under com.bitcoinstratigraphy/mcp via HTTP Ed25519 domain proof.",
     "Ed25519-Sealed Tool Manifest",
-    "All 17 sealed production tools inside our 19-tool MCP surface are cryptographically signed at boot so agents detect OWASP MCP03 schema tampering before execution.",
+    "All 18 active live production tools inside our 20-tool MCP surface (18 active live + 2 host-enabled clearing) are cryptographically signed at boot so agents detect OWASP MCP03 schema tampering before execution.",
     "Signed A2A v1.0 Agent Card & JWKS",
     "Detached RFC 8785 JCS + RFC 7515 EdDSA signatures bound to a public JWKS key identity—any single-byte modification fails verification deterministically.",
     "Stateless Sandbox & Non-Custodial Settlement",
     "Sandbox payloads are hashed in memory and discarded immediately. Production enterprise waivers settle directly to air-gapped BIP-84 cold storage with zero third-party custody.",
-    "Sandbox Evaluation vs. Production 19-Tool MCP Engine",
+    "Sandbox Evaluation vs. Production 20-Tool MCP Engine",
     "How Offline Cryptographic Verification Works",
     "1. Hash & Sign In Memory:",
     "Your JSON audit event is hashed deterministically over exact UTF-8 bytes (SHA-256), wrapped in an RFC 6962 Merkle inclusion proof, and signed with our Ed25519 issuer key—without writing to disk or database.",
@@ -188,14 +188,14 @@ test("initial HTTP HTML contains all four proof cards, exact comparison rows and
     "100% Offline + Independent Bitcoin Full-Node Verification",
     "Autonomous Access",
     "Browser demo, no wallet or signup",
-    "19 MCP Tools via L402 Lightning, Scanner Packs, or BIP-84 Waivers",
+    "20 MCP Tools via L402 Lightning, Scanner Packs, or BIP-84 Waivers",
   ]);
   assert.ok(
     html.indexOf('data-testid="section-sandbox-upgrade"') <
       html.indexOf('data-testid="section-sandbox-proof"'),
   );
   for (const [path, label] of [
-    ["/docs", "Explore Developer Docs & 19 MCP Tools"],
+    ["/docs", "Explore Developer Docs & 20 MCP Tools"],
     ["/#enterprise-licensing", "Scanner Packs & Cold-Storage AGPLv3 Waivers"],
     ["/server.json", "Inspect /server.json"],
     ["/.well-known/integrity.json", "Inspect Tool Signatures"],

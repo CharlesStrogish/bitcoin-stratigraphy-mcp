@@ -198,7 +198,7 @@ export function McpToolsMatrix() {
       <div className="cc-module-head">
         <div className="cc-module-intro">
           <div className="section-kicker">01 · MCP tools matrix</div>
-          <h3 id="cc-tools-title">19 Fiduciary-grade MCP Tools</h3>
+          <h3 id="cc-tools-title">20 Fiduciary-grade MCP Tools</h3>
           <p>
             Full capacity spans six namespaces over Streamable HTTP, including
             payment.get_escrow and the host-enabled clearing.create_contract /

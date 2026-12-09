@@ -9,7 +9,7 @@ const html = readFileSync(
 
 test("cookbook directory advertises the current catalog and enterprise security", () => {
   const text = html.replace(/\s+/g, " ");
-  assert.match(text, /Explore 19 Fiduciary-grade MCP Tools at full capacity across 6 namespaces/);
+  assert.match(text, /Explore 20 Fiduciary-grade MCP Tools at full capacity across 6 namespaces/);
   assert.match(text, /Production clearing settlement and payouts remain disabled/);
   assert.match(text, /tools\/list/);
   assert.doesNotMatch(text, /15 (?:live )?MCP tools|4 namespaces/);

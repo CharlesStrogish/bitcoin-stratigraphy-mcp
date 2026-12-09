@@ -142,11 +142,11 @@ test("security attestation is public, prerendered and interlinked without changi
   assert.ok(!whitepaper.includes('id="security-article-jsonld"'));
 });
 
-test("registry publisher attribution preserves the release and advertises 19-tool capacity", () => {
+test("registry publisher attribution preserves the release and advertises 20-tool capacity", () => {
   const registry = JSON.parse(load("glama.json"));
   assert.equal(registry.publisher, origin);
   assert.equal(registry.website, origin + "/");
-  assert.equal(registry.toolCount, 19);
+  assert.equal(registry.toolCount, 20);
   assert.equal(registry.version, JSON.parse(load("package.json")).version);
   assert.equal(JSON.parse(load("mcp.json")).mcpServers["bitcoin-stratigraphy"].url, origin + "/mcp");
   assert.equal(JSON.parse(load("mcp.json")).url, origin);
@@ -208,7 +208,7 @@ test("developers continuity guide is prerendered with honest failover scope and 
       "fiat_gateway_offline", "native_lightning_active",
       "No payment is sent automatically", "fails closed",
     ]) assert.ok(html.includes(text), text);
-    assert.ok(html.includes('name="description" content="Integrate 4 live PyPI/npm SDKs, 19 MCP tools, and Base USDC x402 security guards with zero-redirect /.well-known/x402 and A2A agent-card discovery."'));
+    assert.ok(html.includes('name="description" content="Integrate 4 live PyPI/npm SDKs, 20 MCP tools, and Base USDC x402 security guards with zero-redirect /.well-known/x402 and A2A agent-card discovery."'));
     assert.ok(!html.includes('data-testid="fiat-mint-checkout"'));
   }
   const readme = load("README.md");

@@ -46,7 +46,7 @@ export default function DevelopersPage({ base = import.meta.env.BASE_URL, prepai
         <header className="fn-hero fn-rise">
           <p className="fn-kicker">For agent developers / Model Context Protocol</p>
           <h1 className="fn-title">
-            Connect your agent to <span>19 MCP tools</span> in four lines.
+            Connect your agent to <span>20 MCP tools</span> in four lines.
           </h1>
           <p className="fn-lede">
             Bitcoin Stratigraphy exposes an MCP server over streamable HTTP. The Python client
@@ -208,7 +208,7 @@ Authorization: L402 <token>:<payment-preimage>`}</Code>
             and shared credit limits remain enforced on both rails.
           </p>
           <p className="fn-note">
-            The 19-tool platform already settles MCP access natively over L402; this
+            The 20-tool platform (18 active live + 2 host-enabled clearing) already settles MCP access natively over L402; this
             wrapper protects the fiat scanner procurement path. Continuity during global
             fiat API outages still requires a working Lightning wallet, network and
             server. If Lightning is unavailable too, the gateway fails closed rather

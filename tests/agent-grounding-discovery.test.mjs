@@ -5,7 +5,10 @@ import { readFile } from "node:fs/promises";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { createFrontendApp } from "../artifacts/bitcoin-stratigraphy-dashboard/server.mjs";
-import { withoutPublishedClientSection } from "./fixtures/client-discovery-section.mjs";
+import {
+  withoutPublishedClientSection,
+  withoutTwentyToolAndSelectionSync,
+} from "./fixtures/client-discovery-section.mjs";
 import { inspectMarkdown } from "../scripts/site-integrity.mjs";
 
 const dashboard = new URL(
@@ -247,7 +250,12 @@ for (const directory of ["public", "dist/public"]) {
     const end = body.indexOf("## Agent discovery, pricing and funding", start);
     assert.ok(end > start);
     assert.equal(
-      sha256((body.slice(0, start) + body.slice(end)).replace(pqcBullet + "\n", "")),
+      sha256(
+        withoutTwentyToolAndSelectionSync(body.slice(0, start) + body.slice(end)).replace(
+          pqcBullet + "\n",
+          "",
+        ),
+      ),
       priorGuideHash,
     );
     for (const entry of [

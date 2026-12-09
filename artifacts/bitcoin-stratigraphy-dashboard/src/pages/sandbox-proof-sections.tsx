@@ -13,7 +13,7 @@ const PROOF_CARDS = [
   {
     id: "manifest",
     title: "Ed25519-Sealed Tool Manifest",
-    body: "All 17 sealed production tools inside our 19-tool MCP surface are cryptographically signed at boot so agents detect OWASP MCP03 schema tampering before execution.",
+    body: "All 18 active live production tools inside our 20-tool MCP surface (18 active live + 2 host-enabled clearing) are cryptographically signed at boot so agents detect OWASP MCP03 schema tampering before execution.",
     label: "Inspect Tool Signatures",
     path: ".well-known/integrity.json",
   },
@@ -58,7 +58,7 @@ const MATRIX_ROWS = [
   [
     "Autonomous Access",
     "Browser demo, no wallet or signup",
-    "19 MCP Tools via L402 Lightning, Scanner Packs, or BIP-84 Waivers",
+    "20 MCP Tools via L402 Lightning, Scanner Packs, or BIP-84 Waivers",
   ],
 ] as const;
 
@@ -87,7 +87,7 @@ export default function SandboxProofSections({ base }: { base: string }) {
       >
         <p className="fn-kicker">VERIFY, DON'T TRUST</p>
         <h2 id="sbx-proof-heading" className="sbx-proof-h2">
-          Why Our 19 MCP Tools Are Verifiably Enterprise-Safe
+          Why Our 20 MCP Tools Are Verifiably Enterprise-Safe
         </h2>
         <p className="sbx-proof-intro">
           Every security claim behind Bitcoin Stratigraphy resolves to a live,
@@ -125,7 +125,7 @@ export default function SandboxProofSections({ base }: { base: string }) {
         data-testid="section-sandbox-matrix"
       >
         <h2 id="sbx-matrix-heading" className="sbx-proof-h2">
-          Sandbox Evaluation vs. Production 19-Tool MCP Engine
+          Sandbox Evaluation vs. Production 20-Tool MCP Engine
         </h2>
         <div className="sbx-matrix-wrap">
           <table className="sbx-matrix">

@@ -16,11 +16,11 @@ test("registry manifests agree on the live remote MCP endpoint and release", () 
   assert.equal(npmPackage.homepage, "https://bitcoinstratigraphy.com");
   assert.match(npmPackage.author, /^Charles R\. Strogish\b/);
   assert.equal(glama.version, pkg.version);
-  assert.equal(glama.toolCount, 19);
+  assert.equal(glama.toolCount, 20);
   assert.equal(glama.transport, "streamable-http");
   assert.equal(glama.url, "https://bitcoinstratigraphy.com/mcp");
   for (const phrase of [
-    "19 Fiduciary-grade MCP Tools at full platform capacity across six namespaces",
+    "20 Fiduciary-grade MCP Tools at full platform capacity across six namespaces",
     "14 paid L402 tools and 2 free sandbox tools",
     "Production clearing settlement and payouts remain disabled",
     "OpenTimestamps AI Notary Hub",
@@ -60,7 +60,7 @@ test("README prominently links native frameworks and all three readiness badges"
   );
   assert.match(
     readme,
-    new RegExp(`v${pkg.version.replaceAll(".", "\\.")} — 19 Fiduciary-grade MCP Tools`),
+    new RegExp(`v${pkg.version.replaceAll(".", "\\.")} — 20 Fiduciary-grade MCP Tools`),
   );
   assert.match(
     readme,

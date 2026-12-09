@@ -124,7 +124,10 @@ test("downloadable verifier embeds the tested core without network dependencies"
   const html = readFileSync(resolve(process.cwd(), "../bitcoin-stratigraphy-dashboard/public/static/verify.html"), "utf8");
   assert.ok(html.includes(source), "HTML must embed the exact tested verifier core");
   assert.match(html, /connect-src 'none'/);
-  assert.doesNotMatch(html, /<script[^>]+src=|<link[^>]+href=["']https?:/i);
+  assert.doesNotMatch(
+    html,
+    /<script[^>]+src=|<link(?![^>]*\brel=["']canonical["'])[^>]+href=["']https?:|<img[^>]+src=["']https?:/i,
+  );
   assert.doesNotMatch(html, /\bfetch\s*\(|\bXMLHttpRequest\b|\blocalStorage\b|\bsessionStorage\b/);
 });
 

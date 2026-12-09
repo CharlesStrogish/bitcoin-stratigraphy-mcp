@@ -28,7 +28,7 @@ function response(bound=true){
 }
 test("the downloadable document is self-contained with network-denying CSP and explicit verification inputs",()=>{
   assert.match(html,/connect-src 'none'/);
-  assert.doesNotMatch(html,/<script[^>]+src=|<link[^>]+href=["']https?:|\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon|localStorage|sessionStorage/);
+  assert.doesNotMatch(html,/<script[^>]+src=|<link(?![^>]*\brel=["']canonical["'])[^>]+href=["']https?:|<img[^>]+src=["']https?:|\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon|localStorage|sessionStorage/);
   for(const id of ["proto-payload","proto-tool","proto-context","proto-signature","proto-pem","proto-form"])
     assert.ok(html.includes('id="'+id+'"'));
   assert.match(html,/VERIFIED/);assert.match(html,/INVALID SIGNATURE/);

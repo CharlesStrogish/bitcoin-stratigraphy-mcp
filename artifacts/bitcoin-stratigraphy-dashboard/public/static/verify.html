@@ -3,16 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
+<meta name="robots" content="index, follow">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="canonical" href="https://bitcoinstratigraphy.com/static/verify.html">
 <link rel="icon" href="data:,">
-<title>Article 12 Receipt Verifier · Bitcoin Stratigraphy</title>
-<meta name="description" content="Verify supported signed receipts and retained cryptographic evidence locally. Receipt integrity is not regulatory certification or proof of arbitrary AI actions.">
-<meta property="og:title" content="Article 12 Receipt Verifier · Bitcoin Stratigraphy">
-<meta property="og:description" content="Verify supported signed receipts and retained cryptographic evidence locally. Receipt integrity is not regulatory certification or proof of arbitrary AI actions.">
-<meta name="twitter:title" content="Article 12 Receipt Verifier · Bitcoin Stratigraphy">
-<meta name="twitter:description" content="Verify supported signed receipts and retained cryptographic evidence locally. Receipt integrity is not regulatory certification or proof of arbitrary AI actions.">
+<title>Offline Hybrid Post-Quantum &amp; Article 12 Receipt Verifier (Ed25519 + NIST FIPS 205) | Bitcoin Stratigraphy</title>
+<meta name="description" content="100% air-gapped browser verifier (connect-src 'none') for dual-signed Ed25519 + NIST FIPS 205 SLH-DSA-SHA2-128s receipts and EU AI Act Article 12 audit proofs.">
+<meta property="og:title" content="Offline Hybrid Post-Quantum &amp; Article 12 Receipt Verifier (Ed25519 + NIST FIPS 205) | Bitcoin Stratigraphy">
+<meta property="og:description" content="100% air-gapped browser verifier (connect-src 'none') for dual-signed Ed25519 + NIST FIPS 205 SLH-DSA-SHA2-128s receipts and EU AI Act Article 12 audit proofs.">
+<meta name="twitter:title" content="Offline Hybrid Post-Quantum &amp; Article 12 Receipt Verifier (Ed25519 + NIST FIPS 205) | Bitcoin Stratigraphy">
+<meta name="twitter:description" content="100% air-gapped browser verifier (connect-src 'none') for dual-signed Ed25519 + NIST FIPS 205 SLH-DSA-SHA2-128s receipts and EU AI Act Article 12 audit proofs.">
 <style>
 :root{--bg:222 34% 12%;--fg:38 34% 92%;--card:220 29% 15%;--border:220 24% 24%;--muted:220 24% 20%;--mfg:220 12% 68%;--primary:42 96% 57%;--pfg:222 34% 12%;--accent:13 58% 56%;--ok:164 40% 50%;--bad:3 70% 62%;--input:220 24% 29%;
 --mono:"DM Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark}
@@ -96,15 +97,31 @@ footer a{color:hsl(var(--primary));text-underline-offset:3px}
 #proto-status{font-size:14px}#proto-status strong{font-size:15px}
 #proto-out[hidden]{display:none}
 .proto .ph,.proto label{flex-wrap:wrap;overflow-wrap:anywhere}
+.topbar{border-bottom:1px solid hsl(var(--border));margin-bottom:20px;padding-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:12px 20px;flex-wrap:wrap}
+.brand{display:inline-flex;align-items:center;gap:8px;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:hsl(var(--fg));text-decoration:none}
+.brand::before{content:"";width:7px;height:7px;background:hsl(var(--primary));display:inline-block;flex:none}
+.brand:hover,.brand:focus-visible{color:hsl(var(--primary));outline:none}
+.topnav{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
+.topnav a{font:500 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--primary));text-decoration:none;text-underline-offset:3px;white-space:nowrap}
+.topnav a:hover,.topnav a:focus-visible{text-decoration:underline;outline:none}
 @media (max-width:860px){.proto .row{grid-template-columns:1fr}}
 @media (max-width:860px){.grid{grid-template-columns:1fr}.wrap{width:min(100% - 22px,100%);padding-top:18px}button{flex:1}.spacer{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media print{.actions,footer{display:none}body{background:#fff;color:#111}}
+@media print{.actions,.topbar,footer{display:none}body{background:#fff;color:#111}}
 </style>
 </head>
 <body>
 <a class="skip" href="#receipt">Skip to verifier</a>
 <div class="wrap">
+<nav class="topbar" aria-label="Bitcoin Stratigraphy navigation">
+ <a class="brand" href="https://bitcoinstratigraphy.com/" rel="noopener noreferrer">Bitcoin Stratigraphy</a>
+ <div class="topnav">
+  <a href="https://bitcoinstratigraphy.com/" rel="noopener noreferrer">Home</a>
+  <a href="https://bitcoinstratigraphy.com/blog/" rel="noopener noreferrer">Research &amp; Blog</a>
+  <a href="https://bitcoinstratigraphy.com/.well-known/jwks.json" rel="noopener noreferrer">Ed25519 JWKS</a>
+  <a href="https://bitcoinstratigraphy.com/.well-known/jwks-pqc.json" rel="noopener noreferrer">FIPS 205 JWKS</a>
+ </div>
+</nav>
 <header>
  <div>
   <div class="eyebrow">Bitcoin Stratigraphy · CISO Review</div>

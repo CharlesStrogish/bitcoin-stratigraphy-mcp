@@ -45,6 +45,8 @@ export async function registerNavigationApi(app) {
         export { registerComplianceRoutes } from "./src/routes/compliance";
         export { registerFinalityRoutes } from "./src/routes/mcp-finality";
         export { FinalityError } from "./src/lib/mcp-finality-tasks";
+        export { registerPqcAttestRoutes } from "./src/routes/pqc-attest";
+        export { slh_dsa_sha2_128s } from "@noble/post-quantum/slh-dsa.js";
       `,
         resolveDir: api,
         loader: "ts",
@@ -85,6 +87,7 @@ export async function registerNavigationApi(app) {
       "/api/v1/grounding/daily",
       "/.well-known/covenant.json",
       "/.well-known/jwks.json",
+      "/.well-known/jwks-pqc.json",
       "/.well-known/integrity.json",
       "/server.json",
       "/.well-known/mcp-registry-auth",
@@ -124,6 +127,16 @@ export async function registerNavigationApi(app) {
     });
     routes.registerYieldCovenantRoute(capture, key);
     routes.registerToolIntegrityRoute(capture, routes.mcpToolDefinitions, key);
+    const pqcFixtureKeys = routes.slh_dsa_sha2_128s.keygen(new Uint8Array(48).fill(0x11));
+    routes.registerPqcAttestRoutes(
+      capture,
+      key,
+      {},
+      {
+        BS_PQC_SLH_DSA_SECRET_KEY_HEX: Buffer.from(pqcFixtureKeys.secretKey).toString("hex"),
+        BS_PQC_SLH_DSA_KID: "bs-slh-dsa-sha2-128s-v1",
+      },
+    );
     routes.registerMcpDirectoryRoutes(capture);
     // Public navigation fixture only; never read the deployment's registry key.
     const registryPublicKey = createPublicKey(key)

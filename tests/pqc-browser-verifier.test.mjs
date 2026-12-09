@@ -127,9 +127,38 @@ const fixture = makeSignedHybridEnvelope();
 
 test("verify.html embeds air-gapped Hybrid PQC panel with zero external CDN or network calls", () => {
   assert.match(html, /connect-src 'none'/);
+  assert.match(html, /<meta name="robots" content="index, follow">/);
+  assert.doesNotMatch(html, /<meta\b[^>]*name="robots"[^>]*noindex/i);
+  assert.match(
+    html,
+    /<link rel="canonical" href="https:\/\/bitcoinstratigraphy\.com\/static\/verify\.html">/,
+  );
+  assert.ok(
+    html.includes(
+      "<title>Offline Hybrid Post-Quantum &amp; Article 12 Receipt Verifier (Ed25519 + NIST FIPS 205) | Bitcoin Stratigraphy</title>",
+    ),
+    "verify.html must carry the exact SEO title",
+  );
+  assert.ok(
+    html.includes(
+      `<meta name="description" content="100% air-gapped browser verifier (connect-src 'none') for dual-signed Ed25519 + NIST FIPS 205 SLH-DSA-SHA2-128s receipts and EU AI Act Article 12 audit proofs.">`,
+    ),
+    "verify.html must carry the exact SEO meta description",
+  );
+  for (const href of [
+    "https://bitcoinstratigraphy.com/",
+    "https://bitcoinstratigraphy.com/blog/",
+    "https://bitcoinstratigraphy.com/.well-known/jwks.json",
+    "https://bitcoinstratigraphy.com/.well-known/jwks-pqc.json",
+  ]) {
+    assert.ok(
+      html.includes(`href="${href}" rel="noopener noreferrer"`),
+      `missing offline-safe absolute nav link for ${href}`,
+    );
+  }
   assert.doesNotMatch(
     html,
-    /<script[^>]+src=|<link[^>]+href=["']https?:|\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon|localStorage|sessionStorage/i,
+    /<script[^>]+src=|<link[^>]+rel=["']stylesheet["']|<link(?![^>]*\brel=["']canonical["'])[^>]+href=["']https?:|<img[^>]+src=["']https?:|<a[^>]+ping=|\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon|localStorage|sessionStorage/i,
   );
   for (const id of [
     "pqc-verifier",

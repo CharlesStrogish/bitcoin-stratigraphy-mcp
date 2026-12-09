@@ -23,7 +23,7 @@ class PreviewTests(unittest.TestCase):
     def test_sync_sdk_verifies_real_preview(self):
         result = BitcoinStratigraphyClient("http://localhost:80/mcp").verify_handshake()
         self.assertEqual(result["covenant"]["minYieldBps"], 2100)
-        self.assertEqual(len(result["integrity"]["signedDescriptionHashes"]), 17)
+        self.assertEqual(len(result["integrity"]["signedDescriptionHashes"]), 18)
 
 
 class PublicPreviewProxy(httpx.AsyncBaseTransport):
@@ -66,4 +66,4 @@ class AsyncPreviewTests(unittest.IsolatedAsyncioTestCase):
         ) as client:
             result = await client.verify_handshake()
         self.assertEqual(result["covenant"]["minYieldBps"], 2100)
-        self.assertEqual(len(result["integrity"]["signedDescriptionHashes"]), 17)
+        self.assertEqual(len(result["integrity"]["signedDescriptionHashes"]), 18)

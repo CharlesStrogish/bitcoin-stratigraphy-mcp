@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
-import { Check, Copy, FileUp, Loader2, ShieldAlert, X } from "lucide-react";
+import { FileUp, Loader2, ShieldAlert, X } from "lucide-react";
+import { CodeBlock } from "@/components/code-block";
 import { TrustBadges } from "@/components/trust-badges";
 import EnterpriseLicenseLink from "@/components/enterprise-license-link";
 import Article12VerifierLink from "@/components/article12-verifier-link";
@@ -87,8 +88,6 @@ function Block({
   id,
   title,
   text,
-  copied,
-  onCopy,
 }: {
   id: string;
   title: string;
@@ -96,20 +95,13 @@ function Block({
   copied: string;
   onCopy: (k: string, t: string) => void;
 }) {
+  const lang = /json|receipt|schema/i.test(title) ? "json" : /bash|curl|cli/i.test(title) ? "bash" : "code";
   return (
     <div className="sa-block">
       <div className="sa-block-head">
         <span>{title}</span>
-        <button
-          className="control-button"
-          onClick={() => onCopy(id, text)}
-          data-testid={`button-copy-${id}`}
-        >
-          {copied === id ? <Check size={13} /> : <Copy size={13} />}
-          {copied === id ? "Copied" : "Copy"}
-        </button>
       </div>
-      <pre tabIndex={0}>{text}</pre>
+      <CodeBlock code={text} language={lang} copyTestId={`button-copy-${id}`} />
     </div>
   );
 }

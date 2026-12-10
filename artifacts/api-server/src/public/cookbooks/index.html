@@ -67,13 +67,13 @@
       <p>All four client packages are live on public registries (PyPI and npm).</p>
       <ul class="sdk-distributions">
         <li><a href="https://www.npmjs.com/package/@bitcoin-stratigraphy/sdk"><code>@bitcoin-stratigraphy/sdk</code></a><p>npm 0.1.0 — REST root and <code>@bitcoin-stratigraphy/sdk/mcp</code> entrypoints. <a href="https://github.com/CharlesStrogish/bitcoin-stratigraphy-mcp/tree/main/sdk/typescript">Source</a>.</p>
-          <pre class="code sdk-code"><code>npm install @bitcoin-stratigraphy/sdk</code></pre><button class="btn sm" type="button" data-copy-text="npm install @bitcoin-stratigraphy/sdk" aria-label="Copy TypeScript SDK install command">Copy</button></li>
+          <div class="bs-code-block" data-bs-code-block><div class="bs-code-header"><span class="bs-code-lang">BASH</span><div class="bs-code-actions"><button type="button" class="bs-code-btn bs-code-wrap-btn" data-bs-wrap aria-pressed="false" aria-label="Toggle line wrapping">Wrap</button><button class="bs-code-btn bs-code-copy-btn" type="button" data-bs-copy data-copy-text="npm install @bitcoin-stratigraphy/sdk" aria-label="Copy TypeScript SDK install command">Copy</button></div></div><pre class="code sdk-code" tabindex="0"><code>npm install @bitcoin-stratigraphy/sdk</code></pre><span class="bs-code-sr-status" role="status" aria-live="polite"></span></div></li>
         <li><a href="https://pypi.org/project/bitcoin-stratigraphy-enterprise/"><code>bitcoin-stratigraphy-enterprise</code></a><p>PyPI 0.3.0 — synchronous Python client. <a href="https://github.com/CharlesStrogish/bitcoin-stratigraphy-mcp/tree/main/sdk/python">Source</a>.</p>
-          <pre class="code sdk-code"><code>pip install bitcoin-stratigraphy-enterprise</code></pre><button class="btn sm" type="button" data-copy-text="pip install bitcoin-stratigraphy-enterprise" aria-label="Copy enterprise SDK install command">Copy</button></li>
+          <div class="bs-code-block" data-bs-code-block><div class="bs-code-header"><span class="bs-code-lang">BASH</span><div class="bs-code-actions"><button type="button" class="bs-code-btn bs-code-wrap-btn" data-bs-wrap aria-pressed="false" aria-label="Toggle line wrapping">Wrap</button><button class="bs-code-btn bs-code-copy-btn" type="button" data-bs-copy data-copy-text="pip install bitcoin-stratigraphy-enterprise" aria-label="Copy enterprise SDK install command">Copy</button></div></div><pre class="code sdk-code" tabindex="0"><code>pip install bitcoin-stratigraphy-enterprise</code></pre><span class="bs-code-sr-status" role="status" aria-live="polite"></span></div></li>
         <li><a href="https://pypi.org/project/bitcoin-stratigraphy-mcp-client/"><code>bitcoin-stratigraphy-mcp-client</code></a><p>PyPI 0.1.0 — async NIP-98 transport and framework adapters. <a href="https://github.com/CharlesStrogish/bitcoin-stratigraphy-mcp/tree/main/sdk/python/mcp-client">Source</a>.</p>
-          <pre class="code sdk-code"><code>pip install bitcoin-stratigraphy-mcp-client</code></pre><button class="btn sm" type="button" data-copy-text="pip install bitcoin-stratigraphy-mcp-client" aria-label="Copy MCP client install command">Copy</button></li>
+          <div class="bs-code-block" data-bs-code-block><div class="bs-code-header"><span class="bs-code-lang">BASH</span><div class="bs-code-actions"><button type="button" class="bs-code-btn bs-code-wrap-btn" data-bs-wrap aria-pressed="false" aria-label="Toggle line wrapping">Wrap</button><button class="bs-code-btn bs-code-copy-btn" type="button" data-bs-copy data-copy-text="pip install bitcoin-stratigraphy-mcp-client" aria-label="Copy MCP client install command">Copy</button></div></div><pre class="code sdk-code" tabindex="0"><code>pip install bitcoin-stratigraphy-mcp-client</code></pre><span class="bs-code-sr-status" role="status" aria-live="polite"></span></div></li>
         <li><a href="https://www.npmjs.com/package/@bitcoinstratigraphy/agent-yield"><code>@bitcoinstratigraphy/agent-yield</code></a><p>npm 0.4.0 — agent-yield client and fiduciary routing. <a href="https://github.com/CharlesStrogish/bitcoin-stratigraphy-mcp/tree/main/sdk/agent-yield">Source</a>.</p>
-          <pre class="code sdk-code"><code>npm install @bitcoinstratigraphy/agent-yield</code></pre><button class="btn sm" type="button" data-copy-text="npm install @bitcoinstratigraphy/agent-yield" aria-label="Copy agent-yield install command">Copy</button></li>
+          <div class="bs-code-block" data-bs-code-block><div class="bs-code-header"><span class="bs-code-lang">BASH</span><div class="bs-code-actions"><button type="button" class="bs-code-btn bs-code-wrap-btn" data-bs-wrap aria-pressed="false" aria-label="Toggle line wrapping">Wrap</button><button class="bs-code-btn bs-code-copy-btn" type="button" data-bs-copy data-copy-text="npm install @bitcoinstratigraphy/agent-yield" aria-label="Copy agent-yield install command">Copy</button></div></div><pre class="code sdk-code" tabindex="0"><code>npm install @bitcoinstratigraphy/agent-yield</code></pre><span class="bs-code-sr-status" role="status" aria-live="polite"></span></div></li>
       </ul>
       <p class="sdk-trust">Three registry packages (bitcoin-stratigraphy-enterprise, bitcoin-stratigraphy-mcp-client, and @bitcoinstratigraphy/agent-yield) ship via GitHub Actions OIDC Trusted Publishing with cryptographic build provenance attestations; @bitcoin-stratigraphy/sdk ships under 2FA-locked npm publishing with zero long-lived registry tokens.</p>
       <p>To build <code>@bitcoin-stratigraphy/sdk</code> from source instead, run
@@ -86,19 +86,27 @@
       <div class="sdk-examples">
         <article class="panel">
           <div class="panel-head"><h3>5-Line Fail-Closed Quickstart — Python</h3></div>
-          <pre class="code sdk-code" tabindex="0" aria-label="Python fail-closed quickstart"><code class="language-python">from bitcoin_stratigraphy_enterprise import BitcoinStratigraphyClient
+          <div class="bs-code-block" data-bs-code-block>
+            <div class="bs-code-header"><span class="bs-code-lang">PYTHON</span><div class="bs-code-actions"><button type="button" class="bs-code-btn bs-code-wrap-btn" data-bs-wrap aria-pressed="false" aria-label="Toggle line wrapping">Wrap</button><button type="button" class="bs-code-btn bs-code-copy-btn" data-bs-copy aria-label="Copy code block">Copy</button></div></div>
+            <pre class="code sdk-code" tabindex="0" aria-label="Python fail-closed quickstart"><code class="language-python">from bitcoin_stratigraphy_enterprise import BitcoinStratigraphyClient
 client = BitcoinStratigraphyClient(pay_invoice=pay_invoice, persist_preimage=persist_preimage, expected_issuer_public_key=issuer_pin)
 client.verify_handshake()
 receipt = client.notarize({"event": "agent-checkpoint"}, label="local-only")
 print(receipt["payloadSha256"])</code></pre>
+            <span class="bs-code-sr-status" role="status" aria-live="polite"></span>
+          </div>
         </article>
         <article class="panel">
           <div class="panel-head"><h3>5-Line Fail-Closed Quickstart — TypeScript</h3></div>
-          <pre class="code sdk-code" tabindex="0" aria-label="TypeScript fail-closed quickstart"><code class="language-typescript">import { NotaryClient } from "@bitcoin-stratigraphy/sdk";
+          <div class="bs-code-block" data-bs-code-block>
+            <div class="bs-code-header"><span class="bs-code-lang">TYPESCRIPT</span><div class="bs-code-actions"><button type="button" class="bs-code-btn bs-code-wrap-btn" data-bs-wrap aria-pressed="false" aria-label="Toggle line wrapping">Wrap</button><button type="button" class="bs-code-btn bs-code-copy-btn" data-bs-copy aria-label="Copy code block">Copy</button></div></div>
+            <pre class="code sdk-code" tabindex="0" aria-label="TypeScript fail-closed quickstart"><code class="language-typescript">import { NotaryClient } from "@bitcoin-stratigraphy/sdk";
 const client = new NotaryClient({ payInvoice, persistPreimage, expectedIssuerPublicKey });
 await client.verifyHandshake();
 const receipt = await client.notarize({ event: "agent-checkpoint" }, { label: "local-only" });
 console.log(receipt.payloadSha256);</code></pre>
+            <span class="bs-code-sr-status" role="status" aria-live="polite"></span>
+          </div>
         </article>
       </div>
       <p>Optional constructor pins: TypeScript <code>expectedManifestSha256</code> / <code>expectedToolSchemaHashes</code>;

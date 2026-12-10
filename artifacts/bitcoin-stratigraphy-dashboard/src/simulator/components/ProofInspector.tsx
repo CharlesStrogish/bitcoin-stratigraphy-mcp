@@ -1,6 +1,7 @@
 import { CheckCircle2, Download, XCircle } from "lucide-react";
 import type { InclusionProof, LeafRecord } from "../engine/simulation.ts";
 import { CopyJsonButton } from "./CopyJsonButton";
+import { CodeBlock } from "../../components/code-block";
 
 export type InspectState = {
   status: "idle" | "working" | "valid" | "invalid" | "error";
@@ -102,7 +103,7 @@ export function ProofInspector({
                 <summary>
                   Merkle proof object ({state.proof.path.length} siblings)
                 </summary>
-                <pre tabIndex={0}>{proofJson}</pre>
+                <CodeBlock code={proofJson ?? ""} language="json" />
               </details>
             )}
             <button

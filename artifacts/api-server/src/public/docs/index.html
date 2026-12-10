@@ -94,19 +94,27 @@
     <div class="sdk-examples">
       <article class="panel">
         <div class="panel-head"><h3>5-Line Fail-Closed Quickstart — Python</h3></div>
-        <pre class="code sdk-code" tabindex="0" aria-label="Python fail-closed quickstart"><code class="language-python">from bitcoin_stratigraphy_enterprise import BitcoinStratigraphyClient
+        <div class="bs-code-block" data-bs-code-block>
+          <div class="bs-code-header"><span class="bs-code-lang">PYTHON</span><div class="bs-code-actions"><button type="button" class="bs-code-btn bs-code-wrap-btn" data-bs-wrap aria-pressed="false" aria-label="Toggle line wrapping">Wrap</button><button type="button" class="bs-code-btn bs-code-copy-btn" data-bs-copy aria-label="Copy code block">Copy</button></div></div>
+          <pre class="code sdk-code" tabindex="0" aria-label="Python fail-closed quickstart"><code class="language-python">from bitcoin_stratigraphy_enterprise import BitcoinStratigraphyClient
 client = BitcoinStratigraphyClient(pay_invoice=pay_invoice, persist_preimage=persist_preimage, expected_issuer_public_key=issuer_pin)
 client.verify_handshake()
 receipt = client.notarize({"event": "agent-checkpoint"}, label="local-only")
 print(receipt["payloadSha256"])</code></pre>
+          <span class="bs-code-sr-status" role="status" aria-live="polite"></span>
+        </div>
       </article>
       <article class="panel">
         <div class="panel-head"><h3>5-Line Fail-Closed Quickstart — TypeScript</h3></div>
-        <pre class="code sdk-code" tabindex="0" aria-label="TypeScript fail-closed quickstart"><code class="language-typescript">import { NotaryClient } from "@bitcoin-stratigraphy/sdk";
+        <div class="bs-code-block" data-bs-code-block>
+          <div class="bs-code-header"><span class="bs-code-lang">TYPESCRIPT</span><div class="bs-code-actions"><button type="button" class="bs-code-btn bs-code-wrap-btn" data-bs-wrap aria-pressed="false" aria-label="Toggle line wrapping">Wrap</button><button type="button" class="bs-code-btn bs-code-copy-btn" data-bs-copy aria-label="Copy code block">Copy</button></div></div>
+          <pre class="code sdk-code" tabindex="0" aria-label="TypeScript fail-closed quickstart"><code class="language-typescript">import { NotaryClient } from "@bitcoin-stratigraphy/sdk";
 const client = new NotaryClient({ payInvoice, persistPreimage, expectedIssuerPublicKey });
 await client.verifyHandshake();
 const receipt = await client.notarize({ event: "agent-checkpoint" }, { label: "local-only" });
 console.log(receipt.payloadSha256);</code></pre>
+          <span class="bs-code-sr-status" role="status" aria-live="polite"></span>
+        </div>
       </article>
     </div>
     <p>Optional caller pins belong in the constructor: TypeScript <code>expectedManifestSha256</code> /
@@ -201,8 +209,12 @@ console.log(receipt.payloadSha256);</code></pre>
         <div id="cook-list" class="cook-list"></div>
       </div>
       <div class="panel" id="cook-view" hidden>
-        <div class="panel-head"><div><div class="kicker">Source</div><h3 id="cook-title"></h3></div><button class="btn sm" type="button" id="cook-copy">Copy source</button></div>
-        <pre class="code scroll tall" id="cook-src" tabindex="0"></pre>
+        <div class="panel-head"><div><div class="kicker">Source</div><h3 id="cook-title"></h3></div></div>
+        <div class="bs-code-block" data-bs-code-block>
+          <div class="bs-code-header"><span class="bs-code-lang">PYTHON</span><div class="bs-code-actions"><button type="button" class="bs-code-btn bs-code-wrap-btn" data-bs-wrap aria-pressed="false" aria-label="Toggle line wrapping">Wrap</button><button class="bs-code-btn bs-code-copy-btn" type="button" id="cook-copy" data-bs-copy aria-label="Copy code block">Copy</button></div></div>
+          <pre class="code scroll tall" id="cook-src" tabindex="0"></pre>
+          <span class="bs-code-sr-status" role="status" aria-live="polite"></span>
+        </div>
       </div>
     </section>
 

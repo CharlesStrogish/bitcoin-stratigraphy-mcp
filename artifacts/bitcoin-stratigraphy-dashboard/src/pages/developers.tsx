@@ -1,4 +1,5 @@
 import React, { type ReactNode } from "react";
+import { CodeBlock } from "../components/code-block";
 
 const REPO_URL = "https://github.com/CharlesStrogish/bitcoin-stratigraphy-mcp";
 const MCP_ENDPOINT = "https://bitcoinstratigraphy.com/mcp";
@@ -22,7 +23,7 @@ with CrewAISwarmTools(private_key=key, wallet_handler=wallet) as tools:
 
 const NAMESPACES = [
   ["stratigraphy", 5],
-  ["proof", 7],
+  ["proof", 8],
   ["mesh", 2],
   ["payment", 2],
   ["workflow", 1],
@@ -30,10 +31,19 @@ const NAMESPACES = [
 ] as const;
 
 function Code({ label, children, id }: { label: string; children: string; id: string }) {
+  const lang = /python|langchain|crewai/i.test(label)
+    ? "python"
+    : /json/i.test(label)
+      ? "json"
+      : /bash|curl|shell|cli|install/i.test(label)
+        ? "bash"
+        : /typescript|ts/i.test(label)
+          ? "typescript"
+          : "code";
   return (
     <figure className="fn-code" data-testid={`code-${id}`}>
       <figcaption>{label}</figcaption>
-      <pre><code>{children}</code></pre>
+      <CodeBlock code={children} language={lang} />
     </figure>
   );
 }

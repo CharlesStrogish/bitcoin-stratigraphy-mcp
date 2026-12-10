@@ -2,6 +2,7 @@
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { AlertTriangle, FlaskConical, Loader2, RefreshCw, ShieldCheck, Upload, X } from "lucide-react";
 import { CopyTextButton } from "@/components/command-center/copy-text-button";
+import { CodeBlock } from "@/components/code-block";
 import {
   verifySignedArtifactOffline,
   type ArtifactVerificationResult,
@@ -426,14 +427,26 @@ export default function GroundingPage() {
             <div className="panel-heading"><div><div className="section-kicker">Copy-ready</div><h2 id="gr-onboard">One-Click Agent Onboarding</h2></div></div>
             <div className="gr-sec-body gr-snips">
               <div className="gr-snip">
-                <div className="gr-snip-head"><span>Install &amp; Verify SKILL.md</span>
-                  <CopyTextButton text={SNIP_INSTALL} label="Copy" context="SKILL.md install commands" description="Copy SKILL.md install and verify commands" testId="button-copy-install" variant="compact" /></div>
-                <pre data-copy-text={SNIP_INSTALL} data-testid="snippet-install">{SNIP_INSTALL}</pre>
+                <div className="gr-snip-head"><span>Install &amp; Verify SKILL.md</span></div>
+                <CodeBlock
+                  code={SNIP_INSTALL}
+                  language="bash"
+                  testId="snippet-install"
+                  copyTestId="button-copy-install"
+                  copyLabel="Copy SKILL.md install and verify commands"
+                  dataCopyText={SNIP_INSTALL}
+                />
               </div>
               <div className="gr-snip">
-                <div className="gr-snip-head"><span>Fetch Daily Beacon</span>
-                  <CopyTextButton text={SNIP_BEACON} label="Copy" context="daily beacon command" description="Copy daily beacon curl command" testId="button-copy-beacon" variant="compact" /></div>
-                <pre data-copy-text={SNIP_BEACON} data-testid="snippet-beacon">{SNIP_BEACON}</pre>
+                <div className="gr-snip-head"><span>Fetch Daily Beacon</span></div>
+                <CodeBlock
+                  code={SNIP_BEACON}
+                  language="bash"
+                  testId="snippet-beacon"
+                  copyTestId="button-copy-beacon"
+                  copyLabel="Copy daily beacon curl command"
+                  dataCopyText={SNIP_BEACON}
+                />
               </div>
               <div className="gr-snip">
                 <div className="gr-snip-head"><span>Agent Discovery Endpoints</span>

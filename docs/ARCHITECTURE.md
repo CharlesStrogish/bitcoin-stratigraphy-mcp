@@ -257,7 +257,7 @@ sequenceDiagram
 
 ## 4. Complete MCP namespace map
 
-Full platform capacity is **5 stratigraphy + 7 proof + 2 mesh + 2 payment + 1 workflow + 2 clearing = 19 tools**.
+Full platform capacity is **5 stratigraphy + 8 proof (including `proof.attest_pqc`) + 2 mesh + 2 payment + 1 workflow + 2 clearing = 20 canonical MCP tools** (18 active live + 2 host-enabled clearing).
 The additional payment utility is `payment.get_escrow`. The clearing extension
 contains `clearing.create_contract` and `clearing.settle_contract` and must be
 explicitly mounted by a host. Production clearing settlement and payouts remain

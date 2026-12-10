@@ -143,7 +143,7 @@ ${post ? `<meta property="article:published_time" content="${post.date}T00:00:00
 ${post?.dateModified ? `<meta property="article:modified_time" content="${post.dateModified}T00:00:00Z">` : ""}
 <script id="blog-jsonld" type="application/ld+json">${json}</script>
 <style>${css}</style></head>
-<body class="blog-document">${renderToStaticMarkup(createElement(BlogContent, { posts, post, base: prefix }))}</body></html>`;
+<body class="blog-document">${renderToStaticMarkup(createElement(BlogContent, { posts, post, base: prefix }))}${post && post.html.includes("data-bs-code-block") ? `<script defer src="${prefix}blog-code-blocks.js"></script>` : ""}</body></html>`;
 }
 
 export function blogSitemap(posts: BlogPost[]) {

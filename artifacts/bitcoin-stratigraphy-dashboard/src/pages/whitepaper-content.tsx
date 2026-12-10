@@ -1,4 +1,5 @@
 import { MERKLE_EXAMPLE } from "./whitepaper-example";
+import { CodeBlock } from "../components/code-block";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -101,9 +102,11 @@ export default function WhitepaperContent() {
         </p>
         <figure className="wp-formula">
           <figcaption>RFC 6962 / SHA-256 tree construction</figcaption>
-          <pre tabIndex={0} aria-label="Merkle leaf and tree hash formulas">
-            <code>{MERKLE_FORMULAS}</code>
-          </pre>
+          <CodeBlock
+            code={MERKLE_FORMULAS}
+            language="code"
+            ariaLabel="Merkle leaf and tree hash formulas"
+          />
         </figure>
         <p>
           The prefixes are single bytes, 0x00 and 0x01; internal nodes
@@ -127,9 +130,11 @@ export default function WhitepaperContent() {
             JSON / Reproducible example — not a live API response or Bitcoin
             receipt
           </figcaption>
-          <pre tabIndex={0} aria-label="Sample Merkle inclusion proof JSON">
-            <code>{JSON.stringify(MERKLE_EXAMPLE, null, 2)}</code>
-          </pre>
+          <CodeBlock
+            code={JSON.stringify(MERKLE_EXAMPLE, null, 2)}
+            language="json"
+            ariaLabel="Sample Merkle inclusion proof JSON"
+          />
         </figure>
         <p>
           Rebuild this leaf from the displayed trace and salt using the envelope
@@ -234,10 +239,12 @@ export default function WhitepaperContent() {
         </p>
         <figure className="wp-formula">
           <figcaption>Admission rule / shared spending ledger</figcaption>
-          <pre tabIndex={0} aria-label="Agent spending budget admission rule">
-            <code>{`settled_spend + reserved_spend + new_quote <= run_budget
-new_quote <= per_invoice_ceiling`}</code>
-          </pre>
+          <CodeBlock
+            code={`settled_spend + reserved_spend + new_quote <= run_budget
+new_quote <= per_invoice_ceiling`}
+            language="code"
+            ariaLabel="Agent spending budget admission rule"
+          />
         </figure>
         <p>
           Reject further payments when a cap is reached or authoritative budget

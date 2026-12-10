@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { CodeBlock } from "@/components/code-block";
 import {
   useMintSandboxNotaryReceipt,
   type SandboxNotaryResult,
@@ -530,7 +531,7 @@ export default function SandboxPage() {
 
               <details className="sbx-json">
                 <summary>View receipt bundle</summary>
-                <pre data-testid="text-sandbox-bundle">{bundleText}</pre>
+                <CodeBlock code={bundleText} language="json" testId="text-sandbox-bundle" />
               </details>
             </section>
           )}

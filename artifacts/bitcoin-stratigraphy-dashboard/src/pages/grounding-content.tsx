@@ -1,5 +1,6 @@
 // Shared public onboarding text; no browser APIs or unverified live claims.
 import React from "react";
+import { CodeBlock } from "../components/code-block";
 export const SNIP_INSTALL = `(
 set -eu
 mkdir -p skills/bitcoin-stratigraphy
@@ -45,8 +46,8 @@ export default function GroundingCrawlerContent() {
       <p>The verified beacon supplies the ordered protocol and finding codes: verify the beacon, pin external MCP manifests, verify before tool execution, screen untrusted context, and anchor high-stakes audit trails.</p>
     </section>
     <section><h2>One-Click Agent Onboarding</h2>
-      <h3>Install &amp; Verify SKILL.md</h3><pre data-copy-text={SNIP_INSTALL}>{SNIP_INSTALL}</pre>
-      <h3>Fetch Daily Beacon</h3><pre data-copy-text={SNIP_BEACON}>{SNIP_BEACON}</pre>
+      <h3>Install &amp; Verify SKILL.md</h3><CodeBlock code={SNIP_INSTALL} language="bash" dataCopyText={SNIP_INSTALL} />
+      <h3>Fetch Daily Beacon</h3><CodeBlock code={SNIP_BEACON} language="bash" dataCopyText={SNIP_BEACON} />
       <h3>Agent Discovery Endpoints</h3>
       <ul>{DISCOVERY.map(d => <li key={d.path}><a href={`/${d.path}`}>{d.label}</a></li>)}</ul>
     </section>

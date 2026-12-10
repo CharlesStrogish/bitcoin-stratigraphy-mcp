@@ -68,7 +68,7 @@ test("homepage trust row preserves both directory badges and adds the exact safe
   assert.match(badge, /class="trust-listing-chip"/);
   assert.match(badge, /target="_blank"/);
   assert.match(badge, /rel="noopener noreferrer"/);
-  assert.equal(text(badge), "PayAPI Market · 3/3 x402 Settlement-Verified");
+  assert.equal(text(badge), "PayAPI Market · 4/4 x402 Settlement-Verified");
 });
 
 test("homepage hero and footer expose crawlable blog links while privacy stays footer-only", () => {

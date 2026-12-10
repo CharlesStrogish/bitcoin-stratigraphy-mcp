@@ -7,6 +7,7 @@
  */
 import React from "react";
 import type { ReactNode } from "react";
+import { CodeBlock } from "./code-block";
 
 type Block =
   | { kind: "heading"; level: number; text: string }
@@ -133,8 +134,7 @@ export default function MarkdownDocument({
           case "code":
             return (
               <figure key={key} className="md-pre">
-                <figcaption>{block.lang || "text"}</figcaption>
-                <pre tabIndex={0}><code>{block.text}</code></pre>
+                <CodeBlock code={block.text} language={block.lang || "code"} />
               </figure>
             );
           case "table":

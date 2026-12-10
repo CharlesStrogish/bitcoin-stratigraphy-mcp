@@ -149,7 +149,7 @@ GUI does not inherit your shell's Node.js version-manager environment.
 4. Open the MCP/connector management area and find `bitcoin-stratigraphy`.
    Labels vary by desktop version; check **Developer** settings or the
    conversation's **Connectors / Manage connectors** menu.
-5. Inspect the available tools. Full platform capacity is 19 tools, including
+5. Inspect the available tools. Full platform capacity is 20 canonical MCP tools (18 active live + 2 host-enabled clearing), including
    the optional `clearing.*` extension. Check the connected host's catalog
    rather than assuming every extension is enabled. Production clearing
    settlement and payouts remain disabled.

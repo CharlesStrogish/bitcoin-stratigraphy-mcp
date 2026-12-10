@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Lock, RotateCcw, Send, ShieldCheck } from "lucide-react";
 import { CopyJsonButton } from "./CopyJsonButton";
+import { CodeBlock } from "../../components/code-block";
 import { EscrowNetworkTicker } from "./EscrowNetworkTicker";
 import type { EscrowTollQuote, EscrowLedgerStats } from "@workspace/api-client-react";
 import { getEscrowLedgerStats } from "@workspace/api-client-react";
@@ -255,7 +256,7 @@ export function EscrowTerminal() {
         <div className="et-pay" data-testid="panel-l402-challenge" role="region" aria-label="Payment required">
           <div className="section-kicker">Payment required for {pending.op} · {pending.challenge.amount_sats} sats</div>
           <p>Pay this invoice with any Lightning wallet (Cash App, CoinOS, Phoenix, Alby, etc.). Paste a 64-hex preimage if your wallet provides one, or leave blank and click Verify to confirm payment directly via the server NWC oracle.</p>
-          <pre tabIndex={0} data-testid="text-invoice">{pending.challenge.invoice}</pre>
+          <CodeBlock code={pending.challenge.invoice} language="code" testId="text-invoice" />
           <p><code data-testid="text-challenge-hash">payment_hash {pending.challenge.payment_hash}</code></p>
           <label className="et-field"><span>Payer preimage (64 hex, optional)</span>
             <input value={preimage} onChange={(e) => setPreimage(e.target.value.trim())} spellCheck={false} autoComplete="off"
@@ -288,7 +289,7 @@ export function EscrowTerminal() {
       {settled && (
         <>
           <div className="section-kicker">Server response · Article 12 receipt (record-keeping aid, not legal certification)</div>
-          <pre tabIndex={0} data-testid="text-escrow-proof">{exportJson}</pre>
+          <CodeBlock code={exportJson ?? ""} language="json" testId="text-escrow-proof" />
         </>
       )}
       <footer className="et-admin-footer">

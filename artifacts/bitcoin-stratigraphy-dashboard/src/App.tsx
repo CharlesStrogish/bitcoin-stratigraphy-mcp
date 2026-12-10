@@ -99,7 +99,7 @@ function Header() {
               rel="noopener noreferrer"
               data-testid="link-payapi-market"
             >
-              PayAPI Market · 3/3 x402 Settlement-Verified
+              PayAPI Market · 4/4 x402 Settlement-Verified
             </a>
           } />
         </div>

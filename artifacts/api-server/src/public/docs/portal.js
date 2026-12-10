@@ -1176,5 +1176,59 @@
     );
   });
 
+  /* Universal .bs-code-block wrap + isolated copy delegation */
+  (function initCodeBlocks() {
+    var mq = window.matchMedia("(max-width: 640px)");
+    function isWrapped(block) {
+      if (block.classList.contains("is-wrapped")) return true;
+      if (block.classList.contains("is-scroll")) return false;
+      return mq.matches;
+    }
+    function syncWrap(block) {
+      var btn = block.querySelector("[data-bs-wrap]");
+      if (!btn) return;
+      var wrapped = isWrapped(block);
+      btn.textContent = wrapped ? "Scroll" : "Wrap";
+      btn.setAttribute("aria-pressed", wrapped ? "true" : "false");
+    }
+    function syncAll() {
+      document.querySelectorAll("[data-bs-code-block]").forEach(syncWrap);
+    }
+    document.addEventListener("click", function (event) {
+      var t = event.target;
+      if (!t || typeof t.closest !== "function") return;
+      var wrapBtn = t.closest("[data-bs-wrap]");
+      if (wrapBtn) {
+        var wb = wrapBtn.closest("[data-bs-code-block]");
+        if (!wb) return;
+        var next = !isWrapped(wb);
+        wb.classList.toggle("is-wrapped", next);
+        wb.classList.toggle("is-scroll", !next);
+        syncWrap(wb);
+        return;
+      }
+      var copyBtn = t.closest("[data-bs-copy]");
+      if (copyBtn && copyBtn.id !== "cook-copy") {
+        var cb = copyBtn.closest("[data-bs-code-block]");
+        if (!cb) return;
+        var codeEl = cb.querySelector("code") || cb.querySelector("pre");
+        if (!codeEl) return;
+        copyText(codeEl.textContent || "", copyBtn, "Code copied");
+        copyBtn.textContent = "Copied ✓";
+        copyBtn.classList.add("is-copied");
+        var status = cb.querySelector(".bs-code-sr-status");
+        if (status) status.textContent = "Code copied to clipboard.";
+        clearTimeout(copyBtn._bsTimer);
+        copyBtn._bsTimer = setTimeout(function () {
+          copyBtn.textContent = "Copy";
+          copyBtn.classList.remove("is-copied");
+          if (status) status.textContent = "";
+        }, 2000);
+      }
+    });
+    syncAll();
+    if (typeof mq.addEventListener === "function") mq.addEventListener("change", syncAll);
+  })();
+
   loadCatalog();
 })();

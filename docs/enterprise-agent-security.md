@@ -16,7 +16,7 @@ all inherited attenuation limits. Settlement proof caching never bypasses
 expiry, revocation, agent binding or quotas. The 101st call returns HTTP 429
 without another invoice. Newly issued blocks have their own invoice scope;
 neither process restarts nor descendants reset an existing allowance.
-Full platform capacity is 19 tools, including `payment.get_escrow` and the
+Full platform capacity is 20 canonical MCP tools (18 active live + 2 host-enabled clearing), including `payment.get_escrow`, `proof.attest_pqc`, and the
 host-enabled `clearing.*` extension; no new auth tool is registered by this
 batch-payment feature. Production clearing settlement and payouts remain disabled.
 

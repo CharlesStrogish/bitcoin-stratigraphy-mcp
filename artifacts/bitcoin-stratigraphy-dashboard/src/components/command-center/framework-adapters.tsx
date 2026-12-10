@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Charles R. Strogish. Licensed under AGPLv3 (Commercial Licenses Available).
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { ExternalLink } from "lucide-react";
-import { CopyTextButton } from "./copy-text-button";
+import { CodeBlock } from "../code-block";
 import {
   FRAMEWORK_ADAPTERS,
   type FrameworkAdapter,
@@ -67,17 +67,14 @@ function AdapterPanel({
       <div className="cc-code">
         <div className="cc-code-bar">
           <span>{adapter.file} · excerpt</span>
-          <CopyTextButton
-            text={adapter.snippet}
-            label="Copy"
-            context={`${adapter.label} snippet`}
-            description={`Copy the ${adapter.label} snippet`}
-            testId={`button-copy-snippet-${adapter.id}`}
-          />
         </div>
-        <pre>
-          <code>{highlightPython(adapter.snippet)}</code>
-        </pre>
+        <CodeBlock
+          code={adapter.snippet}
+          renderedCode={highlightPython(adapter.snippet)}
+          language="python"
+          copyLabel={`Copy the ${adapter.label} snippet`}
+          copyTestId={`button-copy-snippet-${adapter.id}`}
+        />
       </div>
       <div className="cc-links">
         {adapter.links.map((link) => (

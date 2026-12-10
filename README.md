@@ -6,7 +6,7 @@ Domain-verified in the Official MCP Registry (`com.bitcoinstratigraphy/mcp`) and
 
 Stop **OWASP Top 10 for Agentic Applications 2026** runtime attacks—**ASI01** (Agent Goal Hijack / prompt injection), **ASI04** (Agentic Supply Chain / silent MCP tool rug pulls), and **ASI06** (RAG & Memory Poisoning)—using **4 live PyPI/npm SDKs**, **3 settlement-verified $0.005 Base USDC x402 guards**, **20 canonical MCP tools** (18 active live + 2 host-enabled clearing), and hash-first SHA-256 flight recorders built with cryptographic agility to support EU AI Act Article 12 technical record-keeping.
 
-**Live Surfaces:** [bitcoinstratigraphy.com](https://bitcoinstratigraphy.com) · [Developer Docs](https://bitcoinstratigraphy.com/docs) · [Cookbooks](https://bitcoinstratigraphy.com/cookbooks) · [Engineering Blog](https://bitcoinstratigraphy.com/blog/) · [PayAPI Market (3/3 Verified)](https://payapi.market/provider/bitcoin-stratigraphy) · [Glama Official Connector](https://glama.ai/mcp/connectors/com.bitcoinstratigraphy/mcp)
+**Live Surfaces:** [bitcoinstratigraphy.com](https://bitcoinstratigraphy.com) · [Developer Docs](https://bitcoinstratigraphy.com/docs) · [Cookbooks](https://bitcoinstratigraphy.com/cookbooks) · [Engineering Blog](https://bitcoinstratigraphy.com/blog/) · [PayAPI Market (4/4 x402 Settlement-Verified)](https://payapi.market/provider/bitcoin-stratigraphy) · [Glama Official Connector](https://glama.ai/mcp/connectors/com.bitcoinstratigraphy/mcp)
 
 ---
 
@@ -64,7 +64,7 @@ All four client distributions default to a **fail-closed boot handshake** before
 
 ## 3 Settlement-Verified x402 Security Guards ($0.005 Base USDC)
 
-For zero-signup, pay-per-call autonomous agents on EVM rails, all three stateless Bitcoin Stratigraphy Guard APIs are live and **3/3 settlement-verified on [PayAPI Market](https://payapi.market/provider/bitcoin-stratigraphy)** over Base (`eip155:8453`) via HTTP 402 (`x402`):
+For zero-signup, pay-per-call autonomous agents on EVM rails, all four stateless Bitcoin Stratigraphy Guard APIs (the three `$0.005` guards below plus the `$0.015` NIST FIPS 205 post-quantum guard above) are live and **4/4 x402 Settlement-Verified on [PayAPI Market](https://payapi.market/provider/bitcoin-stratigraphy)** over Base (`eip155:8453`) via HTTP 402 (`x402`):
 
 * **`POST /api/v1/guard/context/verify`** *(OWASP ASI01 & ASI06)* — Screens untrusted RAG, web, email, and memory text for prompt injection and smuggling, returning an offline-verifiable Ed25519 zero-echo receipt.
 * **`POST /api/v1/guard/manifest/pin`** *(OWASP ASI04)* — Canonicalizes any remote MCP server's `tools/list` manifest via RFC 8785 into a deterministic SHA-256 baseline with an Ed25519-signed provenance receipt and invisible Unicode concealment scan.

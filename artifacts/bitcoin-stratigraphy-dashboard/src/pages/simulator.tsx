@@ -10,6 +10,7 @@ import { SIMULATOR_TITLE, SIMULATOR_DESCRIPTION } from "@/lib/escrow-seo";
 import ComplianceGuideLink from "@/components/compliance-guide-link";
 import { EscrowTerminal } from "@/simulator/components/EscrowTerminal";
 import { CopyJsonButton } from "@/simulator/components/CopyJsonButton";
+import { CodeBlock } from "@/components/code-block";
 import { AgentGrid } from "@/simulator/components/AgentGrid";
 import { TreeGraph } from "@/simulator/components/TreeGraph";
 import { TraceBrowser } from "@/simulator/components/TraceBrowser";
@@ -442,9 +443,12 @@ export default function SimulatorPage() {
             </div>
           </div>
           {anchor ? (
-            <pre className="sim-pre" tabIndex={0} data-testid="text-receipt">
-              {anchorJson}
-            </pre>
+            <CodeBlock
+              code={anchorJson ?? ""}
+              language="json"
+              preClassName="sim-pre"
+              testId="text-receipt"
+            />
           ) : (
             <div className="sim-empty">
               No receipt yet. The anchor is a labeled illustration, never valid

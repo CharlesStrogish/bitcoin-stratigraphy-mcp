@@ -19,6 +19,37 @@ for (const rule of ["heading_open", "heading_close"]) {
   };
 }
 
+function renderCodeBlock(content: string, rawInfo = ""): string {
+  const lang = rawInfo.trim().split(/\s+/)[0] ?? "";
+  const badge = lang ? lang.toUpperCase() : "CODE";
+  const langAttr = lang
+    ? ` class="language-${markdown.utils.escapeHtml(lang)}"`
+    : "";
+  return (
+    `<div class="bs-code-block" data-bs-code-block>` +
+    `<div class="bs-code-header">` +
+    `<span class="bs-code-lang">${markdown.utils.escapeHtml(badge)}</span>` +
+    `<div class="bs-code-actions">` +
+    `<button type="button" class="bs-code-btn bs-code-wrap-btn" data-bs-wrap aria-pressed="false" aria-label="Toggle line wrapping">Wrap</button>` +
+    `<button type="button" class="bs-code-btn bs-code-copy-btn" data-bs-copy aria-label="Copy code block">Copy</button>` +
+    `</div>` +
+    `</div>` +
+    `<pre><code${langAttr}>${markdown.utils.escapeHtml(content)}</code></pre>` +
+    `<span class="bs-code-sr-status" role="status" aria-live="polite"></span>` +
+    `</div>\n`
+  );
+}
+
+markdown.renderer.rules.fence = (tokens, index) => {
+  const token = tokens[index]!;
+  return renderCodeBlock(token.content, token.info);
+};
+
+markdown.renderer.rules.code_block = (tokens, index) => {
+  const token = tokens[index]!;
+  return renderCodeBlock(token.content, "");
+};
+
 export function parseBlogPost(
   source: string,
   filename = "article.md",

@@ -68,10 +68,10 @@ test("L08 preserves supplied body bytes and exact SEO and BlogPosting JSON-LD", 
   assert.equal(createHash("sha256").update(body).digest("hex"),
     "b3e6e7feca011a3d7de1913209f4c7be31c1d2108c4371620ef7750ca03d8333");
   checkArticle(renderBlogDocument(posts, post));
-  assert.equal(posts[1].slug, slug);
-  assert.equal(posts.length, 9);
+  assert.equal(posts[2].slug, slug);
+  assert.equal(posts.length, 10);
   const index = renderBlogDocument(posts);
-  assert.equal([...index.matchAll(/data-testid="card-post-([^"]+)"/g)][1][1], slug);
+  assert.equal([...index.matchAll(/data-testid="card-post-([^"]+)"/g)][2][1], slug);
   assert.equal(blogSitemap(posts).split(`<loc>${canonical}</loc>`).length - 1, 1);
   assert.ok(blogSitemap(posts).includes(`<loc>${canonical}</loc><lastmod>2026-12-04</lastmod>`));
 });

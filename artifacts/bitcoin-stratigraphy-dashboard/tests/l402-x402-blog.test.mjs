@@ -101,15 +101,15 @@ test("L06 renders the comparison table, Python example, date, and all required i
 });
 
 test("L06 remains below L07 and above L05 with shared navigation and styling", () => {
-  assert.equal(posts.length, 9);
-  assert.equal(posts[3].slug, slug);
-  assert.equal(posts[4].slug, "defending-autonomous-ai-swarms-mcp-tool-poisoning-hijacking");
+  assert.equal(posts.length, 10);
+  assert.equal(posts[4].slug, slug);
+  assert.equal(posts[5].slug, "defending-autonomous-ai-swarms-mcp-tool-poisoning-hijacking");
   const html = renderBlogDocument(posts);
   const cards = [...html.matchAll(/data-testid="card-post-([^"]+)"/g)];
-  assert.equal(cards.length, 9);
-  assert.equal(cards[3][1], slug);
-  assert.equal(cards[4][1], posts[4].slug);
-  assert.match(html, /data-testid="text-post-count">9 entries<\/p>/);
+  assert.equal(cards.length, 10);
+  assert.equal(cards[4][1], slug);
+  assert.equal(cards[5][1], posts[5].slug);
+  assert.match(html, /data-testid="text-post-count">10 entries<\/p>/);
   assert.match(html, /class="blog-layer" aria-hidden="true">L06<\/span>/);
   assert.match(html, /class="blog-layer" aria-hidden="true">L05<\/span>/);
   assert.ok(html.includes(`href="/blog/${slug}/"`));

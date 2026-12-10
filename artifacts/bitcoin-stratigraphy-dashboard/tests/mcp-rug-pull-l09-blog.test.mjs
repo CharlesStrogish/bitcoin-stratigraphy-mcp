@@ -88,26 +88,26 @@ function checkArticle(html) {
   assert.doesNotMatch(html, /type="module"|id="root"/);
 }
 
-test("L09 renders exact SEO, BlogPosting JSON-LD, live guard schema fields, and tops the nine-entry blog index", () => {
+test("L09 renders exact SEO, BlogPosting JSON-LD, live guard schema fields, and sits below L10 in the ten-entry blog index", () => {
   assert.ok(post);
   assert.doesNotMatch(source, /hallucinat/i);
   checkArticle(renderBlogDocument(posts, post));
-  assert.equal(posts.length, 9);
-  assert.equal(posts[0].slug, slug);
+  assert.equal(posts.length, 10);
+  assert.equal(posts[1].slug, slug);
   assert.equal(
-    posts[1].slug,
+    posts[2].slug,
     "fail-closed-ai-agent-security-x402-sdks-post-quantum-agility",
   );
   const index = renderBlogDocument(posts);
   assert.match(index, /<p class="blog-kicker">.*AI AGENT SECURITY ENGINEERING<\/p>/);
-  assert.match(index, /data-testid="text-post-count">9 entries<\/p>/);
+  assert.match(index, /data-testid="text-post-count">10 entries<\/p>/);
   assert.match(index, /class="blog-layer" aria-hidden="true">L09<\/span>/);
   assert.match(index, /<time dateTime="2026-12-07">Dec 07, 2026<\/time>/i);
   const cards = [...index.matchAll(/data-testid="card-post-([^"]+)"/g)];
-  assert.equal(cards.length, 9);
-  assert.equal(cards[0][1], slug);
+  assert.equal(cards.length, 10);
+  assert.equal(cards[1][1], slug);
   assert.equal(
-    cards[1][1],
+    cards[2][1],
     "fail-closed-ai-agent-security-x402-sdks-post-quantum-agility",
   );
   const sitemap = blogSitemap(posts);

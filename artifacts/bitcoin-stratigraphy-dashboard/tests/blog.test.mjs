@@ -145,7 +145,7 @@ test("third article shares the existing index and article styling with complete 
   const post = posts.find((entry) => entry.slug === slug);
   assert.ok(post);
   assert.ok(posts.length >= 3);
-  assert.equal(posts[0].slug, "stopping-silent-mcp-tool-rug-pulls-langchain-crewai");
+  assert.equal(posts[0].slug, "stopping-rag-memory-prompt-injection-owasp-asi01-asi06");
   assert.equal(post.date, "2026-11-17");
   const html = renderBlogDocument(posts, post);
   const index = renderBlogDocument(posts);

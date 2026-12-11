@@ -23,6 +23,7 @@ import { registerSandboxRoutes } from "./routes/sandbox";
 import { loadArticle12IssuerKey } from "./lib/article12-signature";
 import { registerA2aDiscoveryRoutes } from "./routes/a2a-discovery";
 import { registerX402DiscoveryRoutes } from "./routes/x402-discovery";
+import { registerPaycheckDiscoveryRoutes } from "./routes/paycheck-discovery";
 import { registerRugPullGuardRoutes } from "./routes/rug-pull-guard";
 import { registerContextPoisoningGuardRoutes } from "./routes/context-poisoning-guard";
 import { registerPqcAttestRoutes } from "./routes/pqc-attest";
@@ -160,6 +161,7 @@ const toolIntegrityKey = loadToolIntegrityKey();
 // public read budget. It does not pass through identity or payment middleware.
 registerDailyGroundingBeaconRoutes(app, toolIntegrityKey);
 registerAgentSkillsRoutes(app, toolIntegrityKey);
+registerPaycheckDiscoveryRoutes(app);
 registerPublicCors(app, createPublicWebRateLimitMiddleware(publicRateLimiter));
 registerA2aDiscoveryRoutes(app, toolIntegrityKey);
 registerX402DiscoveryRoutes(app);

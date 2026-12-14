@@ -29,7 +29,7 @@
 
   function showButtonFeedback(button, ok) {
     if (!button || !("textContent" in button)) return;
-    button.textContent = ok ? "Copied ✓" : "Copy failed";
+    button.textContent = ok ? "Copied" : "Copy failed";
     button.classList?.toggle?.("is-copied", ok);
     if (typeof setTimeout === "function") {
       if (typeof clearTimeout === "function") clearTimeout(button._bsTimer);
@@ -102,7 +102,7 @@
     if (!button) return;
     const block = button.closest("[data-bs-code-block]");
     const codeEl = block?.querySelector("code") || block?.querySelector("pre");
-    const text = codeEl?.textContent ?? "";
+    const text = (codeEl?.textContent ?? "").trim();
     const status = block?.querySelector(".bs-code-sr-status");
     try {
       await writeClipboard(text, button);

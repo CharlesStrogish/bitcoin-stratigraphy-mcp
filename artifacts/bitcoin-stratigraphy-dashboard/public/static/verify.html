@@ -45,13 +45,18 @@ textarea:focus,input:focus{outline:none;border-color:hsl(var(--primary));box-sha
 textarea[aria-invalid=true],input[aria-invalid=true]{border-color:hsl(var(--bad))}
 .hint{margin:6px 0 0;font-size:11.5px;color:hsl(var(--mfg));line-height:1.45}
 .hint.err{color:hsl(var(--bad))}
-.actions{display:flex;gap:8px;flex-wrap:wrap;padding-top:4px}
-button{font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;height:38px;padding:0 16px;border-radius:2px;cursor:pointer;border:1px solid hsl(var(--border));background:hsl(var(--muted));color:hsl(var(--fg));transition:transform .16s ease,border-color .16s ease,background .16s ease,opacity .16s ease}
+.actions{display:flex;gap:12px;flex-wrap:wrap;align-items:stretch;padding-top:4px}
+button{font:500 12px/1.35 var(--mono);letter-spacing:.06em;text-transform:uppercase;height:auto;min-height:44px;padding:10px 14px;white-space:normal;overflow-wrap:anywhere;word-break:break-word;display:inline-flex;align-items:center;justify-content:center;text-align:center;border-radius:2px;cursor:pointer;border:1px solid hsl(var(--border));background:hsl(var(--muted));color:hsl(var(--fg));transition:transform .16s ease,border-color .16s ease,background .16s ease,opacity .16s ease}
 button:hover:not(:disabled){transform:translateY(-1px);border-color:hsl(var(--primary))}
 button:focus-visible{outline:2px solid hsl(var(--primary));outline-offset:2px}
 button:disabled{opacity:.5;cursor:not-allowed}
-button.primary{background:hsl(var(--primary));color:hsl(var(--pfg));border-color:transparent;font-weight:600;min-width:150px}
+button.primary{background:hsl(var(--primary));color:hsl(var(--pfg));border-color:transparent;font-weight:600;min-width:0}
 button.ghost{background:transparent}
+.bs-copy-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.bs-copy-head dt{margin-bottom:0}
+.bs-copy-btn{font:500 11px/1.2 var(--mono);letter-spacing:.05em;text-transform:none;height:auto;min-height:30px;padding:4px 10px;border-radius:3px;border:1px solid hsl(var(--primary)/.6);background:hsl(var(--primary)/.12);color:hsl(var(--fg));white-space:nowrap;flex:none}
+.bs-copy-btn:hover:not(:disabled),.bs-copy-btn:focus-visible{border-color:hsl(var(--primary));color:hsl(var(--primary))}
+.bs-copy-btn.is-copied{border-color:hsl(var(--ok));background:hsl(var(--ok)/.18);color:hsl(var(--ok))}
 .spacer{flex:1}
 .status{margin-top:16px;padding:12px 14px;border:1px solid hsl(var(--border));border-left-width:3px;font-size:13px;line-height:1.5;display:none}
 .status.show{display:block;animation:rise .22s ease}
@@ -105,7 +110,8 @@ footer a{color:hsl(var(--primary));text-underline-offset:3px}
 .topnav a{font:500 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--primary));text-decoration:none;text-underline-offset:3px;white-space:nowrap}
 .topnav a:hover,.topnav a:focus-visible{text-decoration:underline;outline:none}
 @media (max-width:860px){.proto .row{grid-template-columns:1fr}}
-@media (max-width:860px){.grid{grid-template-columns:1fr}.wrap{width:min(100% - 22px,100%);padding-top:18px}button{flex:1}.spacer{display:none}}
+@media (max-width:860px){.grid{grid-template-columns:1fr}.wrap{width:min(100% - 22px,100%);padding-top:18px}.spacer{display:none}}
+@media (max-width:640px){.actions{display:grid;grid-template-columns:1fr;gap:12px;align-items:stretch}.actions>button{width:100%}.spacer{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media print{.actions,.topbar,footer{display:none}body{background:#fff;color:#111}}
 </style>
@@ -144,7 +150,7 @@ footer a{color:hsl(var(--primary));text-underline-offset:3px}
    <input id="sandbox-file" type="file" accept=".json,application/json" aria-label="Load sandbox receipt JSON">
   </div>
   <div class="field"><label for="sandbox-pin">Independently pinned issuer PEM <small>optional for evaluation</small></label><textarea id="sandbox-pin" rows="3" spellcheck="false"></textarea></div>
-  <button class="primary" type="submit">Verify Sandbox Receipt</button>
+  <div class="actions"><button class="primary" type="submit">Verify Sandbox Receipt</button></div>
   <p id="sandbox-result" role="status" aria-live="polite"></p>
  </form>
 </section>
@@ -272,7 +278,7 @@ footer a{color:hsl(var(--primary));text-underline-offset:3px}
   <textarea id="waiver-json" rows="8" spellcheck="false" required></textarea>
   <label for="waiver-pem">Independently pinned Ed25519 SPKI public key</label>
   <textarea id="waiver-pem" rows="4" spellcheck="false" required></textarea>
-  <button class="primary" type="submit">Verify waiver offline</button>
+  <div class="actions" style="margin-top:12px"><button class="primary" type="submit">Verify waiver offline</button></div>
   <p id="waiver-status" role="status" aria-live="polite"></p>
   <p class="hint">This verifies signed terms and expiration using your clock. It does not independently verify the Bitcoin transaction, copyright ownership, current key revocation, or legal enforceability. Never trust a key supplied only by the certificate.</p>
  </form>
@@ -1042,5 +1048,93 @@ document.getElementById("waiver-form").addEventListener("submit", async event =>
 })();
 </script>
 <!-- PQC_HYBRID_VERIFIER_SCRIPTS_END -->
+<script>
+(() => {
+  "use strict";
+  function fallbackCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.setAttribute("aria-hidden", "true");
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    ta.style.top = "0";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  async function copyText(text) {
+    const payload = String(text || "").trim();
+    if (!payload || payload === "—") return false;
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      try {
+        await navigator.clipboard.writeText(payload);
+        return true;
+      } catch {
+        return fallbackCopy(payload);
+      }
+    }
+    return fallbackCopy(payload);
+  }
+  function attachCopyButton(targetEl, labelText) {
+    if (!targetEl || targetEl.dataset.bsCopyBound === "1") return;
+    const row = targetEl.parentElement;
+    if (!row) return;
+    const dt = row.querySelector("dt");
+    if (!dt) return;
+    targetEl.dataset.bsCopyBound = "1";
+    const head = document.createElement("div");
+    head.className = "bs-copy-head";
+    row.insertBefore(head, dt);
+    head.appendChild(dt);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "bs-copy-btn";
+    btn.setAttribute("data-bs-copy-target", targetEl.id);
+    btn.setAttribute("aria-label", "Copy " + labelText + " to clipboard");
+    btn.setAttribute("aria-live", "polite");
+    btn.textContent = "Copy";
+    const syncDisabled = () => {
+      const val = (targetEl.textContent || "").trim();
+      btn.disabled = !val || val === "—";
+    };
+    syncDisabled();
+    if (typeof MutationObserver === "function") {
+      new MutationObserver(syncDisabled).observe(targetEl, {
+        childList: true,
+        characterData: true,
+        subtree: true,
+      });
+    }
+    btn.addEventListener("click", async () => {
+      const val = (targetEl.textContent || "").trim();
+      if (!val || val === "—") return;
+      const ok = await copyText(val);
+      btn.textContent = ok ? "Copied" : "Copy failed";
+      btn.classList.toggle("is-copied", ok);
+      clearTimeout(btn._t);
+      btn._t = setTimeout(() => {
+        btn.textContent = "Copy";
+        btn.classList.remove("is-copied");
+      }, 2000);
+    });
+    head.appendChild(btn);
+  }
+  [
+    ["o-key", "Issuer key ID"],
+    ["o-agent", "Agent pubkey"],
+    ["o-root", "Merkle root"],
+    ["o-escrow", "Escrow ID"],
+    ["proto-o-key", "Protocol Key ID"],
+    ["proto-o-msg", "Signed statement"],
+    ["pqc-out-sha", "Artifact SHA-256"],
+  ].forEach(([id, label]) => attachCopyButton(document.getElementById(id), label));
+})();
+</script>
 </body>
 </html>

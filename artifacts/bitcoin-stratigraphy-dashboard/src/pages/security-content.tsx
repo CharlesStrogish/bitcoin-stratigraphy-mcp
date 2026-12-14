@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Charles R. Strogish. Licensed under AGPLv3 (Commercial Licenses Available).
 import React from "react";
+import { CopyValueBox } from "../components/code-block";
 import auditArtifact from "../lib/security-audit-artifact.json";
 import SecurityVerificationLedger, { RegressionArtifactReference } from "./security-verification-ledger";
 
@@ -188,10 +189,16 @@ export default function SecurityContent({ base = "/" }: { base?: string }) {
                       {auditArtifact.filename}
                     </a>
                   </p>
-                  <p>
-                    <strong>Artifact SHA-256:</strong>
-                    <code data-testid="text-audit-sha256">{auditArtifact.sha256}</code>
-                  </p>
+                  <div>
+                    <p><strong>Artifact SHA-256:</strong></p>
+                    <CopyValueBox
+                      value={auditArtifact.sha256}
+                      badgeLabel="SHA-256"
+                      ariaLabel="Copy historical audit artifact SHA-256 to clipboard"
+                      codeTestId="text-audit-sha256"
+                      copyTestId="button-copy-audit-sha256"
+                    />
+                  </div>
                 </div>
               </section>
 

@@ -31,7 +31,7 @@ function renderCodeBlock(content: string, rawInfo = ""): string {
     `<span class="bs-code-lang">${markdown.utils.escapeHtml(badge)}</span>` +
     `<div class="bs-code-actions">` +
     `<button type="button" class="bs-code-btn bs-code-wrap-btn" data-bs-wrap aria-pressed="false" aria-label="Toggle line wrapping">Wrap</button>` +
-    `<button type="button" class="bs-code-btn bs-code-copy-btn" data-bs-copy aria-label="Copy code block">Copy</button>` +
+    `<button type="button" class="bs-code-btn bs-code-copy-btn" data-bs-copy aria-label="Copy code to clipboard" aria-live="polite">Copy</button>` +
     `</div>` +
     `</div>` +
     `<pre><code${langAttr}>${markdown.utils.escapeHtml(content)}</code></pre>` +

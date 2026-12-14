@@ -77,10 +77,10 @@
       if (!block) return;
       var codeEl = block.querySelector("code") || block.querySelector("pre");
       if (!codeEl) return;
-      var rawText = codeEl.textContent || "";
+      var rawText = (codeEl.textContent || "").trim();
       var statusEl = block.querySelector(".bs-code-sr-status");
       copyRaw(rawText).then(function (ok) {
-        copyBtn.textContent = ok ? "Copied ✓" : "Copy failed";
+        copyBtn.textContent = ok ? "Copied" : "Copy failed";
         copyBtn.classList.toggle("is-copied", ok);
         if (statusEl) {
           statusEl.textContent = ok

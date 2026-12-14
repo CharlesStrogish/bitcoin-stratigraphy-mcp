@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CodeBlock } from "@/components/code-block";
+import { CodeBlock, CopyButton, fallbackCopy } from "@/components/code-block";
 import {
   useMintSandboxNotaryReceipt,
   type SandboxNotaryResult,
@@ -264,11 +264,21 @@ export default function SandboxPage() {
   async function onCopy() {
     if (!result) return;
     try {
-      if (!navigator.clipboard?.writeText)
-        throw new Error("Clipboard access is unavailable in this browser.");
-      await navigator.clipboard.writeText(bundleText);
-      setCopyState({ kind: "ok", text: "Receipt JSON copied to clipboard." });
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(bundleText);
+        setCopyState({ kind: "ok", text: "Receipt JSON copied to clipboard." });
+        return;
+      }
+      if (fallbackCopy(bundleText)) {
+        setCopyState({ kind: "ok", text: "Receipt JSON copied to clipboard." });
+        return;
+      }
+      throw new Error("Clipboard access is unavailable in this browser.");
     } catch (err) {
+      if (fallbackCopy(bundleText)) {
+        setCopyState({ kind: "ok", text: "Receipt JSON copied to clipboard." });
+        return;
+      }
       setCopyState({
         kind: "fail",
         text: `Copy failed: ${err instanceof Error ? err.message : String(err)} Use Download instead.`,
@@ -472,13 +482,27 @@ export default function SandboxPage() {
 
               <dl className="sbx-facts">
                 <div>
-                  <dt>payload_sha256</dt>
+                  <div className="bs-code-header" style={{ padding: "4px 8px", borderRadius: "4px", marginBottom: "4px" }}>
+                    <dt style={{ margin: 0 }}>payload_sha256</dt>
+                    <CopyButton
+                      text={result.payload_sha256}
+                      ariaLabel="Copy payload SHA-256 to clipboard"
+                      testId="button-sandbox-copy-sha256"
+                    />
+                  </div>
                   <dd data-testid="text-sandbox-sha256">
                     {result.payload_sha256}
                   </dd>
                 </div>
                 <div>
-                  <dt>key_id</dt>
+                  <div className="bs-code-header" style={{ padding: "4px 8px", borderRadius: "4px", marginBottom: "4px" }}>
+                    <dt style={{ margin: 0 }}>key_id</dt>
+                    <CopyButton
+                      text={result.verification.key_id}
+                      ariaLabel="Copy key ID to clipboard"
+                      testId="button-sandbox-copy-key-id"
+                    />
+                  </div>
                   <dd>{result.verification.key_id}</dd>
                 </div>
                 <div>

@@ -4,6 +4,29 @@ import { Check, Copy } from "lucide-react";
 
 type CopyStatus = "idle" | "copying" | "copied" | "error";
 
+function fallbackCopy(text: string): boolean {
+  if (typeof document === "undefined") return false;
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.setAttribute("aria-hidden", "true");
+  ta.style.position = "fixed";
+  ta.style.left = "-9999px";
+  ta.style.top = "0";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  let ok = false;
+  try {
+    ok = document.execCommand("copy");
+  } catch {
+    ok = false;
+  }
+  document.body.removeChild(ta);
+  return ok;
+}
+
 export function CopyTextButton({
   text,
   label,
@@ -39,16 +62,26 @@ export function CopyTextButton({
     const current = ++request.current;
     window.clearTimeout(timer.current);
     setStatus("copying");
+    const payload = text.trim();
+    let ok = false;
     try {
-      if (!navigator.clipboard) throw new Error("Clipboard API unavailable");
-      await navigator.clipboard.writeText(text);
-      if (request.current !== current) return;
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(payload);
+        ok = true;
+      } else {
+        ok = fallbackCopy(payload);
+      }
+    } catch {
+      ok = fallbackCopy(payload);
+    }
+    if (request.current !== current) return;
+    if (ok) {
       setStatus("copied");
       timer.current = window.setTimeout(() => {
         if (request.current === current) setStatus("idle");
       }, 2000);
-    } catch {
-      if (request.current === current) setStatus("error");
+    } else {
+      setStatus("error");
     }
   };
 

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy, TriangleAlert } from "lucide-react";
+import { copyToClipboard } from "./code-block";
 import "./sdk-showcase.css";
 
 const LANGCHAIN = [
@@ -47,14 +48,9 @@ function CodePanel({ id, label, lines }: { id: string; label: string; lines: str
 
   async function copy() {
     window.clearTimeout(timer.current);
-    try {
-      if (!navigator.clipboard?.writeText) throw new Error("unavailable");
-      await navigator.clipboard.writeText(lines.join("\n") + "\n");
-      setState("copied");
-    } catch {
-      setState("error");
-    }
-    timer.current = window.setTimeout(() => setState("idle"), 2400);
+    const ok = await copyToClipboard(lines.join("\n"));
+    setState(ok ? "copied" : "error");
+    timer.current = window.setTimeout(() => setState("idle"), 2000);
   }
 
   const status =

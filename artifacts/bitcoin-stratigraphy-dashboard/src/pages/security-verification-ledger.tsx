@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Charles R. Strogish. Licensed under AGPLv3 (Commercial Licenses Available).
 import React from "react";
+import { CopyValueBox } from "../components/code-block";
 import snapshot from "../lib/security-regression-artifact.json";
 
 const SURFACES = [
@@ -47,15 +48,27 @@ export function RegressionArtifactReference({
         </a>
       </p>
       {!companion ? (
-        <p>
-          <strong>Verified Baseline Commit SHA:</strong>
-          <code data-testid="text-regression-baseline">{snapshot.baselineCommit}</code>
-        </p>
+        <div>
+          <p><strong>Verified Baseline Commit SHA:</strong></p>
+          <CopyValueBox
+            value={snapshot.baselineCommit}
+            badgeLabel="COMMIT SHA"
+            ariaLabel="Copy baseline commit SHA to clipboard"
+            codeTestId="text-regression-baseline"
+            copyTestId="button-copy-regression-baseline"
+          />
+        </div>
       ) : null}
-      <p>
-        <strong>Artifact SHA-256:</strong>
-        <code data-regression-sha256={snapshot.sha256}>{snapshot.sha256}</code>
-      </p>
+      <div>
+        <p><strong>Artifact SHA-256:</strong></p>
+        <CopyValueBox
+          value={snapshot.sha256}
+          badgeLabel="SHA-256"
+          ariaLabel="Copy regression artifact SHA-256 to clipboard"
+          dataRegressionSha256={snapshot.sha256}
+          copyTestId={companion ? "button-copy-regression-companion-sha256" : "button-copy-regression-sha256"}
+        />
+      </div>
     </div>
   );
 }

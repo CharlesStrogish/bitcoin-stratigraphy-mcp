@@ -142,3 +142,35 @@
     word-break: normal;
   }
 }
+
+/* Standalone SHA-256 / public key / commit SHA copy box */
+.bs-hash-box {
+  margin: 0.5rem 0 0;
+  max-width: 100%;
+  overflow: hidden;
+  background: #0d121c;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-left: 3px solid rgba(247, 147, 26, 0.85);
+  border-radius: 6px;
+}
+
+.bs-hash-body {
+  padding: 10px 14px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.bs-hash-body code {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #e8e2d5;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  user-select: text;
+}

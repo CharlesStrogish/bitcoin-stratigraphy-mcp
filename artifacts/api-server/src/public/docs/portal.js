@@ -1213,8 +1213,8 @@
         if (!cb) return;
         var codeEl = cb.querySelector("code") || cb.querySelector("pre");
         if (!codeEl) return;
-        copyText(codeEl.textContent || "", copyBtn, "Code copied");
-        copyBtn.textContent = "Copied ✓";
+        copyText((codeEl.textContent || "").trim(), copyBtn, "Code copied");
+        copyBtn.textContent = "Copied";
         copyBtn.classList.add("is-copied");
         var status = cb.querySelector(".bs-code-sr-status");
         if (status) status.textContent = "Code copied to clipboard.";

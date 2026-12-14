@@ -162,7 +162,10 @@ test("x402 discovery tracks configured network and per-route prices, and never i
 test("signed card mirrors advertise only real interfaces, four live SDKs and truthful guard skills", async (t) => {
   const { api } = await fixture(t);
   const card = await (await fetch(api + "/.well-known/agent-card.json")).json();
-  assert.equal(card.name, "Bitcoin Stratigraphy Data Engine");
+  assert.equal(
+    card.name,
+    "Bitcoin Stratigraphy — Fail-Closed AI Agent Security & Post-Quantum Verification",
+  );
   assert.equal(card.url, canonical);
   assert.deepEqual(card.supportedInterfaces.map(({ url }) => url), [canonical + "/mcp", canonical + "/openapi.json"]);
   for (const flag of ["streaming", "pushNotifications", "stateTransitionHistory"])

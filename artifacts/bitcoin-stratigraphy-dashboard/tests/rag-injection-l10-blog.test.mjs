@@ -67,11 +67,11 @@ test("L10 renders exact SEO, BlogPosting JSON-LD, zero banned wording, and tops 
   }
 
   // Index ordering & sitemap
-  assert.equal(posts.length, 10);
-  assert.equal(posts[0].slug, slug);
-  assert.equal(posts[1].slug, "stopping-silent-mcp-tool-rug-pulls-langchain-crewai");
+  assert.equal(posts.length, 11);
+  assert.equal(posts[1].slug, slug);
+  assert.equal(posts[2].slug, "stopping-silent-mcp-tool-rug-pulls-langchain-crewai");
   const index = renderBlogDocument(posts);
-  assert.match(index, /data-testid="text-post-count">10 entries<\/p>/);
+  assert.match(index, /data-testid="text-post-count">11 entries<\/p>/);
   assert.match(index, /class="blog-layer" aria-hidden="true">L10<\/span>/);
   const sitemap = blogSitemap(posts);
   assert.equal(sitemap.split(`<loc>${canonical}</loc>`).length - 1, 1);

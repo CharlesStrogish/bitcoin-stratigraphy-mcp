@@ -37,7 +37,7 @@ test("landing copy and crawler metadata expose the three registry architecture p
   const software = schema["@graph"].find(node => node["@type"] === "SoftwareApplication");
   assert.equal(
     html.match(/<meta name="description" content="([^"]+)"/)[1],
-    "Fail-closed AI agent security, L402/x402 guards ($0.005 Base USDC), and 4 live PyPI/npm SDKs stopping OWASP 2026 prompt injection and MCP tool rug pulls.",
+    "Fail-closed AI agent security &amp; NIST FIPS 205 (SLH-DSA-SHA2-128s) receipts: 20 MCP tools, 4/4 Base x402 guards ($0.005–$0.015), pure SHA-256, zero API keys.",
   );
   for (const tag of ["og:description", "twitter:description"]) {
     const content = html.match(new RegExp(`<meta (?:name|property)="${tag}" content="([^"]+)"`))[1];

@@ -58,9 +58,10 @@ test("GET /.well-known/paycheck.json matches exact HTTP 402 payTo quote from /ap
   assert.equal(paycheckRes.headers.get("access-control-allow-origin"), "*");
 
   const body = await paycheckRes.json();
-  assert.deepEqual(Object.keys(body), ["payTo"]);
+  assert.deepEqual(Object.keys(body), ["payTo", "endpoints"]);
   assert.ok(Array.isArray(body.payTo) && body.payTo.length === 1);
   assert.match(body.payTo[0], /^0x[a-fA-F0-9]{40}$/);
+  assert.ok(Array.isArray(body.endpoints) && body.endpoints.length === 4);
 
   // Compare against live HTTP 402 quote from POST /api/v1/guard/context/verify
   const quoteRes = await fetch(`${base}/api/v1/guard/context/verify`, {
@@ -98,7 +99,8 @@ test("GET /.well-known/paycheck.json trims whitespace and fails closed with HTTP
   );
   assert.equal(okRes.status, 200);
   const okBody = await okRes.json();
-  assert.deepEqual(okBody, { payTo: [TEST_PAY_TO] });
+  assert.deepEqual(okBody.payTo, [TEST_PAY_TO]);
+  assert.equal(okBody.endpoints.length, 4);
 
   // Unset or malformed fails closed with 503
   for (const badEnv of [

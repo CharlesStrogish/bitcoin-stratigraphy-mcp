@@ -53,11 +53,18 @@ async function serve(t: TestContext) {
 
 test("A2A v1.0 card makes only honest MCP interface and capability claims", () => {
   const { agentCard: card, jwks } = buildA2aDiscovery(key);
-  assert.equal(card.name, "Bitcoin Stratigraphy Data Engine");
+  assert.equal(
+    card.name,
+    "Bitcoin Stratigraphy — Fail-Closed AI Agent Security & Post-Quantum Verification",
+  );
   assert.equal(
     card.description,
-    "Fail-closed AI agent security guards, a 19-tool MCP platform, and a cryptographic Bitcoin grounding engine. Interfaces are MCP and documented REST, not an A2A task messaging service.",
+    "Fail-closed AI agent security and stateless NIST FIPS 205 (SLH-DSA-SHA2-128s) post-quantum verification across 20 live MCP tools and 4 settlement-verified Base USDC x402 guard endpoints ($0.005–$0.015, zero human permission, zero API keys, OWASP ASI01/ASI04/ASI06). Interfaces are MCP and documented REST, not an A2A task messaging service.",
   );
+  assert.equal(card.sampleInvocationUrl, canonicalUrl("/api/v1/guard/context/verify"));
+  assert.equal(card.humanPermissionRequired, false);
+  assert.equal(card.kycRequired, false);
+  assert.equal(card.selfServeX402, true);
   assert.equal(card.version, RELEASE_VERSION);
   assert.match(
     card.version,
@@ -81,12 +88,20 @@ test("A2A v1.0 card makes only honest MCP interface and capability claims", () =
       protocolVersion: "3.1.0",
     },
   ]);
-  assert.deepEqual(card.capabilities, {
-    streaming: false,
-    pushNotifications: false,
-    stateTransitionHistory: false,
-    extendedAgentCard: false,
-  });
+  assert.equal(card.capabilities.streaming, false);
+  assert.equal(card.capabilities.pushNotifications, false);
+  assert.equal(card.capabilities.stateTransitionHistory, false);
+  assert.equal(card.capabilities.extendedAgentCard, false);
+  assert.equal(card.capabilities.extensions.length, 1);
+  assert.equal(
+    card.capabilities.extensions[0]!.uri,
+    "https://github.com/google-agentic-commerce/a2a-x402/blob/main/spec/v0.1",
+  );
+  assert.equal(card.capabilities.extensions[0]!.params.extension, "a2a-x402");
+  assert.equal(
+    card.capabilities.extensions[0]!.params.payTo,
+    "0x50eb4c189b24fdcd9fe9aed1aaef205e047d79db",
+  );
   assert.deepEqual(card.defaultInputModes, ["application/json"]);
   assert.deepEqual(card.defaultOutputModes, ["application/json"]);
   assert.equal(card.securitySchemes.l402.httpAuthSecurityScheme.scheme, "L402");

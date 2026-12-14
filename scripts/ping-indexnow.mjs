@@ -15,7 +15,9 @@ const ENDPOINT = "https://api.indexnow.org/indexnow";
 const DEFAULT_URLS = [
   `https://${HOST}/`,
   `https://${HOST}/blog/`,
-  `https://${HOST}/blog/stopping-rag-memory-prompt-injection-owasp-asi01-asi06/`,
+  `https://${HOST}/blog/post-quantum-ai-agent-receipts-fips-205-shrincs-x402/`,
+  `https://${HOST}/security`,
+  `https://${HOST}/docs`,
   `https://${HOST}/static/verify.html`,
 ];
 

@@ -92,15 +92,31 @@ function Header() {
             Fail-closed AI agent security, cryptographic notary hub, and L402/x402 data engine — Architected by Charles R. Strogish. Stop OWASP 2026 prompt injection, RAG context poisoning, and silent MCP tool rug pulls with 4 live PyPI/npm SDKs, $0.005 Base USDC x402 guards, and tamper-evident RFC 6962 flight recorders built with SHA-256 cryptographic agility to support EU AI Act Article 12 technical record-keeping.
           </h2>
           <TrustBadges extra={
-            <a
-              className="trust-listing-chip"
-              href="https://payapi.market/provider/bitcoin-stratigraphy"
-              target="_blank"
-              rel="noopener noreferrer"
-              data-testid="link-payapi-market"
-            >
-              PayAPI Market · 4/4 x402 Settlement-Verified
-            </a>
+            <>
+              <a
+                className="trust-listing-chip"
+                href="https://payapi.market/provider/bitcoin-stratigraphy"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="link-payapi-market"
+              >
+                PayAPI Market · 4/4 x402 Settlement-Verified
+              </a>
+              <a
+                className="trust-listing-chip"
+                href={`${import.meta.env.BASE_URL}static/verify.html#pqc-verifier`}
+                data-testid="link-pqc-verifier"
+              >
+                FIPS 205 PQC Verifier
+              </a>
+              <a
+                className="trust-listing-chip"
+                href={`${import.meta.env.BASE_URL}security#threat-model`}
+                data-testid="link-threat-model"
+              >
+                Public Threat Model
+              </a>
+            </>
           } />
         </div>
         <div className="header-actions homepage-actions">

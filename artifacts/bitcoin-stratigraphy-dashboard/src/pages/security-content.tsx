@@ -15,6 +15,7 @@ const NAV: [string, string, string][] = [
 const SECTIONS = [
   ["live-verification-surfaces", "01", "Live Verification Surfaces"],
   ["current-regression-snapshot", "02", "Current Regression Snapshot"],
+  ["threat-model", "03", "Public Threat Model"],
   ["executive-summary", "A", "Executive Summary"],
   ["audit-results", "B", "Audit Results: Zero Vulnerabilities"],
   ["fiduciary-armor", "1", "Fiduciary Armor"],
@@ -81,6 +82,43 @@ export default function SecurityContent({ base = "/" }: { base?: string }) {
 
             <article className="mf-article">
               <SecurityVerificationLedger base={BASE} />
+              <section id="threat-model" className="sec-first">
+                <h2>Public Threat Model &amp; Cryptographic Boundaries</h2>
+                <div className="sec-block">
+                  <h3>What Fail-Closed Math Guarantees (In Scope)</h3>
+                  <ul>
+                    <li>
+                      Client-side fail-closed boot enforcement against an independently pinned Ed25519 SPKI key: any silent mutation to the <code>2100 bps</code> (21%) Programmatic Agent Yield floor (<code>covenant.json</code>) or MCP tool definitions (<code>integrity.json</code>) aborts execution before funds move.
+                    </li>
+                    <li>
+                      Zero custody / zero-echo privacy: canonical RFC 8785 hashing occurs locally on the caller's machine; raw customer payloads are never retained.
+                    </li>
+                    <li>
+                      Stateless post-quantum non-repudiation: dual Ed25519 + pure SHA-256 NIST FIPS 205 (<code>SLH-DSA-SHA2-128s</code>) receipts verify 100% offline via <code>RFC 9964 JWKS</code> and <a href={`${BASE}static/verify.html#pqc-verifier`}><code>/static/verify.html#pqc-verifier</code></a>, even if <code>bitcoinstratigraphy.com</code> is unreachable.
+                    </li>
+                    <li>
+                      Deterministic runtime guardrails targeting OWASP Agentic 2026 ASI01 (Goal Hijack), ASI04 / MCP03 (MCP Supply-Chain Tool Rug Pulls), and ASI06 (RAG/Memory Prompt Injection).
+                    </li>
+                  </ul>
+                </div>
+                <div className="sec-block">
+                  <h3>Explicit Out-of-Scope Boundaries (Not Claimed)</h3>
+                  <ul>
+                    <li>
+                      Compromise of the caller's host OS, container runtime, or hot-wallet private keys exposed to an LLM context.
+                    </li>
+                    <li>
+                      Callers who skip independent Ed25519 key pinning and blindly trust unpinned network discovery (<code>jwks.json</code> alone is discovery, not independent issuer trust).
+                    </li>
+                    <li>
+                      Probabilistic LLM reasoning quality, downstream third-party server uptime, or autonomous spend policies not enforced by the caller's wallet controller.
+                    </li>
+                    <li>
+                      Sandbox evaluation receipts (<a href={`${BASE}sandbox`}><code>/sandbox</code></a>), which are explicitly non-Bitcoin-anchored evaluation artifacts.
+                    </li>
+                  </ul>
+                </div>
+              </section>
               <section id="executive-summary" className="sec-first">
                 <h2>Executive Summary</h2>
                 <p>

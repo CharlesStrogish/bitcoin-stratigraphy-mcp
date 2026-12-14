@@ -51,8 +51,8 @@ test("all six core routes render exact AI agent security metadata before JavaScr
   }));
   const base = `http://127.0.0.1:${server.address().port}`;
   for (const [route, canonicalPath, title, description] of [
-    ["/", "/", "Bitcoin Stratigraphy | Fail-Closed AI Agent Security & MCP Server",
-      "Fail-closed AI agent security, L402/x402 guards ($0.005 Base USDC), and 4 live PyPI/npm SDKs stopping OWASP 2026 prompt injection and MCP tool rug pulls."],
+    ["/", "/", "Bitcoin Stratigraphy | Fail-Closed AI Agent Security & Live NIST FIPS 205 Post-Quantum Receipts",
+      "Fail-closed AI agent security & NIST FIPS 205 (SLH-DSA-SHA2-128s) receipts: 20 MCP tools, 4/4 Base x402 guards ($0.005–$0.015), pure SHA-256, zero API keys."],
     ["/docs", "/docs", "AI Agent Security Docs: SDKs, MCP & x402 | Bitcoin Stratigraphy",
       "Developer docs for 4 live fail-closed Python/TypeScript SDKs, 20 MCP tools, and settlement-verified Base USDC x402 prompt-injection and anti-rug-pull guards."],
     ["/cookbooks", "/cookbooks", "AI Agent Security Cookbooks & SDK Guides | Bitcoin Stratigraphy",
@@ -108,10 +108,10 @@ test("dashboard metadata preserves enterprise branding, attribution and batch-pr
   assert.equal((html.match(/<title>/g) ?? []).length, 1);
   assert.match(
     html,
-    /<title>Bitcoin Stratigraphy \| Fail-Closed AI Agent Security &amp; MCP Server<\/title>/,
+    /<title>Bitcoin Stratigraphy \| Fail-Closed AI Agent Security &amp; Live NIST FIPS 205 Post-Quantum Receipts<\/title>/,
   );
   for (const key of ["og:title", "twitter:title"]) {
-    assert.equal(meta(html, key), "Bitcoin Stratigraphy | Fail-Closed AI Agent Security & MCP Server");
+    assert.equal(meta(html, key), "Bitcoin Stratigraphy | Fail-Closed AI Agent Security & Live NIST FIPS 205 Post-Quantum Receipts");
   }
   assert.equal(meta(html, "robots"), "index, follow");
   const verificationTags = [
@@ -124,12 +124,12 @@ test("dashboard metadata preserves enterprise branding, attribution and batch-pr
   ]);
   assert.equal(
     meta(html, "description"),
-    "Fail-closed AI agent security, L402/x402 guards ($0.005 Base USDC), and 4 live PyPI/npm SDKs stopping OWASP 2026 prompt injection and MCP tool rug pulls.",
+    "Fail-closed AI agent security & NIST FIPS 205 (SLH-DSA-SHA2-128s) receipts: 20 MCP tools, 4/4 Base x402 guards ($0.005–$0.015), pure SHA-256, zero API keys.",
   );
   for (const key of ["og:description", "twitter:description"]) {
     assert.equal(
       meta(html, key),
-      "Fail-closed AI agent security, L402/x402 guards ($0.005 Base USDC), and 4 live PyPI/npm SDKs stopping OWASP 2026 prompt injection and MCP tool rug pulls.",
+      "Fail-closed AI agent security & NIST FIPS 205 (SLH-DSA-SHA2-128s) receipts: 20 MCP tools, 4/4 Base x402 guards ($0.005–$0.015), pure SHA-256, zero API keys.",
       key,
     );
   }
@@ -264,7 +264,7 @@ test("crawler rules and sitemap include developer pages and MCP discovery", asyn
     "../artifacts/bitcoin-stratigraphy-dashboard/blog/content.ts", import.meta.url,
   );
   const posts = readBlogPosts();
-  assert.equal(posts.length, 10);
+  assert.equal(posts.length, 11);
   for (const route of ["/", "/docs", "/cookbooks", "/blog/", "/grounding",
     ...posts.map((post) => `/blog/${post.slug}/`)]) {
     assert.equal(builtSitemap.split(`<loc>${origin}${route}</loc>`).length - 1, 1, route);

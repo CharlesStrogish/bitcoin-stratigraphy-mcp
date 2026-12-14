@@ -53,13 +53,17 @@ export function buildA2aDiscovery(privateKey: KeyObject) {
     ],
   };
   const unsignedCard = {
-    name: "Bitcoin Stratigraphy Data Engine",
+    name: "Bitcoin Stratigraphy — Fail-Closed AI Agent Security & Post-Quantum Verification",
     description:
-      "Fail-closed AI agent security guards, a 19-tool MCP platform, and a cryptographic Bitcoin grounding engine. Interfaces are MCP and documented REST, not an A2A task messaging service.",
+      "Fail-closed AI agent security and stateless NIST FIPS 205 (SLH-DSA-SHA2-128s) post-quantum verification across 20 live MCP tools and 4 settlement-verified Base USDC x402 guard endpoints ($0.005–$0.015, zero human permission, zero API keys, OWASP ASI01/ASI04/ASI06). Interfaces are MCP and documented REST, not an A2A task messaging service.",
     url: CANONICAL_ORIGIN,
+    sampleInvocationUrl: canonicalUrl("/api/v1/guard/context/verify"),
     version: MCP_SERVER_INFO.version,
     provider: { organization: "Bitcoin Stratigraphy", url: CANONICAL_ORIGIN },
     documentationUrl: canonicalUrl("/docs"),
+    humanPermissionRequired: false,
+    kycRequired: false,
+    selfServeX402: true,
     supportedInterfaces: [
       {
         url: canonicalUrl("/mcp"),
@@ -78,6 +82,26 @@ export function buildA2aDiscovery(privateKey: KeyObject) {
       pushNotifications: false,
       stateTransitionHistory: false,
       extendedAgentCard: false,
+      extensions: [
+        {
+          uri: "https://github.com/google-agentic-commerce/a2a-x402/blob/main/spec/v0.1",
+          description:
+            "Permissionless Base USDC HTTP 402 (x402) settlement across 4 guard endpoints ($0.005–$0.015).",
+          required: false,
+          params: {
+            extension: "a2a-x402",
+            network: "base",
+            caip2: "eip155:8453",
+            asset: "USDC",
+            payTo: "0x50eb4c189b24fdcd9fe9aed1aaef205e047d79db",
+            startingPrice: "$0.005",
+            prices: {
+              guardVerifyPin: "0.005 USDC",
+              pqcAttest: "0.015 USDC",
+            },
+          },
+        },
+      ],
     },
     defaultInputModes: ["application/json"],
     defaultOutputModes: ["application/json"],
@@ -104,8 +128,14 @@ export function buildA2aDiscovery(privateKey: KeyObject) {
       },
     },
     links: {
-      x402: canonicalUrl("/.well-known/x402"),
+      covenant: canonicalUrl("/.well-known/covenant.json"),
+      integrity: canonicalUrl("/.well-known/integrity.json"),
       jwks: canonicalUrl("/.well-known/jwks.json"),
+      jwksPqc: canonicalUrl("/.well-known/jwks-pqc.json"),
+      x402: canonicalUrl("/.well-known/x402.json"),
+      paycheck: canonicalUrl("/.well-known/paycheck.json"),
+      threatModel: canonicalUrl("/security#threat-model"),
+      pqcVerifier: canonicalUrl("/static/verify.html#pqc-verifier"),
       llms: canonicalUrl("/llms.txt"),
       llmsFull: canonicalUrl("/llms-full.txt"),
     },

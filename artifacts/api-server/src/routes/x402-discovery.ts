@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Charles R. Strogish. All Rights Reserved.
 // Dual-licensed under AGPLv3 and Commercial terms.
 import type { Express } from "express";
+import { gatewayTelemetry } from "../lib/gateway-telemetry";
 import { buildX402DomainDiscovery, X402_DISCOVERY_PATHS } from "../lib/x402-domain-discovery";
 
 export function registerX402DiscoveryRoutes(
@@ -16,6 +17,9 @@ export function registerX402DiscoveryRoutes(
   // A misconfiguration must never become an unhandled rejection or an HTML fallback.
   void document.catch(() => {});
   app.get([...X402_DISCOVERY_PATHS], async (_req, res) => {
+    res.once("finish", () => {
+      gatewayTelemetry.recordResponseStatus("/.well-known/x402.json", res.statusCode);
+    });
     res.set({
       "Content-Type": "application/json; charset=utf-8",
       "Access-Control-Allow-Origin": "*",

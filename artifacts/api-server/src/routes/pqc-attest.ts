@@ -19,6 +19,8 @@ import {
   createPqcSigningLimiter,
   type PqcEnvironment,
 } from "../lib/pqc-slh-dsa";
+import { createGatewayTelemetryMiddleware } from "../lib/gateway-telemetry";
+import { createGuardIdempotencyMiddleware } from "../lib/guard-idempotency";
 import { createPqcAttestPaymentMiddleware } from "../lib/x402-guard";
 import {
   createHttpRateLimitMiddleware,
@@ -143,8 +145,13 @@ export function registerPqcAttestRoutes(
   };
 
   const payment = createPqcAttestPaymentMiddleware(paymentEnvironment);
+  const idempotency = createGuardIdempotencyMiddleware(
+    "/api/v1/guard/pqc/attest",
+    { verdictHeaderName: "X-Stratigraphy-Pqc-Verdict" },
+  );
+  const telemetry = createGatewayTelemetryMiddleware("/api/v1/guard/pqc/attest");
 
-  router.post("/attest", ensureKeysReady, payment, async (req, res, next): Promise<void> => {
+  router.post("/attest", telemetry, ensureKeysReady, idempotency, payment, async (req, res, next): Promise<void> => {
     try {
       if (!req.is("application/json")) {
         throw new PqcAttestInputError("Expected application/json");

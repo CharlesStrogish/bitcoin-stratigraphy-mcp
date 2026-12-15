@@ -44,6 +44,11 @@ export function registerPublicCors(
         "X-L402-Cost-Sats",
         "X-L402-Minimum-Cost-Sats",
         "X-L402-Subscription-Tiers",
+        "PAYMENT-REQUIRED",
+        "PAYMENT-RESPONSE",
+        "X-PAYMENT-RESPONSE",
+        "Idempotency-Key",
+        "Idempotency-Replayed",
       ].join(", "),
     });
     // Apply only to the new static discovery documents, including preflights.

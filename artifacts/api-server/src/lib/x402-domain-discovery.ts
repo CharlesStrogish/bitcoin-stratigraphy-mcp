@@ -32,8 +32,24 @@ export async function buildX402DomainDiscovery(
     const [method, path] = route.split(" ");
     const { asset, amount } = await scheme.parsePrice(value.accepts.price, value.accepts.network);
     const bazaar = value.extensions.bazaar as {
-      info: { input: { body: unknown } };
+      info: {
+        input: { type?: string; method?: string; bodyType?: string; body: unknown };
+        output?: { type?: string; example?: Record<string, unknown> };
+      };
+      schema?: {
+        $schema?: string;
+        properties?: {
+          input?: { properties?: { body?: { required?: string[]; properties?: Record<string, unknown> } } };
+        };
+      };
     };
+    const bodySchema = bazaar.schema?.properties?.input?.properties?.body;
+    const compactBodyProps = Object.fromEntries(
+      Object.entries(bodySchema?.properties ?? {}).map(([key, prop]) => {
+        const p = prop as Record<string, unknown>;
+        return [key, { type: p.type ?? "object" }];
+      }),
+    );
     return {
       url: canonicalUrl(prefix + path), method,
       description: value.description,
@@ -42,6 +58,51 @@ export async function buildX402DomainDiscovery(
         network: value.accepts.network, asset, amount,
       }],
       example: bazaar.info.input.body,
+      extensions: {
+        bazaar: {
+          info: {
+            input: {
+              type: bazaar.info.input.type ?? "http",
+              method: bazaar.info.input.method ?? method,
+              bodyType: bazaar.info.input.bodyType ?? "json",
+              body: bazaar.info.input.body,
+            },
+            output: {
+              type: bazaar.info.output?.type ?? "json",
+              example: { ok: true },
+            },
+          },
+          schema: {
+            $schema: "https://json-schema.org/draft/2020-12/schema",
+            type: "object",
+            properties: {
+              input: {
+                type: "object",
+                properties: {
+                  type: { type: "string", const: "http" },
+                  method: { type: "string", enum: ["POST"] },
+                  bodyType: { type: "string", enum: ["json"] },
+                  body: {
+                    type: "object",
+                    required: bodySchema?.required ?? [],
+                    properties: compactBodyProps,
+                  },
+                },
+                required: ["type", "method", "bodyType", "body"],
+              },
+              output: {
+                type: "object",
+                properties: {
+                  type: { type: "string", const: "json" },
+                  example: { type: "object" },
+                },
+                required: ["type"],
+              },
+            },
+            required: ["input"],
+          },
+        },
+      },
     };
   }));
   return {

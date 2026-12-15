@@ -6,8 +6,223 @@ import { HTTPFacilitatorClient, x402ResourceServer } from "@x402/core/server";
 import { ExactEvmScheme } from "@x402/evm/exact/server";
 import { paymentMiddleware } from "@x402/express";
 import { bazaarResourceServerExtension } from "@x402/extensions/bazaar";
+import { gatewayTelemetry } from "./gateway-telemetry";
 import { logger } from "./logger";
 import { guardDescriptions, guardDiscovery } from "./x402-guard-discovery";
+
+const SERVICE_NAME = "Bitcoin Stratigraphy" as const;
+const V2_PAYMENT_REQUIRED_ERROR = "PAYMENT-SIGNATURE header is required" as const;
+const PRINTABLE_ASCII_RE = /^[\x20-\x7E]{1,32}$/;
+
+function sanitizeResourceTags(rawTags: readonly string[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of rawTags) {
+    const tag = raw.trim();
+    if (!PRINTABLE_ASCII_RE.test(tag)) continue;
+    const key = tag.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(tag);
+    if (out.length === 5) break;
+  }
+  return out;
+}
+
+const GUARD_ROUTE_TAGS: Record<string, readonly string[]> = {
+  "/api/v1/guard/context/verify": sanitizeResourceTags([
+    "security",
+    "rag",
+    "context-guard",
+    "x402",
+    "ed25519",
+  ]),
+  "/api/v1/guard/manifest/pin": sanitizeResourceTags([
+    "security",
+    "mcp",
+    "manifest-pin",
+    "x402",
+    "ed25519",
+  ]),
+  "/api/v1/guard/manifest/verify": sanitizeResourceTags([
+    "security",
+    "mcp",
+    "rug-pull-guard",
+    "x402",
+    "ed25519",
+  ]),
+  "/api/v1/guard/pqc/attest": sanitizeResourceTags([
+    "security",
+    "post-quantum",
+    "fips-205",
+    "slh-dsa",
+    "x402",
+  ]),
+};
+
+function normalizeCaip2Network(value: unknown): unknown {
+  if (typeof value !== "string") return value;
+  const lower = value.trim().toLowerCase();
+  if (lower === "base" || lower === "base-mainnet") return "eip155:8453";
+  if (lower === "base-sepolia") return "eip155:84532";
+  return value;
+}
+
+/**
+ * Bridge legacy x402 V1 X-PAYMENT headers into canonical V2 PAYMENT-SIGNATURE
+ * while normalizing legacy network aliases ("base" -> "eip155:8453").
+ */
+function bridgeV1PaymentHeader(rawHeader: string): string {
+  try {
+    const decoded = JSON.parse(
+      Buffer.from(rawHeader, "base64").toString("utf8"),
+    ) as Record<string, unknown>;
+    if (!decoded || typeof decoded !== "object" || Array.isArray(decoded)) {
+      return rawHeader;
+    }
+    const normalized: Record<string, unknown> = { ...decoded };
+    if (normalized.network !== undefined) {
+      normalized.network = normalizeCaip2Network(normalized.network);
+    }
+    if (
+      normalized.accepted &&
+      typeof normalized.accepted === "object" &&
+      !Array.isArray(normalized.accepted)
+    ) {
+      const accepted = { ...(normalized.accepted as Record<string, unknown>) };
+      if (accepted.network !== undefined) {
+        accepted.network = normalizeCaip2Network(accepted.network);
+      }
+      normalized.accepted = accepted;
+    }
+    if (
+      normalized.payload &&
+      typeof normalized.payload === "object" &&
+      !Array.isArray(normalized.payload)
+    ) {
+      const payload = { ...(normalized.payload as Record<string, unknown>) };
+      if (payload.network !== undefined) {
+        payload.network = normalizeCaip2Network(payload.network);
+      }
+      normalized.payload = payload;
+    }
+    if (normalized.x402Version === 1) {
+      normalized.x402Version = 2;
+    }
+    return Buffer.from(JSON.stringify(normalized), "utf8").toString("base64");
+  } catch {
+    return rawHeader;
+  }
+}
+
+function enrichPaymentRequiredHeader(
+  rawHeaderValue: string,
+  fullRoutePath: string,
+): { encoded: string; decoded: Record<string, unknown> } | null {
+  try {
+    const decoded = JSON.parse(
+      Buffer.from(rawHeaderValue, "base64").toString("utf8"),
+    ) as Record<string, unknown>;
+    if (!decoded || typeof decoded !== "object" || Array.isArray(decoded)) {
+      return null;
+    }
+    const existingResource =
+      decoded.resource &&
+      typeof decoded.resource === "object" &&
+      !Array.isArray(decoded.resource)
+        ? (decoded.resource as Record<string, unknown>)
+        : {};
+    const enriched: Record<string, unknown> = {
+      ...decoded,
+      x402Version: 2,
+      error: V2_PAYMENT_REQUIRED_ERROR,
+      resource: {
+        ...existingResource,
+        serviceName: SERVICE_NAME,
+        tags: GUARD_ROUTE_TAGS[fullRoutePath] ?? ["security", "x402"],
+      },
+    };
+    return {
+      encoded: Buffer.from(JSON.stringify(enriched), "utf8").toString("base64"),
+      decoded: enriched,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function wrapGuardPaymentMiddleware(
+  middleware: RequestHandler,
+  options: {
+    routePrefix: string;
+    verdictHeaderName: string;
+    enforceNoStore?: boolean;
+  },
+): RequestHandler {
+  return (req, res, next) => {
+    const fullRoutePath = `${options.routePrefix}${req.path}`;
+    const hasV2 = typeof req.headers["payment-signature"] === "string" && req.headers["payment-signature"].length > 0;
+    const hasV1 = typeof req.headers["x-payment"] === "string" && req.headers["x-payment"].length > 0;
+    if (hasV2) {
+      gatewayTelemetry.recordX402Header(fullRoutePath, "v2");
+    } else if (hasV1) {
+      gatewayTelemetry.recordX402Header(fullRoutePath, "v1");
+      req.headers["payment-signature"] = bridgeV1PaymentHeader(
+        req.headers["x-payment"] as string,
+      );
+    }
+
+    let enrichedChallenge: Record<string, unknown> | null = null;
+    const origSetHeader = res.setHeader.bind(res);
+    res.setHeader = (name, value) => {
+      const lower = name.toLowerCase();
+      if (options.enforceNoStore && lower === "cache-control") {
+        return origSetHeader(name, "no-store");
+      }
+      if (lower === "payment-required" && typeof value === "string") {
+        const enriched = enrichPaymentRequiredHeader(value, fullRoutePath);
+        if (enriched) {
+          enrichedChallenge = enriched.decoded;
+          return origSetHeader(name, enriched.encoded);
+        }
+      }
+      if (lower === "payment-response" && typeof value === "string") {
+        origSetHeader("X-PAYMENT-RESPONSE", value);
+      }
+      return origSetHeader(name, value);
+    };
+
+    const origStatus = res.status.bind(res);
+    res.status = (code) => {
+      if (code >= 400) {
+        res.removeHeader(options.verdictHeaderName);
+        res.removeHeader("ETag");
+      }
+      return origStatus(code);
+    };
+
+    const origJson = res.json.bind(res);
+    res.json = ((body: unknown) => {
+      if (res.statusCode === 402 && enrichedChallenge) {
+        const base =
+          body && typeof body === "object" && !Array.isArray(body)
+            ? (body as Record<string, unknown>)
+            : {};
+        return origJson({
+          ...base,
+          error: enrichedChallenge.error,
+          x402Version: enrichedChallenge.x402Version,
+          resource: enrichedChallenge.resource,
+          accepts: enrichedChallenge.accepts,
+          extensions: enrichedChallenge.extensions,
+        });
+      }
+      return origJson(body);
+    }) as typeof res.json;
+
+    return middleware(req, res, next);
+  };
+}
 
 type Environment = Record<string, string | undefined>;
 type Network = "eip155:8453" | "eip155:84532";
@@ -200,19 +415,10 @@ export function createGuardPaymentMiddleware(
     guardPaymentRoutes(config),
     server,
   );
-  return (req, res, next) => {
-    // The SDK discards a buffered body on failed settlement, but retains custom
-    // handler headers. Do not leak a VERIFIED verdict from an unpaid response.
-    const status = res.status.bind(res);
-    res.status = (code) => {
-      if (code >= 400) {
-        res.removeHeader("X-Stratigraphy-Guard-Verdict");
-        res.removeHeader("ETag");
-      }
-      return status(code);
-    };
-    return middleware(req, res, next);
-  };
+  return wrapGuardPaymentMiddleware(middleware, {
+    routePrefix: "/api/v1/guard/manifest",
+    verdictHeaderName: "X-Stratigraphy-Guard-Verdict",
+  });
 }
 
 // Additive context registration: the manifest configuration and middleware above
@@ -245,22 +451,11 @@ export function createContextGuardPaymentMiddleware(
       result: { success: false, errorReason: "facilitator_settlement_unconfirmed", transaction: "", network: config.network },
     }));
   const middleware = paymentMiddleware(routes, server);
-  return (req, res, next) => {
-    // The SDK adds "private" after settlement. Retain this route's stricter
-    // exact no-store contract for both successful and failed payment responses.
-    const setHeader = res.setHeader.bind(res);
-    res.setHeader = (name, value) =>
-      setHeader(name, name.toLowerCase() === "cache-control" ? "no-store" : value);
-    const status = res.status.bind(res);
-    res.status = (code) => {
-      if (code >= 400) {
-        res.removeHeader("X-Stratigraphy-Context-Verdict");
-        res.removeHeader("ETag");
-      }
-      return status(code);
-    };
-    return middleware(req, res, next);
-  };
+  return wrapGuardPaymentMiddleware(middleware, {
+    routePrefix: "/api/v1/guard/context",
+    verdictHeaderName: "X-Stratigraphy-Context-Verdict",
+    enforceNoStore: true,
+  });
 }
 
 // Additive PQC Phase 1 registration: existing manifest and context guard routes
@@ -320,18 +515,9 @@ export function createPqcAttestPaymentMiddleware(
       },
     }));
   const middleware = paymentMiddleware(routes, server);
-  return (req, res, next) => {
-    const setHeader = res.setHeader.bind(res);
-    res.setHeader = (name, value) =>
-      setHeader(name, name.toLowerCase() === "cache-control" ? "no-store" : value);
-    const status = res.status.bind(res);
-    res.status = (code) => {
-      if (code >= 400) {
-        res.removeHeader("X-Stratigraphy-Pqc-Verdict");
-        res.removeHeader("ETag");
-      }
-      return status(code);
-    };
-    return middleware(req, res, next);
-  };
+  return wrapGuardPaymentMiddleware(middleware, {
+    routePrefix: "/api/v1/guard/pqc",
+    verdictHeaderName: "X-Stratigraphy-Pqc-Verdict",
+    enforceNoStore: true,
+  });
 }

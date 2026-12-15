@@ -58,6 +58,8 @@ export function buildA2aDiscovery(privateKey: KeyObject) {
       "Fail-closed AI agent security and stateless NIST FIPS 205 (SLH-DSA-SHA2-128s) post-quantum verification across 20 live MCP tools and 4 settlement-verified Base USDC x402 guard endpoints ($0.005–$0.015, zero human permission, zero API keys, OWASP ASI01/ASI04/ASI06). Interfaces are MCP and documented REST, not an A2A task messaging service.",
     url: CANONICAL_ORIGIN,
     sampleInvocationUrl: canonicalUrl("/api/v1/guard/context/verify"),
+    sample_url: canonicalUrl("/api/v1/guard/context/sample"),
+    sampleUrl: canonicalUrl("/api/v1/guard/context/sample"),
     version: MCP_SERVER_INFO.version,
     provider: { organization: "Bitcoin Stratigraphy", url: CANONICAL_ORIGIN },
     documentationUrl: canonicalUrl("/docs"),
@@ -129,6 +131,7 @@ export function buildA2aDiscovery(privateKey: KeyObject) {
     },
     links: {
       covenant: canonicalUrl("/.well-known/covenant.json"),
+      covenantRules: canonicalUrl("/.well-known/covenant-rules.json"),
       integrity: canonicalUrl("/.well-known/integrity.json"),
       jwks: canonicalUrl("/.well-known/jwks.json"),
       jwksPqc: canonicalUrl("/.well-known/jwks-pqc.json"),

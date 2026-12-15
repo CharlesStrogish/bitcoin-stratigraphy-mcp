@@ -30,6 +30,7 @@ import { registerPqcAttestRoutes } from "./routes/pqc-attest";
 import { registerDailyGroundingBeaconRoutes } from "./routes/daily-grounding-beacon";
 import { registerAgentSkillsRoutes } from "./routes/agent-skills";
 import { registerYieldCovenantRoute } from "./routes/yield-covenant";
+import { registerGatewayTelemetryRoute } from "./routes/gateway-telemetry";
 import { pool as clearingPool } from "@workspace/db";
 import { ClearingContracts } from "./services/clearingContracts";
 import { logger } from "./lib/logger";
@@ -169,6 +170,7 @@ registerRugPullGuardRoutes(app, toolIntegrityKey);
 registerContextPoisoningGuardRoutes(app, toolIntegrityKey);
 registerPqcAttestRoutes(app, toolIntegrityKey);
 registerYieldCovenantRoute(app, toolIntegrityKey);
+registerGatewayTelemetryRoute(app);
 registerSep2127DiscoveryRoutes(app);
 registerMcpRequestGuard(app);
 // This host already mounts clearing below; metadata does not activate settlement.

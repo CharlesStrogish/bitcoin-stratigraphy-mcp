@@ -7,6 +7,12 @@ import {
   ContextGuardInputError,
   evaluateContextPoisoning,
 } from "../lib/context-poisoning-guard";
+import { contextGuardExample } from "../lib/context-guard-discovery";
+import {
+  createGatewayTelemetryMiddleware,
+  gatewayTelemetry,
+} from "../lib/gateway-telemetry";
+import { createGuardIdempotencyMiddleware } from "../lib/guard-idempotency";
 import { createContextGuardPaymentMiddleware } from "../lib/x402-guard";
 import {
   createHttpRateLimitMiddleware,
@@ -33,6 +39,36 @@ export function registerContextPoisoningGuardRoutes(
       "context-guard",
     ),
   );
+  // Strictly read-only, zero-payment evaluation sample for PayAPI Market & agent discovery.
+  // Express serves both GET and HEAD on router.get() cleanly.
+  router.get(
+    "/sample",
+    createGatewayTelemetryMiddleware("/api/v1/guard/context/sample"),
+    (_req, res, next): void => {
+      try {
+        gatewayTelemetry.recordSampleRouteHit("/api/v1/guard/context/sample");
+        const receipt = evaluateContextPoisoning(contextGuardExample, issuerKey);
+        res.set({
+          "Access-Control-Allow-Origin": "*",
+          "X-Content-Type-Options": "nosniff",
+          "X-Stratigraphy-Context-Verdict": receipt.verdict,
+        });
+        res.removeHeader("Access-Control-Allow-Credentials");
+        res.status(200).json({
+          ok: true,
+          sample: true,
+          evaluation_only: true,
+          verdict: receipt.verdict,
+          allow_ingestion: receipt.allow_ingestion,
+          poisoning_detected: receipt.poisoning_detected,
+          findings: receipt.findings,
+          receipt,
+        });
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
   router.use((req, res, next) => {
     if (req.headers["content-encoding"] !== undefined) {
       res.status(415).json({
@@ -56,7 +92,12 @@ export function registerContextPoisoningGuardRoutes(
   });
   router.use(express.json({ limit: 512 * 1024, strict: true, inflate: false }));
   const payment = createContextGuardPaymentMiddleware(paymentEnvironment);
-  router.post("/verify", payment, (req, res, next): void => {
+  const idempotency = createGuardIdempotencyMiddleware(
+    "/api/v1/guard/context/verify",
+    { verdictHeaderName: "X-Stratigraphy-Context-Verdict" },
+  );
+  const telemetry = createGatewayTelemetryMiddleware("/api/v1/guard/context/verify");
+  router.post("/verify", telemetry, idempotency, payment, (req, res, next): void => {
     try {
       // Validate the original body strictly in the evaluator too: generated Zod
       // parsers can strip unknown keys and cannot express the aggregate budget.

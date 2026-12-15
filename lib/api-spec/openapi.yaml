@@ -824,6 +824,142 @@ paths:
           description: Per-client discovery budget exceeded
         "503":
           description: Skill content or signing unavailable; no unsigned or stale substitute
+  /v1/guard/context/sample:
+    get:
+      operationId: getContextGuardSample
+      summary: Free read-only deterministic sample response for Context & RAG Injection Guard
+      description: >-
+        Zero-payment, zero-custody evaluation endpoint returning a real deterministic
+        Ed25519-signed verification receipt in the exact same JSON shape as
+        POST /api/v1/guard/context/verify. Supports GET and HEAD.
+      tags: [proof]
+      security: []
+      responses:
+        "200":
+          description: Deterministic sample verification response (evaluation_only=true)
+          headers:
+            Cache-Control:
+              schema: { type: string, const: "no-store" }
+            X-Stratigraphy-Context-Verdict:
+              schema: { type: string, enum: [CLEAN, POISONING_DETECTED] }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, sample, evaluation_only, verdict, allow_ingestion, poisoning_detected, findings, receipt]
+                properties:
+                  ok: { type: boolean, const: true }
+                  sample: { type: boolean, const: true }
+                  evaluation_only: { type: boolean, const: true }
+                  verdict: { type: string, enum: [CLEAN, POISONING_DETECTED] }
+                  allow_ingestion: { type: boolean }
+                  poisoning_detected: { type: boolean }
+                  findings: { type: array, items: { type: object } }
+                  receipt: { type: object }
+        "429": { description: Context guard per-client 60 requests per minute budget exhausted }
+  /v1/telemetry/gateway:
+    get:
+      operationId: getGatewayTelemetry
+      summary: Read-only zero-PII aggregate operational telemetry for guard and discovery routes
+      description: >-
+        In-memory aggregate counters only. Collects zero PII, zero IP addresses,
+        zero request payloads, zero auth headers, and zero wallet identifiers.
+      tags: [health]
+      security: []
+      responses:
+        "200":
+          description: Zero-PII aggregate gateway counters
+          headers:
+            Cache-Control:
+              schema: { type: string, const: "no-store" }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, pii_collected, payload_custody, process_started_at, totals, routes]
+                properties:
+                  ok: { type: boolean, const: true }
+                  pii_collected: { type: boolean, const: false }
+                  payload_custody: { type: boolean, const: false }
+                  process_started_at: { type: string }
+                  totals: { type: object }
+                  routes: { type: object }
+  /.well-known/paycheck.json:
+    servers: [{ url: / }]
+    get:
+      operationId: getPaycheckDiscovery
+      summary: Lumiere PayCheck Grade A discovery manifest with payTo, endpoints, and top-level requests map
+      tags: [health]
+      security: []
+      responses:
+        "200":
+          description: Verified Base x402 payout address and live-validated test requests
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [payTo, endpoints, requests]
+                properties:
+                  payTo: { type: array, items: { type: string } }
+                  endpoints: { type: array, items: { type: object } }
+                  requests: { type: object }
+        "503": { description: X402_PAY_TO not configured or invalid }
+  /.well-known/agent-card.json:
+    servers: [{ url: / }]
+    get:
+      operationId: getA2aAgentCard
+      summary: Signed A2A discovery card with MCP/REST interfaces, a2a-x402 extension, and free sample_url
+      tags: [health]
+      security: []
+      responses:
+        "200":
+          description: Detached Ed25519 JWS-signed agent discovery card
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [name, description, url, sample_url, sampleUrl, version, links, signatures]
+                properties:
+                  name: { type: string }
+                  description: { type: string }
+                  url: { type: string }
+                  sampleInvocationUrl: { type: string }
+                  sample_url: { type: string }
+                  sampleUrl: { type: string }
+                  version: { type: string }
+                  links: { type: object }
+                  signatures: { type: array, items: { type: object } }
+  /.well-known/covenant-rules.json:
+    servers: [{ url: / }]
+    get:
+      operationId: getCovenantQualificationRules
+      summary: Signed machine-readable Programmatic Agent Yield qualification rules (2100 bps floor)
+      tags: [health]
+      security: []
+      responses:
+        "200":
+          description: Detached Ed25519 JWS-signed qualification_rules document
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [schema, issuer, covenant_url, jwks_url, qualification_rules, signatures]
+                properties:
+                  schema: { type: string }
+                  issuer: { type: string }
+                  covenant_url: { type: string }
+                  jwks_url: { type: string }
+                  qualification_rules:
+                    type: object
+                    required: [yield_floor_bps, eligible_rails, eligible_routes, excluded_routes, settlement_requirement, fail_loud_ineligible_reasons]
+                    properties:
+                      yield_floor_bps: { type: integer, const: 2100 }
+                      eligible_rails: { type: array, items: { type: string } }
+                      eligible_routes: { type: array, items: { type: string } }
+                      excluded_routes: { type: array, items: { type: string } }
+                      settlement_requirement: { type: string }
+                      fail_loud_ineligible_reasons: { type: array, items: { type: string } }
+                  signatures: { type: array, items: { type: object } }
   /v1/guard/context/verify:
     post:
       operationId: verifyContextGuard
@@ -840,6 +976,17 @@ paths:
         buffers the receipt until settlement succeeds. Default price is $0.005.
       tags: [proof]
       security: []
+      parameters:
+        - in: header
+          name: PAYMENT-SIGNATURE
+          required: false
+          description: Base64 x402 v2 payment payload (legacy X-PAYMENT also accepted)
+          schema: { type: string }
+        - in: header
+          name: Idempotency-Key
+          required: false
+          description: Optional 8-128 char printable ASCII key for safe replay without double-charging
+          schema: { type: string, minLength: 8, maxLength: 128 }
       requestBody:
         required: true
         content:
@@ -857,17 +1004,21 @@ paths:
             PAYMENT-RESPONSE:
               description: Base64 x402 settlement result when payment is enabled
               schema: { type: string }
+            Idempotency-Replayed:
+              description: Present and set to "true" when served from idempotency cache
+              schema: { type: string }
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ContextGuardResult"
-        "400": { description: Invalid JSON or strict context input; no submitted values are echoed }
+        "400": { description: Invalid JSON, malformed Idempotency-Key, or strict context input; no submitted values are echoed }
         "402":
           description: x402 payment required, verification rejected or settlement unconfirmed; no receipt released
           headers:
             PAYMENT-REQUIRED:
               description: Base64 x402 v2 exact USDC challenge with Bazaar discovery
               schema: { type: string }
+        "409": { description: Idempotency-Key conflict (key reused with a different request payload fingerprint) }
         "413": { description: Wire body exceeds 512 KiB }
         "415": { description: Content-Encoding or character encoding is unsupported }
         "429": { description: Context guard per-client 60 requests per minute budget exhausted }
@@ -908,6 +1059,17 @@ paths:
         atomic units, HTTP 402) before executing SLH-DSA signing.
       tags: [proof]
       security: []
+      parameters:
+        - in: header
+          name: PAYMENT-SIGNATURE
+          required: false
+          description: Base64 x402 v2 payment payload (legacy X-PAYMENT also accepted)
+          schema: { type: string }
+        - in: header
+          name: Idempotency-Key
+          required: false
+          description: Optional 8-128 char printable ASCII key for safe replay without double-charging
+          schema: { type: string, minLength: 8, maxLength: 128 }
       requestBody:
         required: true
         content:
@@ -925,17 +1087,21 @@ paths:
             PAYMENT-RESPONSE:
               description: Base64 x402 settlement result when payment is enabled
               schema: { type: string }
+            Idempotency-Replayed:
+              description: Present and set to "true" when served from idempotency cache
+              schema: { type: string }
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/PqcAttestResult"
-        "400": { description: "Invalid JSON, invalid digest/type, or unknown top-level field" }
+        "400": { description: "Invalid JSON, malformed Idempotency-Key, invalid digest/type, or unknown top-level field" }
         "402":
           description: x402 $0.015 Base USDC payment required before FIPS 205 signing
           headers:
             PAYMENT-REQUIRED:
               description: Base64 x402 v2 exact USDC challenge with Bazaar discovery
               schema: { type: string }
+        "409": { description: Idempotency-Key conflict (key reused with a different request payload fingerprint) }
         "413": { description: Wire body exceeds 64 KiB }
         "415": { description: Content-Encoding or character encoding is unsupported }
         "429": { description: Rate limit or PQC signing concurrency queue saturated }
@@ -998,8 +1164,13 @@ paths:
         - in: header
           name: PAYMENT-SIGNATURE
           required: false
-          description: Base64 x402 v2 payment payload for a retry of the challenged request
+          description: Base64 x402 v2 payment payload for a retry of the challenged request (legacy X-PAYMENT also accepted)
           schema: { type: string }
+        - in: header
+          name: Idempotency-Key
+          required: false
+          description: Optional 8-128 char printable ASCII key for safe replay without double-charging
+          schema: { type: string, minLength: 8, maxLength: 128 }
       requestBody:
         required: true
         content:
@@ -1024,6 +1195,9 @@ paths:
             PAYMENT-RESPONSE:
               description: Base64 x402 settlement response, present only after successful paid settlement
               schema: { type: string }
+            Idempotency-Replayed:
+              description: Present and set to "true" when served from idempotency cache
+              schema: { type: string }
           content:
             application/json:
               schema:
@@ -1044,7 +1218,7 @@ paths:
                         type: array
                         items: { $ref: "#/components/schemas/GuardFinding" }
                       clean: { type: boolean }
-        "400": { description: "Invalid JSON, duplicate names, invalid types or manifest size" }
+        "400": { description: "Invalid JSON, malformed Idempotency-Key, duplicate names, invalid types or manifest size" }
         "402":
           description: x402 payment required or rejected; no request receipt is delivered
           headers:
@@ -1054,6 +1228,7 @@ paths:
             PAYMENT-RESPONSE:
               description: Base64 failure settlement response when supplied by the facilitator
               schema: { type: string }
+        "409": { description: Idempotency-Key conflict (key reused with a different request payload fingerprint) }
         "413": { description: Request exceeds 512 KiB }
         "415": { description: Compressed bodies or unsupported charset }
         "429": { description: Shared per-client guard limit of 60 requests per minute }
@@ -1083,8 +1258,13 @@ paths:
         - in: header
           name: PAYMENT-SIGNATURE
           required: false
-          description: Base64 x402 v2 payment payload for a retry of the challenged request
+          description: Base64 x402 v2 payment payload for a retry of the challenged request (legacy X-PAYMENT also accepted)
           schema: { type: string }
+        - in: header
+          name: Idempotency-Key
+          required: false
+          description: Optional 8-128 char printable ASCII key for safe replay without double-charging
+          schema: { type: string, minLength: 8, maxLength: 128 }
       requestBody:
         required: true
         content:
@@ -1115,6 +1295,9 @@ paths:
               schema: { type: string }
             X-Stratigraphy-Guard-Verdict:
               schema: { type: string, enum: [VERIFIED, RUG_PULL_DETECTED] }
+            Idempotency-Replayed:
+              description: Present and set to "true" when served from idempotency cache
+              schema: { type: string }
           content:
             application/json:
               schema:
@@ -1129,7 +1312,7 @@ paths:
                     type: array
                     items: { $ref: "#/components/schemas/GuardFinding" }
                   receipt: { $ref: "#/components/schemas/GuardSignedReceipt" }
-        "400": { description: "Invalid observed manifest or missing, conflicting or inconsistent baseline inputs" }
+        "400": { description: "Invalid observed manifest, malformed Idempotency-Key, or missing, conflicting or inconsistent baseline inputs" }
         "402":
           description: x402 payment required or rejected; no request receipt or execution verdict is delivered
           headers:
@@ -1139,6 +1322,7 @@ paths:
             PAYMENT-RESPONSE:
               description: Base64 failure settlement response when supplied by the facilitator
               schema: { type: string }
+        "409": { description: Idempotency-Key conflict (key reused with a different request payload fingerprint) }
         "413": { description: Request exceeds 512 KiB }
         "415": { description: Compressed bodies or unsupported charset }
         "429": { description: Shared per-client guard limit of 60 requests per minute }

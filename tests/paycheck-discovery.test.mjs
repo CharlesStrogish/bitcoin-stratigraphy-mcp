@@ -58,7 +58,7 @@ test("GET /.well-known/paycheck.json matches exact HTTP 402 payTo quote from /ap
   assert.equal(paycheckRes.headers.get("access-control-allow-origin"), "*");
 
   const body = await paycheckRes.json();
-  assert.deepEqual(Object.keys(body), ["payTo", "endpoints"]);
+  assert.deepEqual(Object.keys(body), ["payTo", "endpoints", "requests"]);
   assert.ok(Array.isArray(body.payTo) && body.payTo.length === 1);
   assert.match(body.payTo[0], /^0x[a-fA-F0-9]{40}$/);
   assert.ok(Array.isArray(body.endpoints) && body.endpoints.length === 4);

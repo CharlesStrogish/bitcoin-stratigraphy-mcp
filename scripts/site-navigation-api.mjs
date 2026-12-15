@@ -86,6 +86,7 @@ export async function registerNavigationApi(app) {
       "/.well-known/agent-skills.json",
       "/api/v1/grounding/daily",
       "/.well-known/covenant.json",
+      "/.well-known/covenant-rules.json",
       "/.well-known/jwks.json",
       "/.well-known/jwks-pqc.json",
       "/.well-known/integrity.json",

@@ -2,6 +2,7 @@
 // Dual-licensed under AGPLv3 and Commercial terms.
 import type { Express } from "express";
 import { contextGuardExample } from "../lib/context-guard-discovery";
+import { gatewayTelemetry } from "../lib/gateway-telemetry";
 import { pqcAttestDiscoveryInput } from "../lib/pqc-guard-discovery";
 import { canonicalUrl } from "../lib/public-site";
 import {
@@ -35,6 +36,7 @@ export interface PaycheckEndpointEntry {
 export interface PaycheckDocument {
   payTo: string[];
   endpoints: PaycheckEndpointEntry[];
+  requests: Record<string, PaycheckTestRequest>;
 }
 
 /**
@@ -122,7 +124,30 @@ export function resolvePaycheckDocument(
       },
     ];
 
-    return { payTo, endpoints };
+    const requests: Record<string, PaycheckTestRequest> = {
+      "/api/v1/guard/context/verify": {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: contextGuardExample,
+      },
+      "/api/v1/guard/manifest/pin": {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: guardDiscoveryInputs.pin,
+      },
+      "/api/v1/guard/manifest/verify": {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: guardDiscoveryInputs.verify,
+      },
+      "/api/v1/guard/pqc/attest": {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: pqcAttestDiscoveryInput,
+      },
+    };
+
+    return { payTo, endpoints, requests };
   } catch {
     return null;
   }
@@ -133,6 +158,9 @@ export function registerPaycheckDiscoveryRoutes(
   env: Record<string, string | undefined> = process.env,
 ): void {
   app.get(PAYCHECK_DISCOVERY_PATH, (_req, res) => {
+    res.once("finish", () => {
+      gatewayTelemetry.recordResponseStatus(PAYCHECK_DISCOVERY_PATH, res.statusCode);
+    });
     res.set({
       "Content-Type": "application/json; charset=utf-8",
       "Access-Control-Allow-Origin": "*",

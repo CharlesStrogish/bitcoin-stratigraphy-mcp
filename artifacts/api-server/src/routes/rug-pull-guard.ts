@@ -6,6 +6,8 @@ import express, {
   type RequestHandler,
 } from "express";
 import type { KeyObject } from "node:crypto";
+import { createGatewayTelemetryMiddleware } from "../lib/gateway-telemetry";
+import { createGuardIdempotencyMiddleware } from "../lib/guard-idempotency";
 import { createGuardPaymentMiddleware } from "../lib/x402-guard";
 import {
   GuardInputError,
@@ -62,8 +64,27 @@ export function registerRugPullGuardRoutes(
         next(error);
       }
     };
-  router.post("/pin", payment, handle("pin"));
-  router.post("/verify", payment, handle("verify"));
+  const pinIdempotency = createGuardIdempotencyMiddleware(
+    "/api/v1/guard/manifest/pin",
+  );
+  const verifyIdempotency = createGuardIdempotencyMiddleware(
+    "/api/v1/guard/manifest/verify",
+    { verdictHeaderName: "X-Stratigraphy-Guard-Verdict" },
+  );
+  router.post(
+    "/pin",
+    createGatewayTelemetryMiddleware("/api/v1/guard/manifest/pin"),
+    pinIdempotency,
+    payment,
+    handle("pin"),
+  );
+  router.post(
+    "/verify",
+    createGatewayTelemetryMiddleware("/api/v1/guard/manifest/verify"),
+    verifyIdempotency,
+    payment,
+    handle("verify"),
+  );
   const errors: ErrorRequestHandler = (error, _req, res, _next) => {
     const status =
       error instanceof GuardInputError || error?.type === "entity.parse.failed"

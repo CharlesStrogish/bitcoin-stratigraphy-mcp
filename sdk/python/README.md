@@ -1,4 +1,52 @@
-# Bitcoin Stratigraphy: MCP Client SDK
+# Bitcoin Stratigraphy — Python SDK (`bitcoin-stratigraphy-enterprise`)
+
+Glass-box, zero-custody Python SDK for [BitcoinStratigraphy.com](https://bitcoinstratigraphy.com). Interacts with **20 MCP tools** and **4 permissionless Base Mainnet (`eip155:8453`) USDC `x402 V2` guard endpoints**, verifying offline-verifiable **Ed25519** and **NIST FIPS 205 (`SLH-DSA-SHA2-128s`)** zero-echo receipts, RFC 9964 JWKS pins, and the fail-closed `2100 bps` yield covenant.
+
+## Install from PyPI
+
+```bash
+pip install bitcoin-stratigraphy-enterprise
+```
+
+[`bitcoin-stratigraphy-enterprise` 0.3.0](https://pypi.org/project/bitcoin-stratigraphy-enterprise/)
+ships via GitHub Actions OIDC Trusted Publishing: zero long-lived registry tokens,
+with cryptographic build provenance attestations.
+
+## Live Guard & Evaluation Endpoints
+
+| Endpoint | Method | Price (Base USDC) | Function |
+| :--- | :--- | :--- | :--- |
+| `/api/v1/guard/context/verify` | `POST` | `$0.005` | Screens untrusted RAG chunks, web content, emails, and agent memory for OWASP ASI01/ASI06 prompt injection, memory poisoning, and invisible Unicode smuggling; issues zero-echo Ed25519 receipt. |
+| `/api/v1/guard/manifest/pin` | `POST` | `$0.005` | Pins third-party MCP `tools/list` manifests into a deterministic SHA-256 baseline with invisible Unicode scan and Ed25519 provenance receipt. |
+| `/api/v1/guard/manifest/verify` | `POST` | `$0.005` | Detects silent MCP tool schema mutations, concealed instructions, and supply-chain rug pulls against a pinned SHA-256 baseline. |
+| `/api/v1/guard/pqc/attest` | `POST` | `$0.015` | Issues hybrid **Ed25519 + NIST FIPS 205 (`SLH-DSA-SHA2-128s`)** stateless hash-based post-quantum receipts (zero lattices) for SHA-256 MCP, RAG, or Merkle digests. |
+| `/api/v1/guard/context/sample` | `GET` / `HEAD` | Free (`HTTP 200`) | Read-only deterministic verification sample returning live `context/verify` response structure with zero payment gate. |
+
+## Cryptographic & Operational Guarantees
+
+- **Zero-Echo RFC 8785 Hashing:** Deterministic canonical digests verify payloads without retaining raw prompts, customer data, or PII.
+- **Air-Gapped Offline Verification (`connect-src 'none'`):** Verify Ed25519 and NIST FIPS 205 (`SLH-DSA-SHA2-128s`) receipts offline at [https://bitcoinstratigraphy.com/static/verify.html#pqc-verifier](https://bitcoinstratigraphy.com/static/verify.html#pqc-verifier) with zero external network calls.
+- **x402 V2 & Enterprise Gateway Parity:** Emits Base64 `PAYMENT-REQUIRED` / `PAYMENT-RESPONSE` headers with CAIP-2 `eip155:8453` and Draft 2020-12 `extensions.bazaar` schemas, maintains V1 `X-PAYMENT` backward compatibility, and enforces zero-echo `Idempotency-Key` replay safety (`200` replay / `409` payload mismatch).
+- **Fail-Closed 21% Programmatic Agent Yield Floor:** Immutable `2100 bps` floor pinned in Ed25519-signed `/.well-known/covenant.json` and machine-readable `/.well-known/covenant-rules.json`.
+- **Published Threat Model:** Explicit security boundaries and out-of-scope assumptions documented at [https://bitcoinstratigraphy.com/security#threat-model](https://bitcoinstratigraphy.com/security#threat-model).
+
+## Machine-Readable Discovery Surface
+
+- **x402 V2 + Bazaar Discovery:** `https://bitcoinstratigraphy.com/.well-known/x402.json`
+- **A2A Agent Card (`a2a-x402`):** `https://bitcoinstratigraphy.com/.well-known/agent-card.json`
+- **RFC 9964 JWKS (Ed25519 + FIPS 205):** `https://bitcoinstratigraphy.com/.well-known/jwks.json`
+- **Lumière PayCheck Declaration:** `https://bitcoinstratigraphy.com/.well-known/paycheck.json`
+- **Signed Yield Covenant & Rules:** `https://bitcoinstratigraphy.com/.well-known/covenant.json` and `https://bitcoinstratigraphy.com/.well-known/covenant-rules.json`
+- **Flat OpenAPI 3.1.0 Spec (< 450 KB):** `https://bitcoinstratigraphy.com/openapi.json`
+- **Zero-PII Gateway Telemetry:** `https://bitcoinstratigraphy.com/api/v1/telemetry/gateway`
+
+## Packages & Registry Identifiers
+
+- **Official MCP Registry / Glama:** `com.bitcoinstratigraphy/mcp`
+- **Python SDK (PyPI / piwheels):** `bitcoin-stratigraphy-enterprise`
+- **TypeScript / Node SDK (npm):** `@bitcoin-stratigraphy/sdk`
+- **Programmatic Agent Yield (npm):** `@bitcoinstratigraphy/agent-yield`
+- **Documentation:** [https://bitcoinstratigraphy.com/docs](https://bitcoinstratigraphy.com/docs)
 
 ## Session grounding Quickstart
 
@@ -35,16 +83,6 @@ For testing, `transport(method, url, *, headers, body, timeout)` returns
 `GroundingResponse(status, headers, body)` with a bytes body. Standard-library
 HTTP disables redirects and bounds responses; each request has its own timeout.
 Existing clients, CLI commands and optional frameworks are unchanged.
-
-## Install from PyPI
-
-```bash
-pip install bitcoin-stratigraphy-enterprise
-```
-
-[`bitcoin-stratigraphy-enterprise` 0.3.0](https://pypi.org/project/bitcoin-stratigraphy-enterprise/)
-ships via GitHub Actions OIDC Trusted Publishing: zero long-lived registry tokens,
-with cryptographic build provenance attestations.
 
 ## Verified, digest-only notarization in five lines
 

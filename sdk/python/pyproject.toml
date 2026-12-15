@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "bitcoin-stratigraphy-enterprise"
 version = "0.3.0"
-description = "The official L402 / NIP-98 transport adapter for the Bitcoin Stratigraphy Autonomous Data Engine."
+description = "Glass-box Python SDK for BitcoinStratigraphy.com: 20 MCP tools, Base USDC x402 V2 guards, RFC 9964 JWKS, offline-verifiable Ed25519 + NIST FIPS 205 (SLH-DSA-SHA2-128s) receipts, and fail-closed 2100 bps covenant verification."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "AGPL-3.0-only OR LicenseRef-Commercial"
@@ -16,7 +16,7 @@ dependencies = [
   "opentimestamps==0.4.5",
   "opentimestamps-client>=0.7.2,<0.8",
 ]
-keywords = ["mcp", "crewai", "langchain", "l402", "lightning-network", "nip98", "ai-agents", "multi-party-compute"]
+keywords = ["x402", "mcp", "post-quantum", "fips-205", "slh-dsa", "ed25519", "jwks", "ai-agent-security", "zero-custody", "l402", "nip98", "crewai", "langchain"]
 classifiers = [
   "Programming Language :: Python :: 3",
   "Topic :: Security :: Cryptography",

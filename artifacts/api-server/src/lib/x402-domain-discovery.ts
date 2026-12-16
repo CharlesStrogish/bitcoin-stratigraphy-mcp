@@ -110,6 +110,18 @@ export async function buildX402DomainDiscovery(
     provider: { name: "Bitcoin Stratigraphy", url: CANONICAL_ORIGIN },
     paymentStatus: config.enabled ? "configured" : "disabled",
     resources,
+    enterprise_settlement_rails: {
+      aws_billing_x402: {
+        quote_url: canonicalUrl("/api/v1/billing/aws-x402/quote"),
+        jwks_uri: canonicalUrl("/.well-known/jwks.json"),
+        currency: "USD",
+      },
+      circle_batched_usdc: {
+        quote_url: canonicalUrl("/api/v1/settlement/circle-batch/quote"),
+        status_url: canonicalUrl("/api/v1/settlement/circle-batch/status"),
+        network: "eip155:8453",
+      },
+    },
     links: {
       openapi: canonicalUrl("/openapi.json"), mcp: canonicalUrl("/mcp"),
       llms: canonicalUrl("/llms.txt"), llmsFull: canonicalUrl("/llms-full.txt"),

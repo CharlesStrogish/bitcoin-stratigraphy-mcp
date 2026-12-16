@@ -9,6 +9,27 @@ export const PUBLIC_ALLOWED_ORIGINS: readonly string[] = [
   "https://www.bitcoinstratigraphy.com",
 ];
 
+export const EXPLICIT_GATEWAY_ALLOW_HEADERS = [
+  "Content-Type",
+  "PAYMENT-SIGNATURE",
+  "X-PAYMENT",
+  "Idempotency-Key",
+  "X-AWS-Billing-X402-Token",
+  "X-Circle-Batch-Voucher",
+  "Authorization",
+].join(", ");
+
+function usesExplicitGatewayAllowHeaders(pathname: string): boolean {
+  const lower = pathname.toLowerCase();
+  if (lower === "/.well-known/mcp/server-card.json") return false;
+  return (
+    lower.startsWith("/api/v1/guard/") ||
+    lower.startsWith("/api/v1/billing/") ||
+    lower.startsWith("/api/v1/settlement/") ||
+    lower.startsWith("/.well-known/")
+  );
+}
+
 /**
  * Public API CORS is token-based, not cross-origin cookie authentication.
  * Baseline security headers ride along; routes may tighten them further.
@@ -27,7 +48,9 @@ export function registerPublicCors(
       "Access-Control-Allow-Origin":
         origin && PUBLIC_ALLOWED_ORIGINS.includes(origin) ? origin : "*",
       "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-      "Access-Control-Allow-Headers": "*",
+      "Access-Control-Allow-Headers": usesExplicitGatewayAllowHeaders(req.path)
+        ? EXPLICIT_GATEWAY_ALLOW_HEADERS
+        : "*",
       "Access-Control-Expose-Headers": [
         "*",
         "WWW-Authenticate",
@@ -70,6 +93,11 @@ export function registerPublicCors(
 
   const preflight: RequestHandler = (req, res) => {
     res.vary("Access-Control-Request-Headers");
+    if (usesExplicitGatewayAllowHeaders(req.path)) {
+      res.set("Access-Control-Allow-Headers", EXPLICIT_GATEWAY_ALLOW_HEADERS);
+      res.status(200).end();
+      return;
+    }
     const headers = req.get("Access-Control-Request-Headers") ?? "";
     if (
       headers

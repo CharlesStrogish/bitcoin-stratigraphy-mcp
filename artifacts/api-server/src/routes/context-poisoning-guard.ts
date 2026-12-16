@@ -91,7 +91,10 @@ export function registerContextPoisoningGuardRoutes(
     next();
   });
   router.use(express.json({ limit: 512 * 1024, strict: true, inflate: false }));
-  const payment = createContextGuardPaymentMiddleware(paymentEnvironment);
+  const payment = createContextGuardPaymentMiddleware(
+    paymentEnvironment,
+    issuerKey,
+  );
   const idempotency = createGuardIdempotencyMiddleware(
     "/api/v1/guard/context/verify",
     { verdictHeaderName: "X-Stratigraphy-Context-Verdict" },

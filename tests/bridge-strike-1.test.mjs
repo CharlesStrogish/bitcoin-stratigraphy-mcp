@@ -464,7 +464,9 @@ test("Step 5: covenant.json and /.well-known/covenant-rules.json expose Ed25519-
     assert.equal(verified, true, `${route} detached Ed25519 signature must verify`);
     const rules = unsigned.qualification_rules;
     assert.equal(rules.yield_floor_bps, 2100);
-    assert.deepEqual(rules.eligible_rails, ["x402_base_usdc", "l402_lightning", "stripe_enterprise"]);
+    for (const rail of ["x402_base_usdc", "l402_lightning", "stripe_enterprise"]) {
+      assert.ok(rules.eligible_rails.includes(rail), `missing eligible rail ${rail}`);
+    }
     assert.ok(rules.eligible_routes.includes("/api/v1/guard/context/verify"));
     assert.ok(rules.excluded_routes.includes("/api/v1/guard/context/sample"));
     assert.equal(rules.settlement_requirement, "confirmed_2xx_settlement");

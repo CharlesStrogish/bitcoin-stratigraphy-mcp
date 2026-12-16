@@ -14,6 +14,10 @@ export interface GatewayRouteCounters {
   idempotency_replays: number;
   idempotency_conflicts: number;
   sample_route_hits: number;
+  aws_billing_x402_quotes: number;
+  aws_billing_x402_attempts: number;
+  circle_batch_quotes: number;
+  circle_batch_attempts: number;
 }
 
 export interface GatewayTelemetrySnapshot {
@@ -31,6 +35,9 @@ const KNOWN_ROUTES = [
   "/api/v1/guard/manifest/pin",
   "/api/v1/guard/manifest/verify",
   "/api/v1/guard/pqc/attest",
+  "/api/v1/billing/aws-x402/quote",
+  "/api/v1/settlement/circle-batch/quote",
+  "/api/v1/settlement/circle-batch/status",
   "/.well-known/x402.json",
   "/.well-known/paycheck.json",
   "/.well-known/agent-card.json",
@@ -51,6 +58,10 @@ function emptyCounters(): GatewayRouteCounters {
     idempotency_replays: 0,
     idempotency_conflicts: 0,
     sample_route_hits: 0,
+    aws_billing_x402_quotes: 0,
+    aws_billing_x402_attempts: 0,
+    circle_batch_quotes: 0,
+    circle_batch_attempts: 0,
   };
 }
 
@@ -109,6 +120,24 @@ class ZeroPiiGatewayTelemetry {
     this.bucket(routePath).sample_route_hits += 1;
   }
 
+  recordAwsBillingQuote(routePath = "/api/v1/billing/aws-x402/quote"): void {
+    this.bucket(routePath).aws_billing_x402_quotes += 1;
+  }
+
+  recordAwsBillingAttempt(routePath: string): void {
+    this.bucket(routePath).aws_billing_x402_attempts += 1;
+  }
+
+  recordCircleBatchQuote(
+    routePath = "/api/v1/settlement/circle-batch/quote",
+  ): void {
+    this.bucket(routePath).circle_batch_quotes += 1;
+  }
+
+  recordCircleBatchAttempt(routePath: string): void {
+    this.bucket(routePath).circle_batch_attempts += 1;
+  }
+
   snapshot(): GatewayTelemetrySnapshot {
     const totals = emptyCounters();
     const routes: Record<string, GatewayRouteCounters> = {};
@@ -125,6 +154,10 @@ class ZeroPiiGatewayTelemetry {
       totals.idempotency_replays += counters.idempotency_replays;
       totals.idempotency_conflicts += counters.idempotency_conflicts;
       totals.sample_route_hits += counters.sample_route_hits;
+      totals.aws_billing_x402_quotes += counters.aws_billing_x402_quotes;
+      totals.aws_billing_x402_attempts += counters.aws_billing_x402_attempts;
+      totals.circle_batch_quotes += counters.circle_batch_quotes;
+      totals.circle_batch_attempts += counters.circle_batch_attempts;
     }
     return {
       ok: true,

@@ -884,6 +884,127 @@ paths:
                   process_started_at: { type: string }
                   totals: { type: object }
                   routes: { type: object }
+  /v1/billing/aws-x402/quote:
+    post:
+      operationId: createAwsBillingX402Quote
+      summary: Issue an Ed25519-signed USD quote for the dual-rail AWS_BILLING_X402 guard rail
+      description: >-
+        Zero-payment quote endpoint returning exact integer micro-USD totals (5000 or 15000 micro-USD per call),
+        15-minute TTL, immutable 2100 bps yield floor, and a compact JWS + detached RFC 8785 Ed25519 signature
+        verifiable offline against /.well-known/jwks.json.
+      tags: [security]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [route]
+              properties:
+                route:
+                  type: string
+                  enum:
+                    - /api/v1/guard/context/verify
+                    - /api/v1/guard/manifest/pin
+                    - /api/v1/guard/manifest/verify
+                    - /api/v1/guard/pqc/attest
+                quantity: { type: integer, minimum: 1, maximum: 100000, default: 1 }
+                account_ref_sha256: { type: string, pattern: "^[0-9a-fA-F]{64}$" }
+      responses:
+        "200":
+          description: Ed25519-signed AWS_BILLING_X402 USD quote
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, quote, signature, jws_compact]
+                properties:
+                  ok: { type: boolean, const: true }
+                  quote: { type: object }
+                  signature: { type: object }
+                  jws_compact: { type: string }
+        "400": { description: Invalid route, quantity, or non-hex account_ref_sha256 }
+  /v1/settlement/circle-batch/status:
+    get:
+      operationId: getCircleBatchSettlementStatus
+      summary: Read-only zero-PII operational status for the Circle batched USDC rail
+      tags: [security]
+      security: []
+      responses:
+        "200":
+          description: Zero-PII Circle batched USDC settlement status
+          headers:
+            Cache-Control:
+              schema: { type: string, const: "no-store" }
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - ok
+                  - rail
+                  - network
+                  - asset
+                  - payTo
+                  - batch_threshold_usdc
+                  - batch_window_seconds
+                  - yield_floor_bps
+                  - live_settlement_enabled
+                  - pending_voucher_count
+                  - settled_batch_count
+                  - pii_collected
+                  - payload_custody
+                properties:
+                  ok: { type: boolean, const: true }
+                  rail: { type: string, const: circle_batched_usdc }
+                  network: { type: string, const: "eip155:8453" }
+                  asset: { type: string }
+                  payTo: { type: string }
+                  batch_threshold_usdc: { type: string }
+                  batch_window_seconds: { type: integer }
+                  yield_floor_bps: { type: integer, const: 2100 }
+                  live_settlement_enabled: { type: boolean }
+                  pending_voucher_count: { type: integer }
+                  settled_batch_count: { type: integer }
+                  pii_collected: { type: boolean, const: false }
+                  payload_custody: { type: boolean, const: false }
+  /v1/settlement/circle-batch/quote:
+    post:
+      operationId: createCircleBatchSettlementQuote
+      summary: Issue an Ed25519-signed batched USDC settlement quote verifiable via /.well-known/jwks.json
+      tags: [security]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [route]
+              properties:
+                route:
+                  type: string
+                  enum:
+                    - /api/v1/guard/context/verify
+                    - /api/v1/guard/manifest/pin
+                    - /api/v1/guard/manifest/verify
+                    - /api/v1/guard/pqc/attest
+                estimated_calls: { type: integer, minimum: 1, maximum: 1000000, default: 100 }
+      responses:
+        "200":
+          description: Ed25519-signed Circle batched USDC quote
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, quote, signature, jws_compact]
+                properties:
+                  ok: { type: boolean, const: true }
+                  quote: { type: object }
+                  signature: { type: object }
+                  jws_compact: { type: string }
+        "400": { description: Invalid guard route or estimated_calls range }
   /.well-known/paycheck.json:
     servers: [{ url: / }]
     get:

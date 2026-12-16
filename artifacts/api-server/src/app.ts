@@ -31,6 +31,8 @@ import { registerDailyGroundingBeaconRoutes } from "./routes/daily-grounding-bea
 import { registerAgentSkillsRoutes } from "./routes/agent-skills";
 import { registerYieldCovenantRoute } from "./routes/yield-covenant";
 import { registerGatewayTelemetryRoute } from "./routes/gateway-telemetry";
+import { registerAwsBillingX402Routes } from "./routes/aws-billing-x402";
+import { registerCircleBatchedSettlementRoutes } from "./routes/circle-batched-settlement";
 import { pool as clearingPool } from "@workspace/db";
 import { ClearingContracts } from "./services/clearingContracts";
 import { logger } from "./lib/logger";
@@ -169,6 +171,8 @@ registerX402DiscoveryRoutes(app);
 registerRugPullGuardRoutes(app, toolIntegrityKey);
 registerContextPoisoningGuardRoutes(app, toolIntegrityKey);
 registerPqcAttestRoutes(app, toolIntegrityKey);
+registerAwsBillingX402Routes(app, toolIntegrityKey);
+registerCircleBatchedSettlementRoutes(app, toolIntegrityKey);
 registerYieldCovenantRoute(app, toolIntegrityKey);
 registerGatewayTelemetryRoute(app);
 registerSep2127DiscoveryRoutes(app);

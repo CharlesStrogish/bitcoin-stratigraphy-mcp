@@ -144,7 +144,10 @@ export function registerPqcAttestRoutes(
     }
   };
 
-  const payment = createPqcAttestPaymentMiddleware(paymentEnvironment);
+  const payment = createPqcAttestPaymentMiddleware(
+    paymentEnvironment,
+    issuerKey ?? undefined,
+  );
   const idempotency = createGuardIdempotencyMiddleware(
     "/api/v1/guard/pqc/attest",
     { verdictHeaderName: "X-Stratigraphy-Pqc-Verdict" },

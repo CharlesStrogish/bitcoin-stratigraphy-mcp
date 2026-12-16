@@ -1,18 +1,36 @@
 // Copyright (c) 2026 Charles R. Strogish. All Rights Reserved.
 // Dual-licensed under AGPLv3 and Commercial terms.
 import type { RequestHandler } from "express";
+import type { KeyObject } from "node:crypto";
 import { createFacilitatorConfig } from "@coinbase/x402";
 import { HTTPFacilitatorClient, x402ResourceServer } from "@x402/core/server";
 import { ExactEvmScheme } from "@x402/evm/exact/server";
 import { paymentMiddleware } from "@x402/express";
 import { bazaarResourceServerExtension } from "@x402/extensions/bazaar";
+import {
+  AWS_BILLING_X402_QUOTE_PATH,
+  CANONICAL_GUARD_MICRO_USD,
+  detectAwsBillingPaymentHeader,
+  verifyAwsBillingX402Request,
+} from "./aws-billing-x402";
+import {
+  BASE_MAINNET_USDC_ASSET,
+  CIRCLE_BATCH_QUOTE_PATH,
+  detectCircleBatchVoucherHeader,
+  verifyCircleBatchVoucherRequest,
+} from "./circle-batched-settlement";
 import { gatewayTelemetry } from "./gateway-telemetry";
 import { logger } from "./logger";
+import { canonicalUrl } from "./public-site";
 import { guardDescriptions, guardDiscovery } from "./x402-guard-discovery";
 
 const SERVICE_NAME = "Bitcoin Stratigraphy" as const;
 const V2_PAYMENT_REQUIRED_ERROR = "PAYMENT-SIGNATURE header is required" as const;
 const PRINTABLE_ASCII_RE = /^[\x20-\x7E]{1,32}$/;
+const SETTLEMENT_RAILS_EXTENSION = Object.freeze({
+  aws_billing_x402_quote_url: canonicalUrl(AWS_BILLING_X402_QUOTE_PATH),
+  circle_batch_quote_url: canonicalUrl(CIRCLE_BATCH_QUOTE_PATH),
+});
 
 function sanitizeResourceTags(rawTags: readonly string[]): string[] {
   const seen = new Set<string>();
@@ -132,6 +150,12 @@ function enrichPaymentRequiredHeader(
       !Array.isArray(decoded.resource)
         ? (decoded.resource as Record<string, unknown>)
         : {};
+    const existingExtensions =
+      decoded.extensions &&
+      typeof decoded.extensions === "object" &&
+      !Array.isArray(decoded.extensions)
+        ? (decoded.extensions as Record<string, unknown>)
+        : {};
     const enriched: Record<string, unknown> = {
       ...decoded,
       x402Version: 2,
@@ -140,6 +164,10 @@ function enrichPaymentRequiredHeader(
         ...existingResource,
         serviceName: SERVICE_NAME,
         tags: GUARD_ROUTE_TAGS[fullRoutePath] ?? ["security", "x402"],
+      },
+      extensions: {
+        ...existingExtensions,
+        settlement_rails: SETTLEMENT_RAILS_EXTENSION,
       },
     };
     return {
@@ -151,16 +179,139 @@ function enrichPaymentRequiredHeader(
   }
 }
 
+function buildFallbackBaseUsdcChallenge(
+  fullRoutePath: string,
+  config: Extract<GuardPaymentConfig, { enabled: true }>,
+  errorCode: string,
+): { encoded: string; decoded: Record<string, unknown> } {
+  const atomicAmount = String(CANONICAL_GUARD_MICRO_USD[fullRoutePath] ?? 5000);
+  const decoded: Record<string, unknown> = {
+    x402Version: 2,
+    error: errorCode,
+    resource: {
+      url: canonicalUrl(fullRoutePath),
+      mimeType: "application/json",
+      serviceName: SERVICE_NAME,
+      tags: GUARD_ROUTE_TAGS[fullRoutePath] ?? ["security", "x402"],
+    },
+    accepts: [
+      {
+        scheme: "exact",
+        network: config.network,
+        asset: BASE_MAINNET_USDC_ASSET,
+        amount: atomicAmount,
+        payTo: config.payTo,
+        maxTimeoutSeconds: 300,
+      },
+    ],
+    extensions: {
+      settlement_rails: SETTLEMENT_RAILS_EXTENSION,
+    },
+  };
+  return {
+    encoded: Buffer.from(JSON.stringify(decoded), "utf8").toString("base64"),
+    decoded,
+  };
+}
+
 function wrapGuardPaymentMiddleware(
   middleware: RequestHandler,
   options: {
     routePrefix: string;
     verdictHeaderName: string;
     enforceNoStore?: boolean;
+    issuerKey?: KeyObject;
+    env?: Environment;
+    config?: Extract<GuardPaymentConfig, { enabled: true }>;
   },
 ): RequestHandler {
   return (req, res, next) => {
     const fullRoutePath = `${options.routePrefix}${req.path}`;
+    const env = options.env ?? process.env;
+
+    // 1. Dual-rail AWS_BILLING_X402 verification hook (fail-closed with Base USDC fallback).
+    const awsHeader = detectAwsBillingPaymentHeader(req.headers);
+    if (awsHeader !== null) {
+      const result = verifyAwsBillingX402Request({
+        rawHeader: awsHeader,
+        routePath: fullRoutePath,
+        issuerKey: options.issuerKey,
+        env,
+      });
+      if (result.settled) {
+        res.setHeader("PAYMENT-RESPONSE", result.paymentResponseHeader);
+        res.setHeader("X-PAYMENT-RESPONSE", result.paymentResponseHeader);
+        if (options.enforceNoStore) res.setHeader("Cache-Control", "no-store");
+        next();
+        return;
+      }
+      res.removeHeader(options.verdictHeaderName);
+      res.removeHeader("ETag");
+      if (options.enforceNoStore) res.setHeader("Cache-Control", "no-store");
+      if (options.config) {
+        const fallback = buildFallbackBaseUsdcChallenge(
+          fullRoutePath,
+          options.config,
+          result.error,
+        );
+        res.setHeader("PAYMENT-REQUIRED", fallback.encoded);
+        res.status(402).json({
+          ok: false,
+          error: result.error,
+          x402Version: 2,
+          resource: fallback.decoded.resource,
+          accepts: fallback.decoded.accepts,
+          extensions: fallback.decoded.extensions,
+        });
+        return;
+      }
+      res.status(402).json({ ok: false, error: result.error });
+      return;
+    }
+
+    // 2. Circle batched USDC voucher verification hook (fail-closed with 409 conflict & 402 fallback).
+    const circleHeader = detectCircleBatchVoucherHeader(req.headers);
+    if (circleHeader !== null) {
+      const result = verifyCircleBatchVoucherRequest({
+        rawHeader: circleHeader,
+        routePath: fullRoutePath,
+        env,
+      });
+      if (result.settled) {
+        res.setHeader("PAYMENT-RESPONSE", result.paymentResponseHeader);
+        res.setHeader("X-PAYMENT-RESPONSE", result.paymentResponseHeader);
+        if (options.enforceNoStore) res.setHeader("Cache-Control", "no-store");
+        next();
+        return;
+      }
+      res.removeHeader(options.verdictHeaderName);
+      res.removeHeader("ETag");
+      if (options.enforceNoStore) res.setHeader("Cache-Control", "no-store");
+      if (result.status === 409) {
+        res.status(409).json({ ok: false, error: result.error });
+        return;
+      }
+      if (options.config) {
+        const fallback = buildFallbackBaseUsdcChallenge(
+          fullRoutePath,
+          options.config,
+          result.error,
+        );
+        res.setHeader("PAYMENT-REQUIRED", fallback.encoded);
+        res.status(402).json({
+          ok: false,
+          error: result.error,
+          x402Version: 2,
+          resource: fallback.decoded.resource,
+          accepts: fallback.decoded.accepts,
+          extensions: fallback.decoded.extensions,
+        });
+        return;
+      }
+      res.status(402).json({ ok: false, error: result.error });
+      return;
+    }
+
     const hasV2 = typeof req.headers["payment-signature"] === "string" && req.headers["payment-signature"].length > 0;
     const hasV1 = typeof req.headers["x-payment"] === "string" && req.headers["x-payment"].length > 0;
     if (hasV2) {
@@ -362,6 +513,7 @@ export function contextGuardPaymentRoutes(
  */
 export function createGuardPaymentMiddleware(
   env: Environment = process.env,
+  issuerKey?: KeyObject,
 ): RequestHandler {
   const config = parseGuardPaymentConfig(env);
   if (!config.enabled) return (_req, _res, next) => next();
@@ -418,6 +570,9 @@ export function createGuardPaymentMiddleware(
   return wrapGuardPaymentMiddleware(middleware, {
     routePrefix: "/api/v1/guard/manifest",
     verdictHeaderName: "X-Stratigraphy-Guard-Verdict",
+    issuerKey,
+    env,
+    config,
   });
 }
 
@@ -427,6 +582,7 @@ import { contextGuardDescription, contextGuardDiscovery } from "./context-guard-
 
 export function createContextGuardPaymentMiddleware(
   env: Environment = process.env,
+  issuerKey?: KeyObject,
 ): RequestHandler {
   const config = parseGuardPaymentConfig(env);
   if (!config.enabled) return (_req, _res, next) => next();
@@ -455,6 +611,9 @@ export function createContextGuardPaymentMiddleware(
     routePrefix: "/api/v1/guard/context",
     verdictHeaderName: "X-Stratigraphy-Context-Verdict",
     enforceNoStore: true,
+    issuerKey,
+    env,
+    config,
   });
 }
 
@@ -486,6 +645,7 @@ export function pqcAttestPaymentRoutes(
 
 export function createPqcAttestPaymentMiddleware(
   env: Environment = process.env,
+  issuerKey?: KeyObject,
 ): RequestHandler {
   const config = parseGuardPaymentConfig(env);
   if (!config.enabled) return (_req, _res, next) => next();
@@ -519,5 +679,8 @@ export function createPqcAttestPaymentMiddleware(
     routePrefix: "/api/v1/guard/pqc",
     verdictHeaderName: "X-Stratigraphy-Pqc-Verdict",
     enforceNoStore: true,
+    issuerKey,
+    env,
+    config,
   });
 }

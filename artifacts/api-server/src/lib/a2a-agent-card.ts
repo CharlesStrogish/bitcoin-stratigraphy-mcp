@@ -142,6 +142,18 @@ export function buildA2aDiscovery(privateKey: KeyObject) {
       llms: canonicalUrl("/llms.txt"),
       llmsFull: canonicalUrl("/llms-full.txt"),
     },
+    enterprise_settlement_rails: {
+      aws_billing_x402: {
+        quote_url: canonicalUrl("/api/v1/billing/aws-x402/quote"),
+        jwks_uri: canonicalUrl("/.well-known/jwks.json"),
+        currency: "USD",
+      },
+      circle_batched_usdc: {
+        quote_url: canonicalUrl("/api/v1/settlement/circle-batch/quote"),
+        status_url: canonicalUrl("/api/v1/settlement/circle-batch/status"),
+        network: "eip155:8453",
+      },
+    },
     clientPackages: [
       { name: "bitcoin-stratigraphy-enterprise", version: "0.3.0",
         url: "https://pypi.org/project/bitcoin-stratigraphy-enterprise/" },

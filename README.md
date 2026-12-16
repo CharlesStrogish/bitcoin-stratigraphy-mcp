@@ -168,6 +168,8 @@ completed. Stripe webhook processing and Brevo delivery are unchanged.
 
 See the [developer continuity guide](https://bitcoinstratigraphy.com/developers/#swarm-continuity).
 
+> **One-click Copy buttons:** For clipboard-ready JSON configs and SDK snippets without mobile copy/paste truncation, copy directly from [https://bitcoinstratigraphy.com/docs](https://bitcoinstratigraphy.com/docs).
+
 ## 1-Line Installation
 
 **Connect now with no local server installation:** the hosted endpoint

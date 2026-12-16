@@ -42,7 +42,7 @@ export function registerRugPullGuardRoutes(
     ),
   );
   router.use(express.json({ limit: 512 * 1024, strict: true, inflate: false }));
-  const payment = createGuardPaymentMiddleware(paymentEnvironment);
+  const payment = createGuardPaymentMiddleware(paymentEnvironment, issuerKey);
   const handle =
     (mode: "pin" | "verify"): RequestHandler =>
     (req, res, next) => {

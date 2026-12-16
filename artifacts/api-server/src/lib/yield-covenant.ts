@@ -17,6 +17,8 @@ export const COVENANT_QUALIFICATION_RULES = Object.freeze({
     "x402_base_usdc",
     "l402_lightning",
     "stripe_enterprise",
+    "aws_billing_x402",
+    "circle_batched_usdc",
   ]),
   eligible_routes: Object.freeze([
     "/api/v1/guard/context/verify",

@@ -28,7 +28,7 @@ const vite = await createServer({
     async load(id) {
       if (id !== `\0${virtualId}`) return;
       const imports = `
-        import { Check, FileText, KeyRound, LayoutGrid, Play, ScrollText, ShieldCheck, Terminal, Zap } from "lucide-react";
+        import { Check, FileText, Globe, KeyRound, LayoutGrid, Play, ScrollText, ShieldCheck, Terminal, Zap } from "lucide-react";
         import EnterpriseLicenseLink from "/src/components/enterprise-license-link.tsx";
         import Article12VerifierLink from "/src/components/article12-verifier-link.tsx";
         import WhitepaperLink from "/src/components/whitepaper-link.tsx";
@@ -55,7 +55,7 @@ test("homepage launch renders the exact requested eyebrow and hero lead", () => 
   assert.ok(text(header).includes("AI AGENT SECURITY / MCP SERVER · L402 & x402"));
   const lead = header.match(/<h2 class="subtitle">([\s\S]*?)<\/h2>/)?.[1];
   assert.equal(text(lead),
-    "Fail-closed AI agent security, cryptographic notary hub, and L402/x402 data engine — Architected by Charles R. Strogish. Stop OWASP 2026 prompt injection, RAG context poisoning, and silent MCP tool rug pulls with 4 live PyPI/npm SDKs, $0.005 Base USDC x402 guards, and tamper-evident RFC 6962 flight recorders built with SHA-256 cryptographic agility to support EU AI Act Article 12 technical record-keeping.");
+    "Fail-closed AI agent security and zero-custody cryptographic notarization — Architected by Charles R. Strogish. Replace centralized gatekeepers with verifiable math: stop OWASP 2026 prompt injection, RAG poisoning, and MCP rug pulls via 4 live PyPI/npm SDKs, $0.005 Base USDC x402 V2 guards, a $0.018 atomic FIPS 205 pre-flight seal, and RFC 6962 flight recorders for EU AI Act Article 12 compliance.");
 });
 
 test("homepage trust row preserves both directory badges and adds the exact safe PayAPI link", () => {

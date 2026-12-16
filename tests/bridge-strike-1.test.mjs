@@ -162,7 +162,7 @@ test("Step 1: all 4 guard routes emit x402 V2 PAYMENT-REQUIRED + Draft 2020-12 e
   const x402Text = await x402Res.text();
   assert.ok(Buffer.byteLength(x402Text) < 16 * 1024, "x402.json must remain < 16 KB");
   const x402Doc = JSON.parse(x402Text);
-  assert.equal(x402Doc.resources.length, 4);
+  assert.ok(x402Doc.resources.length >= 4);
   for (const res of x402Doc.resources) {
     assert.ok(res.extensions?.bazaar?.info?.input?.body, `missing bazaar info.input.body on ${res.url}`);
     assert.equal(

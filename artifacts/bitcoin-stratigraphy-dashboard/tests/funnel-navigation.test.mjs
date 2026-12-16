@@ -61,10 +61,10 @@ test("mobile funnels are centered, equally prominent and never pushed right", ()
   assert.match(mobile, /\.fn-nav-mark\s*\{\s*display:\s*block/);
   assert.match(mobile, /\.fn-nav-brand\s*\{[^}]*position:\s*absolute/s);
   assert.match(mobile, /\.fn-nav-choices\s*\{[^}]*justify-content:\s*center;[^}]*margin:\s*0/s);
-  // Four visible choices need fluid type and narrower padding at 375px.
-  assert.match(mobile, /font-size:\s*clamp\(10px,\s*2\.8vw,\s*16px\)/);
-  assert.match(mobile, /min-height:\s*56px/);
-  assert.match(mobile, /padding:\s*12px 4px/);
+  // Four visible choices need fluid type and sleek horizontal capsule padding at 375px.
+  assert.match(mobile, /font-size:\s*clamp\(10px,\s*2\.8vw,\s*14px\)/);
+  assert.match(mobile, /min-height:\s*36px/);
+  assert.match(mobile, /padding:\s*6px 4px/);
   assert.doesNotMatch(css, /\.fn-nav-link.fn-nav-grounding\s*\{[^}]*display:\s*none/s);
   assert.doesNotMatch(mobile, /margin-left:\s*auto|justify-content:\s*(?:flex-end|end)/);
 });

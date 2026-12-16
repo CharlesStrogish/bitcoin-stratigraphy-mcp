@@ -909,6 +909,7 @@ paths:
                     - /api/v1/guard/manifest/pin
                     - /api/v1/guard/manifest/verify
                     - /api/v1/guard/pqc/attest
+                    - /api/v1/guard/preflight/seal
                 quantity: { type: integer, minimum: 1, maximum: 100000, default: 1 }
                 account_ref_sha256: { type: string, pattern: "^[0-9a-fA-F]{64}$" }
       responses:
@@ -990,6 +991,7 @@ paths:
                     - /api/v1/guard/manifest/pin
                     - /api/v1/guard/manifest/verify
                     - /api/v1/guard/pqc/attest
+                    - /api/v1/guard/preflight/seal
                 estimated_calls: { type: integer, minimum: 1, maximum: 1000000, default: 100 }
       responses:
         "200":
@@ -1224,6 +1226,90 @@ paths:
               schema: { type: string }
         "409": { description: Idempotency-Key conflict (key reused with a different request payload fingerprint) }
         "413": { description: Wire body exceeds 64 KiB }
+        "415": { description: Content-Encoding or character encoding is unsupported }
+        "429": { description: Rate limit or PQC signing concurrency queue saturated }
+        "503": { description: PQC or classical signing key or x402 facilitator unavailable }
+  /v1/guard/preflight/seal:
+    post:
+      operationId: sealPreflightGuard
+      summary: Atomic pre-flight seal combining MCP manifest pin/verify, OWASP ASI01/ASI06 RAG screen, and dual Ed25519 + NIST FIPS 205 receipt
+      description: >-
+        Zero-echo fail-closed atomic pre-flight seal ($0.018 / 18000 atomic Base Mainnet USDC or
+        micro-USD — 28% savings vs 3 separate calls). Evaluates MCP manifest pin/verify
+        (OWASP ASI04, MITRE ATLAS AML.T0109/AML.T0110) and/or RAG/context poisoning screening
+        (OWASP ASI01/ASI06, MITRE ATLAS AML.T0080) in one pass and signs the canonical RFC 8785
+        receipt envelope with both classical Ed25519 (/.well-known/jwks.json) and NIST FIPS 205
+        SLH-DSA-SHA2-128s (/.well-known/jwks-pqc.json). Validates input (HTTP 400) before
+        payment challenge or settlement.
+      tags: [proof]
+      security: []
+      parameters:
+        - in: header
+          name: PAYMENT-SIGNATURE
+          required: false
+          description: Base64 x402 v2 payment payload (legacy X-PAYMENT also accepted)
+          schema: { type: string }
+        - in: header
+          name: Idempotency-Key
+          required: false
+          description: Optional 8-128 char printable ASCII key for safe replay without double-charging
+          schema: { type: string, minLength: 8, maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                manifest:
+                  type: object
+                  required: [server_id, tools]
+                  properties:
+                    server_id: { type: string, minLength: 1, maxLength: 2048 }
+                    tools: { type: array, items: { type: object } }
+                    expected_manifest_sha256: { type: string, pattern: "^[a-f0-9]{64}$" }
+                context:
+                  type: object
+                  required: [items]
+                  properties:
+                    source_id: { type: string, minLength: 1, maxLength: 128 }
+                    items: { type: array, minItems: 1, maxItems: 64, items: { type: object } }
+                agent_ref_sha256: { type: string, pattern: "^[a-f0-9]{64}$" }
+      responses:
+        "200":
+          description: Dual-signed Ed25519 + SLH-DSA-SHA2-128s atomic pre-flight seal receipt
+          headers:
+            Cache-Control:
+              schema: { type: string, const: "no-store" }
+            X-Stratigraphy-Preflight-Verdict:
+              schema: { type: string, enum: [CLEAN, BLOCKED] }
+            PAYMENT-RESPONSE:
+              description: Base64 x402 settlement result when payment is enabled
+              schema: { type: string }
+            Idempotency-Replayed:
+              description: Present and set to "true" when served from idempotency cache
+              schema: { type: string }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, verdict, allow_execution, receipt, verification]
+                properties:
+                  ok: { type: boolean, const: true }
+                  verdict: { type: string, enum: [CLEAN, BLOCKED] }
+                  allow_execution: { type: boolean }
+                  receipt: { type: object }
+                  verification: { type: object }
+        "400": { description: "Empty/invalid payload, non-hex agent_ref_sha256, or malformed Idempotency-Key (rejected before payment)" }
+        "402":
+          description: x402 $0.018 Base USDC (18000 atomic units) payment required before pre-flight seal execution
+          headers:
+            PAYMENT-REQUIRED:
+              description: Base64 x402 v2 exact USDC challenge with Bazaar discovery
+              schema: { type: string }
+        "409": { description: Idempotency-Key conflict (key reused with a different request payload fingerprint) }
+        "413": { description: Wire body exceeds 512 KiB }
         "415": { description: Content-Encoding or character encoding is unsupported }
         "429": { description: Rate limit or PQC signing concurrency queue saturated }
         "503": { description: PQC or classical signing key or x402 facilitator unavailable }

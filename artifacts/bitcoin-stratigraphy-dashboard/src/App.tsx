@@ -3,7 +3,7 @@ import {
   QueryClient,
   QueryClientProvider,
 } from "@tanstack/react-query";
-import { Check, FileText, KeyRound, LayoutGrid, Play, ScrollText, ShieldCheck, Terminal, Zap } from "lucide-react";
+import { Check, FileText, Globe, KeyRound, LayoutGrid, Play, ScrollText, ShieldCheck, Terminal, Zap } from "lucide-react";
 import { ErrorBoundary } from "@/components/error-boundary";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -89,7 +89,7 @@ function Header() {
             Bitcoin <span>Stratigraphy</span>
           </h1>
           <h2 className="subtitle">
-            Fail-closed AI agent security, cryptographic notary hub, and L402/x402 data engine — Architected by Charles R. Strogish. Stop OWASP 2026 prompt injection, RAG context poisoning, and silent MCP tool rug pulls with 4 live PyPI/npm SDKs, $0.005 Base USDC x402 guards, and tamper-evident RFC 6962 flight recorders built with SHA-256 cryptographic agility to support EU AI Act Article 12 technical record-keeping.
+            Fail-closed AI agent security and zero-custody cryptographic notarization — Architected by Charles R. Strogish. Replace centralized gatekeepers with verifiable math: stop OWASP 2026 prompt injection, RAG poisoning, and MCP rug pulls via 4 live PyPI/npm SDKs, $0.005 Base USDC x402 V2 guards, a $0.018 atomic FIPS 205 pre-flight seal, and RFC 6962 flight recorders for EU AI Act Article 12 compliance.
           </h2>
           <TrustBadges extra={
             <>
@@ -116,6 +116,13 @@ function Header() {
               >
                 Public Threat Model
               </a>
+              <a
+                className="trust-listing-chip"
+                href={`${import.meta.env.BASE_URL}enterprise-routing`}
+                data-testid="link-trust-enterprise-routing"
+              >
+                Enterprise Routing · AWS / Azure / A2A
+              </a>
             </>
           } />
         </div>
@@ -133,6 +140,19 @@ function Header() {
           <Article12VerifierLink />
           </section>
           <nav className="hero-reference-dock" aria-label="Technical and reference links">
+          <a
+            className="control-button"
+            href={`${import.meta.env.BASE_URL}docs`}
+          >
+            <FileText size={14} /> Developer Docs
+          </a>
+          <a
+            className="control-button"
+            href={`${import.meta.env.BASE_URL}enterprise-routing`}
+            data-testid="link-home-enterprise-routing"
+          >
+            <Globe size={14} aria-hidden="true" /> Enterprise Routing
+          </a>
           <a
             className="control-button"
             href={`${import.meta.env.BASE_URL}#article12-sandbox`}
@@ -161,12 +181,6 @@ function Header() {
             data-testid="link-home-ceremony"
           >
             <KeyRound size={14} aria-hidden="true" /> Setup Ceremony
-          </a>
-          <a
-            className="control-button"
-            href={`${import.meta.env.BASE_URL}docs`}
-          >
-            <FileText size={14} /> Developer Docs
           </a>
           <a
             className="control-button"

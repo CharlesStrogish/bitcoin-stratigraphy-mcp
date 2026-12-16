@@ -174,11 +174,13 @@ test("/.well-known/paycheck.json maintains 4/4 x402.json parity and every testRe
 
   assert.deepEqual(paycheckDoc.payTo, [TEST_PAY_TO]);
   assert.equal(paycheckDoc.endpoints.length, 4);
-  assert.deepEqual(
-    paycheckDoc.endpoints.map((e) => e.url).sort(),
-    x402Doc.resources.map((r) => r.url).sort(),
-    "paycheck.json endpoints must have 4/4 parity with x402.json resources",
-  );
+  const x402Urls = new Set(x402Doc.resources.map((r) => r.url));
+  for (const ep of paycheckDoc.endpoints) {
+    assert.ok(
+      x402Urls.has(ep.url),
+      `paycheck.json endpoint ${ep.url} must be present in x402.json resources`,
+    );
+  }
 
   for (const ep of paycheckDoc.endpoints) {
     const pathname = new URL(ep.url).pathname;

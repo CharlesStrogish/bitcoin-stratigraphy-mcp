@@ -192,7 +192,7 @@
 }
 
 @media (width < 768px) {
-  .fn-nav { justify-content: center; gap: 0; padding: 12px 52px; flex-wrap: nowrap; }
+  .fn-nav { justify-content: center; gap: 0; padding: 6px 52px; flex-wrap: nowrap; }
   .fn-nav-brand {
     position: absolute;
     left: 8px;
@@ -201,12 +201,12 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 44px;
-    height: 44px;
+    width: 36px;
+    height: 36px;
   }
   .fn-nav-brand-text, .fn-nav-label, .fn-nav-hint { display: none; }
   .fn-nav-mark { display: block; }
-  .fn-nav-mobile-label { display: inline; font-size: clamp(10px, 2.8vw, 16px); font-weight: 600; line-height: 1; }
+  .fn-nav-mobile-label { display: inline; font-size: clamp(10px, 2.8vw, 14px); font-weight: 600; line-height: 1; }
   .fn-nav-choices {
     gap: 4px;
     flex: 0 1 520px;
@@ -221,8 +221,8 @@
     align-items: center;
     justify-content: center;
     min-width: 0;
-    min-height: 56px;
-    padding: 12px 4px;
+    min-height: 36px;
+    padding: 6px 4px;
     border-radius: 999px;
     white-space: nowrap;
   }

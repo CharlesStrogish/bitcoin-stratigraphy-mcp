@@ -8,8 +8,7 @@ export default function ComplianceGuideLink() {
       href={`${import.meta.env.BASE_URL}compliance`}
       data-testid="link-compliance-guide"
     >
-      <ShieldCheck size={14} aria-hidden="true" /> EU AI Act Article 12
-      Compliance Guide
+      <ShieldCheck size={14} aria-hidden="true" /> EU AI Act Art. 12 Guide
     </a>
   );
 }

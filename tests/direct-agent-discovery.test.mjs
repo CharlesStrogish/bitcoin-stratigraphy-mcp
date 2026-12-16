@@ -18,6 +18,7 @@ const { registerA2aDiscoveryRoutes } = await load("routes/a2a-discovery");
 const { registerRugPullGuardRoutes } = await load("routes/rug-pull-guard");
 const { registerContextPoisoningGuardRoutes } = await load("routes/context-poisoning-guard");
 const { registerPqcAttestRoutes } = await load("routes/pqc-attest");
+const { registerPreflightSealRoutes } = await load("routes/preflight-seal");
 const { apiRootAliases } = await load("middleware/apiRootAliases");
 const key = generateKeyPairSync("ed25519").privateKey;
 const pqcTestKeyHex = Buffer.from(
@@ -31,7 +32,7 @@ const cardGuardPaths = [
   "/api/v1/guard/manifest/verify",
 ];
 const paths = [
-  ...cardGuardPaths, "/api/v1/guard/pqc/attest",
+  ...cardGuardPaths, "/api/v1/guard/pqc/attest", "/api/v1/guard/preflight/seal",
 ];
 
 async function listen(t, app) {
@@ -64,11 +65,13 @@ async function fixture(t) {
   registerRugPullGuardRoutes(app, key, env);
   registerContextPoisoningGuardRoutes(app, key, env);
   registerPqcAttestRoutes(app, key, env, pqcEnv);
+  registerPreflightSealRoutes(app, key, env, pqcEnv);
   const api = await listen(t, app);
   const validator = express();
   registerRugPullGuardRoutes(validator, key, {});
   registerContextPoisoningGuardRoutes(validator, key, {});
   registerPqcAttestRoutes(validator, key, {}, pqcEnv);
+  registerPreflightSealRoutes(validator, key, {}, pqcEnv);
   const unpaidValidator = await listen(t, validator);
   const directory = await mkdtemp(path.join(tmpdir(), "direct-discovery-"));
   await writeFile(path.join(directory, "index.html"), "<html>SPA MUST NOT LEAK</html>");
@@ -120,7 +123,8 @@ test("compact x402 discovery matches actual unpaid 402 terms and examples on all
     assert.equal(resource.method, "POST");
     const route = new URL(resource.url).pathname;
     const challengeResponse = await fetch(api + route, {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: "{}",
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: route === "/api/v1/guard/preflight/seal" ? JSON.stringify(resource.example) : "{}",
     });
     assert.equal(challengeResponse.status, 402);
     const challenge = JSON.parse(Buffer.from(challengeResponse.headers.get("payment-required"), "base64").toString());
@@ -129,7 +133,11 @@ test("compact x402 discovery matches actual unpaid 402 terms and examples on all
       assert.equal(resource.accepts[0][field], challenge.accepts[0][field], field);
     assert.equal(
       resource.accepts[0].amount,
-      route === "/api/v1/guard/pqc/attest" ? "15000" : "5000",
+      route === "/api/v1/guard/preflight/seal"
+        ? "18000"
+        : route === "/api/v1/guard/pqc/attest"
+          ? "15000"
+          : "5000",
     );
     assert.equal(resource.description, challenge.resource.description);
     assert.deepEqual(resource.example, challenge.extensions.bazaar.info.input.body);
@@ -147,8 +155,9 @@ test("x402 discovery tracks configured network and per-route prices, and never i
     X402_PAY_TO: payTo, X402_NETWORK: "eip155:84532",
     X402_GUARD_CONTEXT_PRICE: "$0.001", X402_GUARD_PIN_PRICE: "$0.002",
     X402_GUARD_VERIFY_PRICE: "$0.003", X402_GUARD_PQC_PRICE: "$0.015",
+    X402_GUARD_PREFLIGHT_PRICE: "$0.018",
   });
-  assert.deepEqual(manifest.resources.map(({ accepts: [terms] }) => terms.amount), ["1000", "2000", "3000", "15000"]);
+  assert.deepEqual(manifest.resources.map(({ accepts: [terms] }) => terms.amount), ["1000", "2000", "3000", "15000", "18000"]);
   for (const { accepts: [terms] } of manifest.resources) {
     assert.equal(terms.payTo, payTo);
     assert.equal(terms.network, "eip155:84532");

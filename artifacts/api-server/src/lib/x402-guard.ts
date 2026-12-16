@@ -76,6 +76,13 @@ const GUARD_ROUTE_TAGS: Record<string, readonly string[]> = {
     "slh-dsa",
     "x402",
   ]),
+  "/api/v1/guard/preflight/seal": sanitizeResourceTags([
+    "security",
+    "preflight-seal",
+    "fips-205",
+    "owasp-asi",
+    "x402",
+  ]),
 };
 
 function normalizeCaip2Network(value: unknown): unknown {
@@ -678,6 +685,78 @@ export function createPqcAttestPaymentMiddleware(
   return wrapGuardPaymentMiddleware(middleware, {
     routePrefix: "/api/v1/guard/pqc",
     verdictHeaderName: "X-Stratigraphy-Pqc-Verdict",
+    enforceNoStore: true,
+    issuerKey,
+    env,
+    config,
+  });
+}
+
+// Additive PB-1 Atomic Pre-Flight Seal registration: existing guard routes unchanged.
+import {
+  preflightSealDescription,
+  preflightSealDiscovery,
+} from "./preflight-guard-discovery";
+
+export function preflightSealPaymentRoutes(
+  config: Extract<GuardPaymentConfig, { enabled: true }>,
+  env: Environment = process.env,
+) {
+  return {
+    "POST /seal": {
+      accepts: {
+        scheme: "exact",
+        network: config.network,
+        payTo: config.payTo,
+        price: price(
+          env.X402_GUARD_PREFLIGHT_PRICE === undefined
+            ? "$0.018"
+            : env.X402_GUARD_PREFLIGHT_PRICE,
+          "X402_GUARD_PREFLIGHT_PRICE",
+        ),
+      },
+      description: preflightSealDescription,
+      mimeType: "application/json",
+      extensions: preflightSealDiscovery(),
+    },
+  };
+}
+
+export function createPreflightSealPaymentMiddleware(
+  env: Environment = process.env,
+  issuerKey?: KeyObject,
+): RequestHandler {
+  const config = parseGuardPaymentConfig(env);
+  if (!config.enabled) return (_req, _res, next) => next();
+  const routes = preflightSealPaymentRoutes(config, env);
+  const facilitatorConfig = guardFacilitatorConfig(config);
+  if (!facilitatorConfig) {
+    return (_req, res) => {
+      res.status(503).json({ error: "X402_FACILITATOR_UNCONFIGURED" });
+    };
+  }
+  const server = new x402ResourceServer(
+    new HTTPFacilitatorClient({ ...facilitatorConfig, timeoutMs: 10_000 }),
+  )
+    .register(config.network, new ExactEvmScheme())
+    .registerExtension(bazaarResourceServerExtension)
+    .onVerifyFailure(async () => ({
+      recovered: true,
+      result: { isValid: false, invalidReason: "facilitator_verification_unavailable" },
+    }))
+    .onSettleFailure(async () => ({
+      recovered: true,
+      result: {
+        success: false,
+        errorReason: "facilitator_settlement_unconfirmed",
+        transaction: "",
+        network: config.network,
+      },
+    }));
+  const middleware = paymentMiddleware(routes, server);
+  return wrapGuardPaymentMiddleware(middleware, {
+    routePrefix: "/api/v1/guard/preflight",
+    verdictHeaderName: "X-Stratigraphy-Preflight-Verdict",
     enforceNoStore: true,
     issuerKey,
     env,

@@ -35,6 +35,7 @@ const KNOWN_ROUTES = [
   "/api/v1/guard/manifest/pin",
   "/api/v1/guard/manifest/verify",
   "/api/v1/guard/pqc/attest",
+  "/api/v1/guard/preflight/seal",
   "/api/v1/billing/aws-x402/quote",
   "/api/v1/settlement/circle-batch/quote",
   "/api/v1/settlement/circle-batch/status",

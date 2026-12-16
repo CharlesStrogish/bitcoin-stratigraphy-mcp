@@ -7,6 +7,7 @@ import {
   guardPaymentRoutes,
   parseGuardPaymentConfig,
   pqcAttestPaymentRoutes,
+  preflightSealPaymentRoutes,
 } from "./x402-guard";
 import { CANONICAL_ORIGIN, canonicalUrl } from "./public-site";
 
@@ -26,6 +27,8 @@ export async function buildX402DomainDiscovery(
       ({ route, value, prefix: "/api/v1/guard/manifest" })),
     ...Object.entries(pqcAttestPaymentRoutes(config, env)).map(([route, value]) =>
       ({ route, value, prefix: "/api/v1/guard/pqc" })),
+    ...Object.entries(preflightSealPaymentRoutes(config, env)).map(([route, value]) =>
+      ({ route, value, prefix: "/api/v1/guard/preflight" })),
   ] : [];
   const scheme = new ExactEvmScheme();
   const resources = await Promise.all(routes.map(async ({ route, value, prefix }) => {

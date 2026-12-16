@@ -55,6 +55,13 @@ export default function SiteFooter() {
             </a>
             <a
               className="control-button"
+              href={`${import.meta.env.BASE_URL}enterprise-routing`}
+              data-testid="link-footer-enterprise-routing"
+            >
+              Enterprise Routing
+            </a>
+            <a
+              className="control-button"
               href={`${import.meta.env.BASE_URL}compliance`}
               data-testid="link-footer-compliance"
             >

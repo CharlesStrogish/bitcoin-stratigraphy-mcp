@@ -30,6 +30,10 @@ export function registerDocsRoutes(
     /^\/cookbooks\/?$/,
     docsController(path.join(publicRoot, "cookbooks")),
   );
+  app.get(
+    /^\/enterprise-routing\/?$/,
+    docsController(path.join(publicRoot, "enterprise-routing")),
+  );
   app.use(
     "/docs/assets",
     express.static(docsRoot, {

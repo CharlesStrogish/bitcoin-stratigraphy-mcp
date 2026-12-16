@@ -73,6 +73,7 @@ export async function auditBuiltSite({ mobile = true, responsive = false } = {})
     for (const match of readFileSync(path.join(dashboard, "src/App.tsx"), "utf8").matchAll(/<Route\s+path="([^"]+)"/g)) routes.add(match[1]);
     routes.add("/docs");
     routes.add("/cookbooks");
+    routes.add("/enterprise-routing");
     routes.add("/developers/enterprise-troubleshooting");
     browser = await launchAuditBrowser();
     for (const route of [...routes].sort()) {

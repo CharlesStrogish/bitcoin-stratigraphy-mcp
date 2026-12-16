@@ -46,6 +46,10 @@ export async function registerNavigationApi(app) {
         export { registerFinalityRoutes } from "./src/routes/mcp-finality";
         export { FinalityError } from "./src/lib/mcp-finality-tasks";
         export { registerPqcAttestRoutes } from "./src/routes/pqc-attest";
+        export { registerX402DiscoveryRoutes } from "./src/routes/x402-discovery";
+        export { evaluateContextPoisoning } from "./src/lib/context-poisoning-guard";
+        export { contextGuardExample } from "./src/lib/context-guard-discovery";
+        export { registerGatewayTelemetryRoute } from "./src/routes/gateway-telemetry";
         export { slh_dsa_sha2_128s } from "@noble/post-quantum/slh-dsa.js";
       `,
         resolveDir: api,
@@ -84,6 +88,9 @@ export async function registerNavigationApi(app) {
       "/server-card",
       "/.well-known/agent-card.json",
       "/.well-known/agent-skills.json",
+      "/.well-known/x402.json",
+      "/api/v1/guard/context/sample",
+      "/api/v1/telemetry/gateway",
       "/api/v1/grounding/daily",
       "/.well-known/covenant.json",
       "/.well-known/covenant-rules.json",
@@ -127,6 +134,12 @@ export async function registerNavigationApi(app) {
       paymentRail: () => ({ enabled: false, network: "eip155:8453" }),
     });
     routes.registerYieldCovenantRoute(capture, key);
+    routes.registerX402DiscoveryRoutes(capture, {});
+    app.get("/api/v1/guard/context/sample", (_req, res) => {
+      const receipt = routes.evaluateContextPoisoning(routes.contextGuardExample, key);
+      res.status(200).json({ ok: true, sample: true, evaluation_only: true, verdict: receipt.verdict, receipt });
+    });
+    routes.registerGatewayTelemetryRoute(capture);
     routes.registerToolIntegrityRoute(capture, routes.mcpToolDefinitions, key);
     const pqcFixtureKeys = routes.slh_dsa_sha2_128s.keygen(new Uint8Array(48).fill(0x11));
     routes.registerPqcAttestRoutes(

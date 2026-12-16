@@ -121,6 +121,11 @@ async function buildAll() {
     path.resolve(distDir, "public/docs"),
     { recursive: true },
   );
+  await cp(
+    path.resolve(artifactDir, "src/public/enterprise-routing"),
+    path.resolve(distDir, "public/enterprise-routing"),
+    { recursive: true },
+  );
   // Only publish the public integration examples, never the workspace itself.
   await mkdir(path.resolve(distDir, "audit-worker/cookbooks"), {
     recursive: true,

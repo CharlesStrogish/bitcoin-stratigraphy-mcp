@@ -44,7 +44,8 @@ export function withoutTwentyToolAndSelectionSync(text) {
 export function withoutPublishedClientSection(text) {
   assert.equal(text.split(section).length - 1, 1, "retain exactly the approved SDK registry addition");
   const pointers = "- [x402 domain discovery](https://bitcoinstratigraphy.com/.well-known/x402): direct JSON payment terms and examples for all three paid guards.\n" +
-    "- [Signed Agent Card](https://bitcoinstratigraphy.com/.well-known/agent-card.json): live interfaces, guard skills, authentication and client packages; no A2A task service.\n\n";
+    "- [Signed Agent Card](https://bitcoinstratigraphy.com/.well-known/agent-card.json): live interfaces, guard skills, authentication and client packages; no A2A task service.\n" +
+    "- [Enterprise Wholesale Routing Hub](https://bitcoinstratigraphy.com/enterprise-routing): copy-ready fail-closed configurations for AWS Bedrock AgentCore, Microsoft Azure AI Gateway (APIM), and Google A2A / AP2.\n\n";
   assert.equal(text.split(pointers).length - 1, 1, "retain exactly the approved direct JSON discovery pointers");
   return withoutTwentyToolAndSelectionSync(
     text.replace(section, "").replace(pointers, ""),

@@ -63,6 +63,7 @@ export function buildA2aDiscovery(privateKey: KeyObject) {
     version: MCP_SERVER_INFO.version,
     provider: { organization: "Bitcoin Stratigraphy", url: CANONICAL_ORIGIN },
     documentationUrl: canonicalUrl("/docs"),
+    enterprise_routing_url: canonicalUrl("/enterprise-routing"),
     humanPermissionRequired: false,
     kycRequired: false,
     selfServeX402: true,

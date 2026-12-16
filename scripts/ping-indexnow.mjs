@@ -18,6 +18,7 @@ const DEFAULT_URLS = [
   `https://${HOST}/blog/post-quantum-ai-agent-receipts-fips-205-shrincs-x402/`,
   `https://${HOST}/security`,
   `https://${HOST}/docs`,
+  `https://${HOST}/enterprise-routing`,
   `https://${HOST}/static/verify.html`,
 ];
 

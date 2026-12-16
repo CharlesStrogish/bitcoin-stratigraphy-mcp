@@ -44,6 +44,7 @@ The core engine operates under **AGPLv3**. Proprietary swarms that cannot meet S
 
 - [x402 domain discovery](https://bitcoinstratigraphy.com/.well-known/x402): direct JSON payment terms and examples for all three paid guards.
 - [Signed Agent Card](https://bitcoinstratigraphy.com/.well-known/agent-card.json): live interfaces, guard skills, authentication and client packages; no A2A task service.
+- [Enterprise Wholesale Routing Hub](https://bitcoinstratigraphy.com/enterprise-routing): copy-ready fail-closed configurations for AWS Bedrock AgentCore, Microsoft Azure AI Gateway (APIM), and Google A2A / AP2.
 
 ## Published client packages
 

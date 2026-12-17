@@ -19,6 +19,11 @@ import {
   createPqcSigningLimiter,
   type PqcEnvironment,
 } from "../lib/pqc-slh-dsa";
+import {
+  attachCausalAndYieldReceipts,
+  createCausalYieldValidationMiddleware,
+  stripCausalYieldFields,
+} from "../lib/causal-yield-receipt";
 import { createGatewayTelemetryMiddleware } from "../lib/gateway-telemetry";
 import { createGuardIdempotencyMiddleware } from "../lib/guard-idempotency";
 import { createPqcAttestPaymentMiddleware } from "../lib/x402-guard";
@@ -153,8 +158,9 @@ export function registerPqcAttestRoutes(
     { verdictHeaderName: "X-Stratigraphy-Pqc-Verdict" },
   );
   const telemetry = createGatewayTelemetryMiddleware("/api/v1/guard/pqc/attest");
+  const validateCausalYield = createCausalYieldValidationMiddleware();
 
-  router.post("/attest", telemetry, ensureKeysReady, idempotency, payment, async (req, res, next): Promise<void> => {
+  router.post("/attest", telemetry, ensureKeysReady, validateCausalYield, idempotency, payment, async (req, res, next): Promise<void> => {
     try {
       if (!req.is("application/json")) {
         throw new PqcAttestInputError("Expected application/json");
@@ -163,14 +169,23 @@ export function registerPqcAttestRoutes(
         throw new PqcKeyError("Classical Ed25519 issuer key unavailable");
       }
       // Strict input validation runs BEFORE any FIPS 205 signing CPU is consumed.
-      const validated = validatePqcAttestRequest(req.body);
+      const validated = validatePqcAttestRequest(
+        stripCausalYieldFields(req.body),
+      );
       const pqcKey = getPqcKey();
       const response = await runSigning(() => {
         options.onBeforeSign?.();
         return attestHybridPqc(validated, issuerKey, pqcKey);
       });
       res.set("X-Stratigraphy-Pqc-Verdict", response.receipt.verdict);
-      res.status(200).json(response);
+      res.status(200).json(
+        attachCausalAndYieldReceipts(response, {
+          route: "/api/v1/guard/pqc/attest",
+          causalYield: res.locals.causalYield,
+          settlement: res.locals.guardSettlement,
+          issuerKey,
+        }),
+      );
     } catch (error) {
       next(error);
     }

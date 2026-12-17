@@ -12,6 +12,11 @@ import {
   createGatewayTelemetryMiddleware,
   gatewayTelemetry,
 } from "../lib/gateway-telemetry";
+import {
+  attachCausalAndYieldReceipts,
+  createCausalYieldValidationMiddleware,
+  stripCausalYieldFields,
+} from "../lib/causal-yield-receipt";
 import { createGuardIdempotencyMiddleware } from "../lib/guard-idempotency";
 import { createContextGuardPaymentMiddleware } from "../lib/x402-guard";
 import {
@@ -100,25 +105,37 @@ export function registerContextPoisoningGuardRoutes(
     { verdictHeaderName: "X-Stratigraphy-Context-Verdict" },
   );
   const telemetry = createGatewayTelemetryMiddleware("/api/v1/guard/context/verify");
-  router.post("/verify", telemetry, idempotency, payment, (req, res, next): void => {
+  const validateCausalYield = createCausalYieldValidationMiddleware();
+  router.post("/verify", telemetry, validateCausalYield, idempotency, payment, (req, res, next): void => {
     try {
       // Validate the original body strictly in the evaluator too: generated Zod
       // parsers can strip unknown keys and cannot express the aggregate budget.
+      const coreBody = stripCausalYieldFields(req.body);
       if (
         !req.is("application/json") ||
-        !VerifyContextGuardBody.safeParse(req.body).success
+        !VerifyContextGuardBody.safeParse(coreBody).success
       )
         throw new ContextGuardInputError("Invalid context guard request");
-      const receipt = evaluateContextPoisoning(req.body, issuerKey);
+      const receipt = evaluateContextPoisoning(coreBody, issuerKey);
       res.set("X-Stratigraphy-Context-Verdict", receipt.verdict);
-      res.status(200).json({
-        ok: true,
-        verdict: receipt.verdict,
-        allow_ingestion: receipt.allow_ingestion,
-        poisoning_detected: receipt.poisoning_detected,
-        findings: receipt.findings,
-        receipt,
-      });
+      res.status(200).json(
+        attachCausalAndYieldReceipts(
+          {
+            ok: true,
+            verdict: receipt.verdict,
+            allow_ingestion: receipt.allow_ingestion,
+            poisoning_detected: receipt.poisoning_detected,
+            findings: receipt.findings,
+            receipt,
+          },
+          {
+            route: "/api/v1/guard/context/verify",
+            causalYield: res.locals.causalYield,
+            settlement: res.locals.guardSettlement,
+            issuerKey,
+          },
+        ),
+      );
     } catch (error) {
       next(error);
     }

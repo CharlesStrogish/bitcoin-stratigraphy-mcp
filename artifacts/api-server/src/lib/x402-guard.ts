@@ -246,6 +246,11 @@ function wrapGuardPaymentMiddleware(
         env,
       });
       if (result.settled) {
+        res.locals.guardSettlement = {
+          settled: true,
+          rail: "aws_billing_x402",
+          payerRefSha256: null,
+        };
         res.setHeader("PAYMENT-RESPONSE", result.paymentResponseHeader);
         res.setHeader("X-PAYMENT-RESPONSE", result.paymentResponseHeader);
         if (options.enforceNoStore) res.setHeader("Cache-Control", "no-store");
@@ -285,6 +290,11 @@ function wrapGuardPaymentMiddleware(
         env,
       });
       if (result.settled) {
+        res.locals.guardSettlement = {
+          settled: true,
+          rail: "circle_batched_usdc",
+          payerRefSha256: null,
+        };
         res.setHeader("PAYMENT-RESPONSE", result.paymentResponseHeader);
         res.setHeader("X-PAYMENT-RESPONSE", result.paymentResponseHeader);
         if (options.enforceNoStore) res.setHeader("Cache-Control", "no-store");
@@ -378,7 +388,16 @@ function wrapGuardPaymentMiddleware(
       return origJson(body);
     }) as typeof res.json;
 
-    return middleware(req, res, next);
+    return middleware(req, res, (err?: unknown) => {
+      if (!err) {
+        res.locals.guardSettlement = {
+          settled: true,
+          rail: "x402",
+          payerRefSha256: null,
+        };
+      }
+      next(err);
+    });
   };
 }
 

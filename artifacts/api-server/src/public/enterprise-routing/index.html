@@ -526,6 +526,10 @@ if (challengeRes.status === 402) {
           <p>Verify the Ed25519-signed yield floor and five eligible rails at <a href="/.well-known/covenant.json">/.well-known/covenant.json</a> and <a href="/.well-known/covenant-rules.json">/.well-known/covenant-rules.json</a>.</p>
         </li>
         <li>
+          <strong>Causal Receipt Chaining &amp; Per-Call <code>2100 bps</code> <code>yield_receipt</code></strong>
+          <p>Pass optional <code>parent_receipt_hash</code>, <code>chain_depth</code>, and <code>yield_beneficiary_sha256</code> on any of the 5 paid guard routes to link multi-step trajectories (<code>R0 -&gt; R1 -&gt; R2 -&gt; R3</code>) with Ed25519-signed <code>bs.causal.v1</code> and <code>bs.yield.v1</code> receipts verifiable offline against <a href="/.well-known/jwks.json">/.well-known/jwks.json</a>.</p>
+        </li>
+        <li>
           <strong>Verified SDK Packages &amp; Registry Identifiers</strong>
           <p><code>@bitcoinstratigraphy/agent-yield</code> (npm), <code>@bitcoin-stratigraphy/sdk</code> (npm), <code>bitcoin-stratigraphy-enterprise</code> (PyPI), and <code>com.bitcoinstratigraphy/mcp</code> (Official MCP Registry / Glama).</p>
         </li>

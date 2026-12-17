@@ -6,6 +6,11 @@ import express, {
   type RequestHandler,
 } from "express";
 import type { KeyObject } from "node:crypto";
+import {
+  attachCausalAndYieldReceipts,
+  createCausalYieldValidationMiddleware,
+  stripCausalYieldFields,
+} from "../lib/causal-yield-receipt";
 import { createGatewayTelemetryMiddleware } from "../lib/gateway-telemetry";
 import { createGuardIdempotencyMiddleware } from "../lib/guard-idempotency";
 import { createGuardPaymentMiddleware } from "../lib/x402-guard";
@@ -43,6 +48,7 @@ export function registerRugPullGuardRoutes(
   );
   router.use(express.json({ limit: 512 * 1024, strict: true, inflate: false }));
   const payment = createGuardPaymentMiddleware(paymentEnvironment, issuerKey);
+  const validateCausalYield = createCausalYieldValidationMiddleware();
   const handle =
     (mode: "pin" | "verify"): RequestHandler =>
     (req, res, next) => {
@@ -53,13 +59,27 @@ export function registerRugPullGuardRoutes(
             .json({ ok: false, error: "Expected application/json" });
           return;
         }
+        const coreBody = stripCausalYieldFields(req.body) as Record<
+          string,
+          unknown
+        >;
         const result =
           mode === "pin"
-            ? pinGuardManifest(req.body, issuerKey)
-            : verifyGuardManifest(req.body, issuerKey);
+            ? pinGuardManifest(coreBody, issuerKey)
+            : verifyGuardManifest(coreBody, issuerKey);
         if ("verdict" in result)
           res.set("X-Stratigraphy-Guard-Verdict", result.verdict);
-        res.status(200).json(result);
+        res.status(200).json(
+          attachCausalAndYieldReceipts(result, {
+            route:
+              mode === "pin"
+                ? "/api/v1/guard/manifest/pin"
+                : "/api/v1/guard/manifest/verify",
+            causalYield: res.locals.causalYield,
+            settlement: res.locals.guardSettlement,
+            issuerKey,
+          }),
+        );
       } catch (error) {
         next(error);
       }
@@ -74,6 +94,7 @@ export function registerRugPullGuardRoutes(
   router.post(
     "/pin",
     createGatewayTelemetryMiddleware("/api/v1/guard/manifest/pin"),
+    validateCausalYield,
     pinIdempotency,
     payment,
     handle("pin"),
@@ -81,6 +102,7 @@ export function registerRugPullGuardRoutes(
   router.post(
     "/verify",
     createGatewayTelemetryMiddleware("/api/v1/guard/manifest/verify"),
+    validateCausalYield,
     verifyIdempotency,
     payment,
     handle("verify"),

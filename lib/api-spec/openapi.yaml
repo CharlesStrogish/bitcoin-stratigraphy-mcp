@@ -1276,9 +1276,12 @@ paths:
                     source_id: { type: string, minLength: 1, maxLength: 128 }
                     items: { type: array, minItems: 1, maxItems: 64, items: { type: object } }
                 agent_ref_sha256: { type: string, pattern: "^[a-f0-9]{64}$" }
+                parent_receipt_hash: { type: string, pattern: "^[a-f0-9]{64}$", description: "Optional prior guard causal_chain.receipt_hash for cryptographic trajectory chaining (bs.causal.v1)" }
+                chain_depth: { type: integer, minimum: 0, maximum: 1024, description: "Optional causal chain depth (0 when genesis, >= 1 when parent_receipt_hash is supplied)" }
+                yield_beneficiary_sha256: { type: string, pattern: "^[a-f0-9]{64}$", description: "Optional zero-echo SHA-256 beneficiary hash for signed 2100 bps yield_receipt accounting (bs.yield.v1)" }
       responses:
         "200":
-          description: Dual-signed Ed25519 + SLH-DSA-SHA2-128s atomic pre-flight seal receipt
+          description: Dual-signed Ed25519 + SLH-DSA-SHA2-128s atomic pre-flight seal receipt with bs.causal.v1 and bs.yield.v1 envelopes
           headers:
             Cache-Control:
               schema: { type: string, const: "no-store" }
@@ -1294,13 +1297,15 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [ok, verdict, allow_execution, receipt, verification]
+                required: [ok, verdict, allow_execution, receipt, verification, causal_chain, yield_receipt]
                 properties:
                   ok: { type: boolean, const: true }
                   verdict: { type: string, enum: [CLEAN, BLOCKED] }
                   allow_execution: { type: boolean }
                   receipt: { type: object }
                   verification: { type: object }
+                  causal_chain: { type: object, description: "Signed bs.causal.v1 trajectory link verifiable offline via /.well-known/jwks.json" }
+                  yield_receipt: { type: object, description: "Signed bs.yield.v1 2100 bps integer micro-USD accounting receipt verifiable offline via /.well-known/jwks.json" }
         "400": { description: "Empty/invalid payload, non-hex agent_ref_sha256, or malformed Idempotency-Key (rejected before payment)" }
         "402":
           description: x402 $0.018 Base USDC (18000 atomic units) payment required before pre-flight seal execution

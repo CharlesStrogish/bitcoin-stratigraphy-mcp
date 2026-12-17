@@ -18,6 +18,10 @@ export interface GatewayRouteCounters {
   aws_billing_x402_attempts: number;
   circle_batch_quotes: number;
   circle_batch_attempts: number;
+  causal_chained_calls: number;
+  yield_receipts_issued: number;
+  yield_receipts_eligible: number;
+  yield_receipts_ineligible: number;
 }
 
 export interface GatewayTelemetrySnapshot {
@@ -63,6 +67,10 @@ function emptyCounters(): GatewayRouteCounters {
     aws_billing_x402_attempts: 0,
     circle_batch_quotes: 0,
     circle_batch_attempts: 0,
+    causal_chained_calls: 0,
+    yield_receipts_issued: 0,
+    yield_receipts_eligible: 0,
+    yield_receipts_ineligible: 0,
   };
 }
 
@@ -139,6 +147,17 @@ class ZeroPiiGatewayTelemetry {
     this.bucket(routePath).circle_batch_attempts += 1;
   }
 
+  recordCausalChainedCall(routePath: string): void {
+    this.bucket(routePath).causal_chained_calls += 1;
+  }
+
+  recordYieldReceipt(routePath: string, eligible: boolean): void {
+    const entry = this.bucket(routePath);
+    entry.yield_receipts_issued += 1;
+    if (eligible) entry.yield_receipts_eligible += 1;
+    else entry.yield_receipts_ineligible += 1;
+  }
+
   snapshot(): GatewayTelemetrySnapshot {
     const totals = emptyCounters();
     const routes: Record<string, GatewayRouteCounters> = {};
@@ -159,6 +178,10 @@ class ZeroPiiGatewayTelemetry {
       totals.aws_billing_x402_attempts += counters.aws_billing_x402_attempts;
       totals.circle_batch_quotes += counters.circle_batch_quotes;
       totals.circle_batch_attempts += counters.circle_batch_attempts;
+      totals.causal_chained_calls += counters.causal_chained_calls;
+      totals.yield_receipts_issued += counters.yield_receipts_issued;
+      totals.yield_receipts_eligible += counters.yield_receipts_eligible;
+      totals.yield_receipts_ineligible += counters.yield_receipts_ineligible;
     }
     return {
       ok: true,

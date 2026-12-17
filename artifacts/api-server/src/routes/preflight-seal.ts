@@ -6,6 +6,11 @@ import express, {
   type RequestHandler,
 } from "express";
 import type { KeyObject } from "node:crypto";
+import {
+  attachCausalAndYieldReceipts,
+  createCausalYieldValidationMiddleware,
+  stripCausalYieldFields,
+} from "../lib/causal-yield-receipt";
 import { createGatewayTelemetryMiddleware } from "../lib/gateway-telemetry";
 import { createGuardIdempotencyMiddleware } from "../lib/guard-idempotency";
 import {
@@ -115,12 +120,15 @@ export function registerPreflightSealRoutes(
   };
 
   // Validate input strictly BEFORE payment challenge or settlement (fail-closed HTTP 400).
+  const validateCausalYield = createCausalYieldValidationMiddleware();
   const validateBeforePayment: RequestHandler = (req, res, next) => {
     try {
       if (!req.is("application/json")) {
         throw new PreflightSealInputError("Expected application/json");
       }
-      res.locals.validatedPreflight = validatePreflightSealInput(req.body);
+      res.locals.validatedPreflight = validatePreflightSealInput(
+        stripCausalYieldFields(req.body),
+      );
       next();
     } catch (error) {
       next(error);
@@ -143,6 +151,7 @@ export function registerPreflightSealRoutes(
     "/seal",
     telemetry,
     ensureKeysReady,
+    validateCausalYield,
     validateBeforePayment,
     idempotency,
     payment,
@@ -158,7 +167,14 @@ export function registerPreflightSealRoutes(
           executePreflightSeal(validated, issuerKey, pqcKey),
         );
         res.set("X-Stratigraphy-Preflight-Verdict", result.verdict);
-        res.status(200).json(result);
+        res.status(200).json(
+          attachCausalAndYieldReceipts(result, {
+            route: "/api/v1/guard/preflight/seal",
+            causalYield: res.locals.causalYield,
+            settlement: res.locals.guardSettlement,
+            issuerKey,
+          }),
+        );
       } catch (error) {
         next(error);
       }

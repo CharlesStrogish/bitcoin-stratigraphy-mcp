@@ -5,6 +5,8 @@ import express, {
   type ErrorRequestHandler,
   type RequestHandler,
 } from "express";
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
 import type { KeyObject } from "node:crypto";
 import {
   attachCausalAndYieldReceipts,
@@ -76,6 +78,40 @@ export function registerMandateWitnessRoutes(
       })
       .status(200)
       .send(schemaBody);
+  });
+
+  // PB-4: Self-contained zero-dependency offline verifier ESM bundle (connect-src 'none' safe).
+  const verifierBundleCandidates = [
+    path.resolve(process.cwd(), "artifacts/api-server/dist/public/static/bs-verify.mjs"),
+    path.resolve(process.cwd(), "artifacts/api-server/src/public/static/bs-verify.mjs"),
+    path.resolve(process.cwd(), "dist/public/static/bs-verify.mjs"),
+    path.resolve(process.cwd(), "src/public/static/bs-verify.mjs"),
+    path.resolve(process.cwd(), "artifacts/bitcoin-stratigraphy-dashboard/public/static/bs-verify.mjs"),
+  ];
+  let cachedVerifierBundle: string | null = null;
+  app.get("/static/bs-verify.mjs", (_req, res) => {
+    if (cachedVerifierBundle === null) {
+      for (const candidate of verifierBundleCandidates) {
+        if (existsSync(candidate)) {
+          cachedVerifierBundle = readFileSync(candidate, "utf8");
+          break;
+        }
+      }
+    }
+    if (cachedVerifierBundle === null) {
+      res.status(404).json({ ok: false, error: "verifier_bundle_not_found" });
+      return;
+    }
+    res.removeHeader("Access-Control-Allow-Credentials");
+    res
+      .set({
+        "Content-Type": "text/javascript; charset=utf-8",
+        "Cache-Control": "public, max-age=3600",
+        "Access-Control-Allow-Origin": "*",
+        "X-Content-Type-Options": "nosniff",
+      })
+      .status(200)
+      .send(cachedVerifierBundle);
   });
 
   const getPqcKey = createLazyPqcKeyLoader(pqcEnvironment);

@@ -530,4 +530,14 @@ test("PB-3 Step 1 & Step 2: MIT schema, pre-payment fail-closed 400s, x402 402 c
     Buffer.byteLength(JSON.stringify(spec), "utf8") < 1024 * 1024,
     "OpenAPI JSON must stay under 1 MB",
   );
+
+  // Permanent PB-4 regression guard: production reverse proxy MUST route /schemas to api-server
+  const apiToml = readFileSync(
+    path.join(root, "artifacts/api-server/.replit-artifact/artifact.toml"),
+    "utf8",
+  );
+  assert.ok(
+    apiToml.includes('"/schemas"'),
+    'artifacts/api-server/.replit-artifact/artifact.toml must include "/schemas" in paths',
+  );
 });

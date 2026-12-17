@@ -56,6 +56,8 @@ test("all active SDK, cookbook and server route sources have correctly positione
   );
   assert.ok(paths.length > 0);
   for (const path of paths) {
+    // PB-4 zero-dependency offline verifier (@bitcoinstratigraphy/verify) is MIT-licensed.
+    if (path.startsWith("sdk/verifier/")) continue;
     const lines = read(path).split(/\r?\n/);
     let position = lines[0].startsWith("#!") ? 1 : 0;
     if (path.endsWith(".py")) {

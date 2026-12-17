@@ -126,6 +126,11 @@ async function buildAll() {
     path.resolve(distDir, "public/enterprise-routing"),
     { recursive: true },
   );
+  await mkdir(path.resolve(distDir, "public/static"), { recursive: true });
+  await cp(
+    path.resolve(artifactDir, "src/public/static/bs-verify.mjs"),
+    path.resolve(distDir, "public/static/bs-verify.mjs"),
+  );
   // Only publish the public integration examples, never the workspace itself.
   await mkdir(path.resolve(distDir, "audit-worker/cookbooks"), {
     recursive: true,

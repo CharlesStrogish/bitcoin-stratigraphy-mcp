@@ -1,0 +1,47 @@
+{
+  "name": "@bitcoinstratigraphy/verify",
+  "version": "0.1.0",
+  "description": "Zero-dependency MIT-licensed offline verifier for Bitcoin Stratigraphy Ed25519 + NIST FIPS 205 (SLH-DSA-SHA2-128s) receipts, PB-2 causal chains & 2100 bps yield receipts, PB-3 bs.mandate.v1 commerce witnesses, and covenant pins.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/core.js",
+  "types": "./dist/core.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/core.d.ts",
+      "import": "./dist/core.js"
+    },
+    "./live": {
+      "types": "./dist/live-wedge.d.ts",
+      "import": "./dist/live-wedge.js"
+    }
+  },
+  "bin": {
+    "bs-verify": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build": "node build.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {},
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "keywords": [
+    "ed25519",
+    "fips-205",
+    "slh-dsa",
+    "post-quantum",
+    "rfc8785",
+    "rfc6962",
+    "jwks",
+    "x402",
+    "offline-verifier",
+    "ai-agent-security"
+  ]
+}

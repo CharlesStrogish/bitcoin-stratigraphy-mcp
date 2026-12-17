@@ -96,6 +96,7 @@ export async function registerNavigationApi(app) {
       "/.well-known/covenant.json",
       "/.well-known/covenant-rules.json",
       "/schemas/bs.mandate.v1.json",
+      "/static/bs-verify.mjs",
       "/.well-known/jwks.json",
       "/.well-known/jwks-pqc.json",
       "/.well-known/integrity.json",

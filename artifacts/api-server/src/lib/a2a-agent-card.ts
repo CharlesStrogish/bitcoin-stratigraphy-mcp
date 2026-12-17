@@ -66,6 +66,8 @@ export function buildA2aDiscovery(privateKey: KeyObject) {
     enterprise_routing_url: canonicalUrl("/enterprise-routing"),
     mandate_schema_url: canonicalUrl("/schemas/bs.mandate.v1.json"),
     mandate_witness_url: canonicalUrl("/api/v1/witness/mandate/seal"),
+    offline_verifier_bundle_url: canonicalUrl("/static/bs-verify.mjs"),
+    offline_verifier_package: "@bitcoinstratigraphy/verify",
     humanPermissionRequired: false,
     kycRequired: false,
     selfServeX402: true,

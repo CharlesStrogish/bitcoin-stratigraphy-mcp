@@ -43,6 +43,11 @@ _EXPORTS = {
     ),
     "audit_journal": ("audit_verifier", "audit_journal"),
     "OtsVerifier": ("audit_verifier_ots", "OtsVerifier"),
+    "canonicalize_rfc8785": ("offline_verifier", "canonicalize_rfc8785"),
+    "select_jwk_by_kid": ("offline_verifier", "select_jwk_by_kid"),
+    "verify_causal_chain": ("offline_verifier", "verify_causal_chain"),
+    "verify_mandate_witness": ("offline_verifier", "verify_mandate_witness"),
+    "verify_covenant_pin": ("offline_verifier", "verify_covenant_pin"),
 }
 
 __all__ = list(_EXPORTS)

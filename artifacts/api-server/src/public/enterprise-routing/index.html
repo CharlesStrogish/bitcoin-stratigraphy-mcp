@@ -527,7 +527,11 @@ if (challengeRes.status === 402) {
         </li>
         <li>
           <strong>Causal Receipt Chaining &amp; Per-Call <code>2100 bps</code> <code>yield_receipt</code></strong>
-          <p>Pass optional <code>parent_receipt_hash</code>, <code>chain_depth</code>, and <code>yield_beneficiary_sha256</code> on any of the 5 paid guard routes to link multi-step trajectories (<code>R0 -&gt; R1 -&gt; R2 -&gt; R3</code>) with Ed25519-signed <code>bs.causal.v1</code> and <code>bs.yield.v1</code> receipts verifiable offline against <a href="/.well-known/jwks.json">/.well-known/jwks.json</a>.</p>
+          <p>Pass optional <code>parent_receipt_hash</code>, <code>chain_depth</code>, and <code>yield_beneficiary_sha256</code> on any paid guard or witness route to link multi-step trajectories (<code>R0 -&gt; R1 -&gt; R2 -&gt; R3</code>) with Ed25519-signed <code>bs.causal.v1</code> and <code>bs.yield.v1</code> receipts verifiable offline against <a href="/.well-known/jwks.json">/.well-known/jwks.json</a>.</p>
+        </li>
+        <li>
+          <strong>Neutral Dual-Signature Commerce Witness (<code>bs.mandate.v1</code> — <code>$0.015</code>)</strong>
+          <p>Fetch the MIT-licensed Draft 2020-12 schema at <a href="/schemas/bs.mandate.v1.json">/schemas/bs.mandate.v1.json</a> and counter-sign zero-echo agent mandates via <code>POST /api/v1/witness/mandate/seal</code> (Ed25519 + NIST FIPS 205 <code>SLH-DSA-SHA2-128s</code> + RFC 6962 Bitcoin anchor, <code>2100 bps</code> yield accounting, and PB-2 causal chaining).</p>
         </li>
         <li>
           <strong>Verified SDK Packages &amp; Registry Identifiers</strong>

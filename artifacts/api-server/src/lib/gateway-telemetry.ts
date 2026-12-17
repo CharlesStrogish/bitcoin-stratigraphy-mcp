@@ -22,6 +22,8 @@ export interface GatewayRouteCounters {
   yield_receipts_issued: number;
   yield_receipts_eligible: number;
   yield_receipts_ineligible: number;
+  mandate_witness_seals: number;
+  mandate_counterparty_verified: number;
 }
 
 export interface GatewayTelemetrySnapshot {
@@ -40,6 +42,7 @@ const KNOWN_ROUTES = [
   "/api/v1/guard/manifest/verify",
   "/api/v1/guard/pqc/attest",
   "/api/v1/guard/preflight/seal",
+  "/api/v1/witness/mandate/seal",
   "/api/v1/billing/aws-x402/quote",
   "/api/v1/settlement/circle-batch/quote",
   "/api/v1/settlement/circle-batch/status",
@@ -71,6 +74,8 @@ function emptyCounters(): GatewayRouteCounters {
     yield_receipts_issued: 0,
     yield_receipts_eligible: 0,
     yield_receipts_ineligible: 0,
+    mandate_witness_seals: 0,
+    mandate_counterparty_verified: 0,
   };
 }
 
@@ -158,6 +163,15 @@ class ZeroPiiGatewayTelemetry {
     else entry.yield_receipts_ineligible += 1;
   }
 
+  recordMandateWitnessSeal(
+    counterpartyVerified: boolean,
+    routePath = "/api/v1/witness/mandate/seal",
+  ): void {
+    const entry = this.bucket(routePath);
+    entry.mandate_witness_seals += 1;
+    if (counterpartyVerified) entry.mandate_counterparty_verified += 1;
+  }
+
   snapshot(): GatewayTelemetrySnapshot {
     const totals = emptyCounters();
     const routes: Record<string, GatewayRouteCounters> = {};
@@ -182,6 +196,8 @@ class ZeroPiiGatewayTelemetry {
       totals.yield_receipts_issued += counters.yield_receipts_issued;
       totals.yield_receipts_eligible += counters.yield_receipts_eligible;
       totals.yield_receipts_ineligible += counters.yield_receipts_ineligible;
+      totals.mandate_witness_seals += counters.mandate_witness_seals;
+      totals.mandate_counterparty_verified += counters.mandate_counterparty_verified;
     }
     return {
       ok: true,

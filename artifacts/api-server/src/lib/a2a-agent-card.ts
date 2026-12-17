@@ -64,6 +64,8 @@ export function buildA2aDiscovery(privateKey: KeyObject) {
     provider: { organization: "Bitcoin Stratigraphy", url: CANONICAL_ORIGIN },
     documentationUrl: canonicalUrl("/docs"),
     enterprise_routing_url: canonicalUrl("/enterprise-routing"),
+    mandate_schema_url: canonicalUrl("/schemas/bs.mandate.v1.json"),
+    mandate_witness_url: canonicalUrl("/api/v1/witness/mandate/seal"),
     humanPermissionRequired: false,
     kycRequired: false,
     selfServeX402: true,

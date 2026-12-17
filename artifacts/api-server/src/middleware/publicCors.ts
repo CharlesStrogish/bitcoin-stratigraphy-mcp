@@ -24,8 +24,10 @@ function usesExplicitGatewayAllowHeaders(pathname: string): boolean {
   if (lower === "/.well-known/mcp/server-card.json") return false;
   return (
     lower.startsWith("/api/v1/guard/") ||
+    lower.startsWith("/api/v1/witness/") ||
     lower.startsWith("/api/v1/billing/") ||
     lower.startsWith("/api/v1/settlement/") ||
+    lower.startsWith("/schemas/") ||
     lower.startsWith("/.well-known/")
   );
 }

@@ -1318,6 +1318,122 @@ paths:
         "415": { description: Content-Encoding or character encoding is unsupported }
         "429": { description: Rate limit or PQC signing concurrency queue saturated }
         "503": { description: PQC or classical signing key or x402 facilitator unavailable }
+  /schemas/bs.mandate.v1.json:
+    get:
+      operationId: getMandateV1Schema
+      summary: Get the MIT-licensed Draft 2020-12 JSON Schema for bs.mandate.v1
+      description: >-
+        Public read-only, zero-payment, MIT-licensed Draft 2020-12 JSON Schema defining
+        Bitcoin Stratigraphy Neutral Commerce Mandate (bs.mandate.v1) for x402, A2A, AP2,
+        L402, and multi-cloud autonomous agent commerce witnessing.
+      tags: [proof]
+      security: []
+      responses:
+        "200":
+          description: Authoritative MIT-licensed Draft 2020-12 JSON Schema for bs.mandate.v1
+          headers:
+            Cache-Control:
+              schema: { type: string, const: "public, max-age=3600" }
+          content:
+            application/schema+json:
+              schema:
+                type: object
+  /v1/witness/mandate/seal:
+    post:
+      operationId: sealMandateWitness
+      summary: Stateless dual-signature commerce witness (bs.mandate.v1) with Ed25519 + NIST FIPS 205 + RFC 6962 Bitcoin anchor
+      description: >-
+        Zero-echo, fail-closed neutral commerce witness ($0.015 / 15000 atomic Base Mainnet USDC
+        or micro-USD) counter-signing bs.mandate.v1 commitments with classical Ed25519
+        (/.well-known/jwks.json) and NIST FIPS 205 SLH-DSA-SHA2-128s (/.well-known/jwks-pqc.json),
+        RFC 6962 Bitcoin time anchor leaf commitment, optional buyer/seller Ed25519 counterparty
+        signature verification, and PB-2 causal_chain + 2100 bps yield_receipt envelopes.
+        Validates input (HTTP 400) before payment challenge or settlement.
+      tags: [proof]
+      security: []
+      parameters:
+        - in: header
+          name: PAYMENT-SIGNATURE
+          required: false
+          description: Base64 x402 v2 payment payload (legacy X-PAYMENT also accepted)
+          schema: { type: string }
+        - in: header
+          name: Idempotency-Key
+          required: false
+          description: Optional 8-128 char printable ASCII key for safe replay without double-charging
+          schema: { type: string, minLength: 8, maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [mandate_id, protocol, buyer_ref_sha256, seller_ref_sha256, terms_sha256, spend_cap, privacy_bounds]
+              properties:
+                schema_version: { type: string, const: "bs.mandate.v1" }
+                mandate_id: { type: string, minLength: 8, maxLength: 128, pattern: "^[A-Za-z0-9._:-]{8,128}$" }
+                protocol: { type: string, enum: [x402, a2a, ap2, l402, multi_cloud] }
+                buyer_ref_sha256: { type: string, pattern: "^[a-f0-9]{64}$" }
+                seller_ref_sha256: { type: string, pattern: "^[a-f0-9]{64}$" }
+                terms_sha256: { type: string, pattern: "^[a-f0-9]{64}$" }
+                spend_cap:
+                  type: object
+                  required: [max_amount_micro_usd, currency, expires_at]
+                  properties:
+                    max_amount_micro_usd: { type: integer, minimum: 1, maximum: 1000000000000000 }
+                    currency: { type: string, enum: [USD, USDC, BTC_SATS] }
+                    max_amount_atomic: { type: string, pattern: "^[1-9][0-9]{0,35}$" }
+                    expires_at: { type: string, format: date-time }
+                privacy_bounds:
+                  type: object
+                  required: [zero_pii, payload_custody, allowed_retention_seconds]
+                  properties:
+                    zero_pii: { type: boolean, const: true }
+                    payload_custody: { type: string, const: "none" }
+                    allowed_retention_seconds: { type: integer, minimum: 0, maximum: 315360000 }
+                    data_residency_sha256: { type: string, pattern: "^[a-f0-9]{64}$" }
+                counterparty_signatures: { type: object }
+                parent_receipt_hash: { type: string, pattern: "^[a-f0-9]{64}$" }
+                chain_depth: { type: integer, minimum: 0, maximum: 1024 }
+                yield_beneficiary_sha256: { type: string, pattern: "^[a-f0-9]{64}$" }
+      responses:
+        "200":
+          description: Dual-signed Ed25519 + SLH-DSA-SHA2-128s bs.mandate.witness.v1 receipt with RFC 6962 anchor, bs.causal.v1, and bs.yield.v1
+          headers:
+            Cache-Control:
+              schema: { type: string, const: "no-store" }
+            X-Stratigraphy-Mandate-Verdict:
+              schema: { type: string, const: "SEALED" }
+            PAYMENT-RESPONSE:
+              schema: { type: string }
+            Idempotency-Replayed:
+              schema: { type: string }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, verdict, allow_execution, witness, signatures, verification, causal_chain, yield_receipt]
+                properties:
+                  ok: { type: boolean, const: true }
+                  verdict: { type: string, const: "SEALED" }
+                  allow_execution: { type: boolean, const: true }
+                  witness: { type: object }
+                  signatures: { type: object }
+                  verification: { type: object }
+                  causal_chain: { type: object }
+                  yield_receipt: { type: object }
+        "400": { description: "Invalid bs.mandate.v1 fields, expired spend_cap, zero_pii violation, tampered counterparty signature, or malformed PB-2 fields (rejected before payment)" }
+        "402":
+          description: x402 $0.015 Base USDC (15000 atomic units) payment required before mandate witnessing
+          headers:
+            PAYMENT-REQUIRED:
+              schema: { type: string }
+        "409": { description: Idempotency-Key conflict (key reused with a mutated mandate or parent_receipt_hash) }
+        "413": { description: Wire body exceeds 512 KiB }
+        "415": { description: Content-Encoding or character encoding is unsupported }
+        "429": { description: Rate limit or PQC signing concurrency queue saturated }
+        "503": { description: PQC or classical signing key or x402 facilitator unavailable }
   /v1/grounding/daily:
     get:
       operationId: getDailyGroundingBeacon

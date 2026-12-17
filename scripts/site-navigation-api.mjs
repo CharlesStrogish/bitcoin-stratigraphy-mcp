@@ -46,6 +46,7 @@ export async function registerNavigationApi(app) {
         export { registerFinalityRoutes } from "./src/routes/mcp-finality";
         export { FinalityError } from "./src/lib/mcp-finality-tasks";
         export { registerPqcAttestRoutes } from "./src/routes/pqc-attest";
+        export { registerMandateWitnessRoutes } from "./src/routes/mandate-witness";
         export { registerX402DiscoveryRoutes } from "./src/routes/x402-discovery";
         export { evaluateContextPoisoning } from "./src/lib/context-poisoning-guard";
         export { contextGuardExample } from "./src/lib/context-guard-discovery";
@@ -94,6 +95,7 @@ export async function registerNavigationApi(app) {
       "/api/v1/grounding/daily",
       "/.well-known/covenant.json",
       "/.well-known/covenant-rules.json",
+      "/schemas/bs.mandate.v1.json",
       "/.well-known/jwks.json",
       "/.well-known/jwks-pqc.json",
       "/.well-known/integrity.json",
@@ -143,6 +145,15 @@ export async function registerNavigationApi(app) {
     routes.registerToolIntegrityRoute(capture, routes.mcpToolDefinitions, key);
     const pqcFixtureKeys = routes.slh_dsa_sha2_128s.keygen(new Uint8Array(48).fill(0x11));
     routes.registerPqcAttestRoutes(
+      capture,
+      key,
+      {},
+      {
+        BS_PQC_SLH_DSA_SECRET_KEY_HEX: Buffer.from(pqcFixtureKeys.secretKey).toString("hex"),
+        BS_PQC_SLH_DSA_KID: "bs-slh-dsa-sha2-128s-v1",
+      },
+    );
+    routes.registerMandateWitnessRoutes(
       capture,
       key,
       {},

@@ -83,6 +83,13 @@ const GUARD_ROUTE_TAGS: Record<string, readonly string[]> = {
     "owasp-asi",
     "x402",
   ]),
+  "/api/v1/witness/mandate/seal": sanitizeResourceTags([
+    "commerce",
+    "mandate-witness",
+    "fips-205",
+    "rfc6962",
+    "x402",
+  ]),
 };
 
 function normalizeCaip2Network(value: unknown): unknown {
@@ -776,6 +783,78 @@ export function createPreflightSealPaymentMiddleware(
   return wrapGuardPaymentMiddleware(middleware, {
     routePrefix: "/api/v1/guard/preflight",
     verdictHeaderName: "X-Stratigraphy-Preflight-Verdict",
+    enforceNoStore: true,
+    issuerKey,
+    env,
+    config,
+  });
+}
+
+// Additive PB-3 Neutral Commerce Witness (bs.mandate.v1) registration: existing routes unchanged.
+import {
+  mandateWitnessDescription,
+  mandateWitnessDiscovery,
+} from "./mandate-witness-discovery";
+
+export function mandateWitnessPaymentRoutes(
+  config: Extract<GuardPaymentConfig, { enabled: true }>,
+  env: Environment = process.env,
+) {
+  return {
+    "POST /seal": {
+      accepts: {
+        scheme: "exact",
+        network: config.network,
+        payTo: config.payTo,
+        price: price(
+          env.X402_WITNESS_MANDATE_PRICE === undefined
+            ? "$0.015"
+            : env.X402_WITNESS_MANDATE_PRICE,
+          "X402_WITNESS_MANDATE_PRICE",
+        ),
+      },
+      description: mandateWitnessDescription,
+      mimeType: "application/json",
+      extensions: mandateWitnessDiscovery(),
+    },
+  };
+}
+
+export function createMandateWitnessPaymentMiddleware(
+  env: Environment = process.env,
+  issuerKey?: KeyObject,
+): RequestHandler {
+  const config = parseGuardPaymentConfig(env);
+  if (!config.enabled) return (_req, _res, next) => next();
+  const routes = mandateWitnessPaymentRoutes(config, env);
+  const facilitatorConfig = guardFacilitatorConfig(config);
+  if (!facilitatorConfig) {
+    return (_req, res) => {
+      res.status(503).json({ error: "X402_FACILITATOR_UNCONFIGURED" });
+    };
+  }
+  const server = new x402ResourceServer(
+    new HTTPFacilitatorClient({ ...facilitatorConfig, timeoutMs: 10_000 }),
+  )
+    .register(config.network, new ExactEvmScheme())
+    .registerExtension(bazaarResourceServerExtension)
+    .onVerifyFailure(async () => ({
+      recovered: true,
+      result: { isValid: false, invalidReason: "facilitator_verification_unavailable" },
+    }))
+    .onSettleFailure(async () => ({
+      recovered: true,
+      result: {
+        success: false,
+        errorReason: "facilitator_settlement_unconfirmed",
+        transaction: "",
+        network: config.network,
+      },
+    }));
+  const middleware = paymentMiddleware(routes, server);
+  return wrapGuardPaymentMiddleware(middleware, {
+    routePrefix: "/api/v1/witness/mandate",
+    verdictHeaderName: "X-Stratigraphy-Mandate-Verdict",
     enforceNoStore: true,
     issuerKey,
     env,

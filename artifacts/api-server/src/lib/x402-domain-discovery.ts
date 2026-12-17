@@ -5,6 +5,7 @@ import { ExactEvmScheme } from "@x402/evm/exact/server";
 import {
   contextGuardPaymentRoutes,
   guardPaymentRoutes,
+  mandateWitnessPaymentRoutes,
   parseGuardPaymentConfig,
   pqcAttestPaymentRoutes,
   preflightSealPaymentRoutes,
@@ -29,6 +30,8 @@ export async function buildX402DomainDiscovery(
       ({ route, value, prefix: "/api/v1/guard/pqc" })),
     ...Object.entries(preflightSealPaymentRoutes(config, env)).map(([route, value]) =>
       ({ route, value, prefix: "/api/v1/guard/preflight" })),
+    ...Object.entries(mandateWitnessPaymentRoutes(config, env)).map(([route, value]) =>
+      ({ route, value, prefix: "/api/v1/witness/mandate" })),
   ] : [];
   const scheme = new ExactEvmScheme();
   const resources = await Promise.all(routes.map(async ({ route, value, prefix }) => {

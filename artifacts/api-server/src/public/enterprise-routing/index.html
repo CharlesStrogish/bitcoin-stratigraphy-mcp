@@ -534,8 +534,8 @@ if (challengeRes.status === 402) {
           <p>Fetch the MIT-licensed Draft 2020-12 schema at <a href="/schemas/bs.mandate.v1.json">/schemas/bs.mandate.v1.json</a> and counter-sign zero-echo agent mandates via <code>POST /api/v1/witness/mandate/seal</code> (Ed25519 + NIST FIPS 205 <code>SLH-DSA-SHA2-128s</code> + RFC 6962 Bitcoin anchor, <code>2100 bps</code> yield accounting, and PB-2 causal chaining).</p>
         </li>
         <li>
-          <strong>Zero-Dependency Offline Verifier (<code>@bitcoinstratigraphy/verify</code> &amp; <code>bs-verify</code> CLI)</strong>
-          <p>Verify Ed25519 + NIST FIPS 205 receipts, PB-2 causal chains, PB-3 <code>bs.mandate.v1</code> witnesses, and covenant pins with zero network calls via <code>@bitcoinstratigraphy/verify</code>, <code>bs-verify</code> CLI, <code>bitcoin-stratigraphy-enterprise</code> Python offline verifier, or the portable browser/edge bundle at <a href="/static/bs-verify.mjs">/static/bs-verify.mjs</a>.</p>
+          <strong>Zero-Dependency Offline Verifier &amp; Public Inspector (<code>@bitcoinstratigraphy/verify</code>, <code>bs-verify inspect</code> &amp; <code>/static/verify.html#inspector</code>)</strong>
+          <p>Inspect MCP manifests for invisible Unicode smuggling and silent drift, validate A2A <code>a2a-x402</code> Agent Cards, and verify Ed25519 + NIST FIPS 205 receipts, PB-2 causal chains, PB-3 <code>bs.mandate.v1</code> witnesses, and covenant pins with zero network calls at <a href="/static/verify.html#inspector">/static/verify.html#inspector</a>, via <code>bs-verify inspect manifest.json</code>, or with <a href="/static/bs-verify.mjs">/static/bs-verify.mjs</a>.</p>
         </li>
         <li>
           <strong>Verified SDK Packages &amp; Registry Identifiers</strong>

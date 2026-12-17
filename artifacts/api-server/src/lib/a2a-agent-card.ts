@@ -68,6 +68,7 @@ export function buildA2aDiscovery(privateKey: KeyObject) {
     mandate_witness_url: canonicalUrl("/api/v1/witness/mandate/seal"),
     offline_verifier_bundle_url: canonicalUrl("/static/bs-verify.mjs"),
     offline_verifier_package: "@bitcoinstratigraphy/verify",
+    public_inspector_url: canonicalUrl("/static/verify.html#inspector"),
     humanPermissionRequired: false,
     kycRequired: false,
     selfServeX402: true,

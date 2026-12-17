@@ -5,6 +5,9 @@ import { createPublicKey, generateKeyPairSync, sign } from "node:crypto";
 import test from "node:test";
 import {
   canonicalizeRfc8785,
+  inspectA2aAgentCard,
+  inspectInvisibleUnicode,
+  inspectMcpManifest,
   selectJwkByKid,
   sha256Hex,
   verifyCovenantPin,
@@ -63,4 +66,22 @@ test("core canonicalization, SHA-256, JWKS kid lookup, and covenant pin fail-clo
   });
   assert.equal(req.url, "https://bitcoinstratigraphy.com/api/v1/witness/mandate/seal");
   assert.equal(req.headers["Idempotency-Key"], "idem-0001");
+
+  const uni = inspectInvisibleUnicode({ a: "ok\u202E" });
+  assert.equal(uni.clean, false);
+  assert.equal(uni.findings[0].codepoint, "U+202E");
+
+  const mcpOk = await inspectMcpManifest({
+    tools: [{ name: "t1", description: "Clean tool", inputSchema: { type: "object" } }],
+  });
+  assert.equal(mcpOk.pass, true);
+
+  const a2aOk = await inspectA2aAgentCard({
+    name: "Test Agent",
+    url: "https://example.com/mcp",
+    version: "1.0.0",
+    capabilities: { extensions: [{ uri: "https://github.com/google-agentic-commerce/a2a-x402" }] },
+    skills: [{ id: "s1", name: "Skill 1" }],
+  });
+  assert.equal(a2aOk.pass, true);
 });

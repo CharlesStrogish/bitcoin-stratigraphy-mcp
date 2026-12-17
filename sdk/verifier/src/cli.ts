@@ -4,6 +4,8 @@
 // 100% offline CLI verifier (zero network calls).
 import { readFileSync } from "node:fs";
 import {
+  inspectA2aAgentCard,
+  inspectMcpManifest,
   verifyCausalChain,
   verifyCovenantPin,
   verifyGuardReceipt,
@@ -18,6 +20,7 @@ function usage(): string {
     "  bs-verify chain    <chain.json>    --jwks <jwks.json>",
     "  bs-verify mandate  <witness.json>  --jwks <jwks.json> [--pqc-jwks <jwks-pqc.json>]",
     "  bs-verify covenant <covenant.json> [--rules <covenant-rules.json>] [--jwks <jwks.json>] [--pin <sha256>]",
+    "  bs-verify inspect  <file.json>     [--type auto|mcp|a2a] [--expected-sha256 <64-hex>]",
   ].join("\n");
 }
 
@@ -95,6 +98,50 @@ async function main(): Promise<void> {
     });
     process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
     process.exit(result.valid ? 0 : 1);
+  }
+
+  if (command === "inspect") {
+    const typeFlag = (flags.get("--type") ?? "auto").toLowerCase();
+    const expectedSha = flags.get("--expected-sha256");
+    if (!["auto", "mcp", "a2a"].includes(typeFlag)) {
+      throw new Error(`Invalid --type value: ${typeFlag} (expected auto|mcp|a2a)`);
+    }
+    const obj =
+      artifact !== null && typeof artifact === "object" && !Array.isArray(artifact)
+        ? (artifact as Record<string, unknown>)
+        : null;
+    const looksLikeMcp =
+      obj !== null &&
+      (Array.isArray(obj.tools) ||
+        (obj.result !== null &&
+          typeof obj.result === "object" &&
+          Array.isArray((obj.result as Record<string, unknown>).tools)));
+    const looksLikeA2a =
+      obj !== null &&
+      (Array.isArray(obj.skills) ||
+        (obj.capabilities !== null && typeof obj.capabilities === "object"));
+
+    const mode =
+      typeFlag === "mcp"
+        ? "mcp"
+        : typeFlag === "a2a"
+          ? "a2a"
+          : looksLikeMcp
+            ? "mcp"
+            : looksLikeA2a
+              ? "a2a"
+              : "mcp";
+
+    if (mode === "a2a") {
+      const result = await inspectA2aAgentCard(artifact);
+      process.stdout.write(`${JSON.stringify({ mode: "a2a", ...result }, null, 2)}\n`);
+      process.exit(result.pass ? 0 : 1);
+    }
+    const result = await inspectMcpManifest(artifact, {
+      expectedManifestSha256: expectedSha,
+    });
+    process.stdout.write(`${JSON.stringify({ mode: "mcp", ...result }, null, 2)}\n`);
+    process.exit(result.pass ? 0 : 1);
   }
 
   throw new Error(`Unknown command: ${command}`);

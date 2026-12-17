@@ -37,7 +37,13 @@ bs-verify receipt  preflight.json --jwks jwks.json --pqc-jwks jwks-pqc.json
 bs-verify chain    trajectory.json --jwks jwks.json
 bs-verify mandate  witness.json --jwks jwks.json --pqc-jwks jwks-pqc.json
 bs-verify covenant covenant.json --rules covenant-rules.json --jwks jwks.json
+bs-verify inspect manifest.json --type auto
+bs-verify inspect agent-card.json --type a2a
 ```
+
+## Public Deterministic Manifest & Receipt Inspector
+
+Run the same zero-network `@bitcoinstratigraphy/verify` engine directly in any browser with zero server uploads (`connect-src 'none'`) at `https://bitcoinstratigraphy.com/static/verify.html#inspector`.
 
 Exits `0` when `valid: true`, `1` on any verification failure or tamper.
 

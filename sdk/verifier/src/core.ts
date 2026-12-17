@@ -3,6 +3,17 @@
 // 100% offline, zero-network, zero-Node-import portable verifier core
 // compatible with Node 22+, Deno, Bun, Cloudflare Workers, and Browsers.
 import { verifySlhDsaSha2128s } from "./slh-dsa-128s.mjs";
+export {
+  inspectInvisibleUnicode,
+  inspectMcpManifest,
+  inspectA2aAgentCard,
+  type UnicodeFinding,
+  type InvisibleUnicodeResult,
+  type InspectorCheck,
+  type PoisoningFinding,
+  type McpManifestInspectionResult,
+  type A2aAgentCardInspectionResult,
+} from "./inspector.js";
 
 const ED25519_SPKI_PREFIX = new Uint8Array([
   0x30, 0x2a, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x03, 0x21, 0x00,

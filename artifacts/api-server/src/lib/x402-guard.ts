@@ -90,6 +90,13 @@ const GUARD_ROUTE_TAGS: Record<string, readonly string[]> = {
     "rfc6962",
     "x402",
   ]),
+  "/api/v1/stratum/drift/query": sanitizeResourceTags([
+    "security",
+    "mcp-drift-stratum",
+    "fips-205",
+    "rfc6962",
+    "x402",
+  ]),
 };
 
 function normalizeCaip2Network(value: unknown): unknown {
@@ -855,6 +862,78 @@ export function createMandateWitnessPaymentMiddleware(
   return wrapGuardPaymentMiddleware(middleware, {
     routePrefix: "/api/v1/witness/mandate",
     verdictHeaderName: "X-Stratigraphy-Mandate-Verdict",
+    enforceNoStore: true,
+    issuerKey,
+    env,
+    config,
+  });
+}
+
+// Additive PB-6 Global Public MCP Drift Stratum registration: existing routes unchanged.
+import {
+  stratumDriftQueryDescription,
+  stratumDriftQueryDiscovery,
+} from "./stratum-drift-discovery";
+
+export function stratumDriftQueryPaymentRoutes(
+  config: Extract<GuardPaymentConfig, { enabled: true }>,
+  env: Environment = process.env,
+) {
+  return {
+    "POST /query": {
+      accepts: {
+        scheme: "exact",
+        network: config.network,
+        payTo: config.payTo,
+        price: price(
+          env.X402_STRATUM_DRIFT_PRICE === undefined
+            ? "$0.005"
+            : env.X402_STRATUM_DRIFT_PRICE,
+          "X402_STRATUM_DRIFT_PRICE",
+        ),
+      },
+      description: stratumDriftQueryDescription,
+      mimeType: "application/json",
+      extensions: stratumDriftQueryDiscovery(),
+    },
+  };
+}
+
+export function createStratumDriftQueryPaymentMiddleware(
+  env: Environment = process.env,
+  issuerKey?: KeyObject,
+): RequestHandler {
+  const config = parseGuardPaymentConfig(env);
+  if (!config.enabled) return (_req, _res, next) => next();
+  const routes = stratumDriftQueryPaymentRoutes(config, env);
+  const facilitatorConfig = guardFacilitatorConfig(config);
+  if (!facilitatorConfig) {
+    return (_req, res) => {
+      res.status(503).json({ error: "X402_FACILITATOR_UNCONFIGURED" });
+    };
+  }
+  const server = new x402ResourceServer(
+    new HTTPFacilitatorClient({ ...facilitatorConfig, timeoutMs: 10_000 }),
+  )
+    .register(config.network, new ExactEvmScheme())
+    .registerExtension(bazaarResourceServerExtension)
+    .onVerifyFailure(async () => ({
+      recovered: true,
+      result: { isValid: false, invalidReason: "facilitator_verification_unavailable" },
+    }))
+    .onSettleFailure(async () => ({
+      recovered: true,
+      result: {
+        success: false,
+        errorReason: "facilitator_settlement_unconfirmed",
+        transaction: "",
+        network: config.network,
+      },
+    }));
+  const middleware = paymentMiddleware(routes, server);
+  return wrapGuardPaymentMiddleware(middleware, {
+    routePrefix: "/api/v1/stratum/drift",
+    verdictHeaderName: "X-Stratigraphy-Stratum-Status",
     enforceNoStore: true,
     issuerKey,
     env,

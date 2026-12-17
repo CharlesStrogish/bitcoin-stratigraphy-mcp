@@ -27,6 +27,7 @@ export const COVENANT_QUALIFICATION_RULES = Object.freeze({
     "/api/v1/guard/pqc/attest",
     "/api/v1/guard/preflight/seal",
     "/api/v1/witness/mandate/seal",
+    "/api/v1/stratum/drift/query",
     "/mcp",
   ]),
   excluded_routes: Object.freeze([

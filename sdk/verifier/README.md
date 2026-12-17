@@ -43,7 +43,7 @@ bs-verify inspect agent-card.json --type a2a
 
 ## Public Deterministic Manifest & Receipt Inspector
 
-Run the same zero-network `@bitcoinstratigraphy/verify` engine directly in any browser with zero server uploads (`connect-src 'none'`) at `https://bitcoinstratigraphy.com/static/verify.html#inspector`.
+Run the same zero-network `@bitcoinstratigraphy/verify` engine directly in any browser with zero server uploads (`connect-src 'none'`) at `https://bitcoinstratigraphy.com/static/verify.html#inspector`. Supports `verifyStratumHead()` (`bs.drift.stratum.head.v1`) and `verifyStratumReport()` (`bs.drift.stratum.v1`) for the Global Public MCP Drift Stratum (`GET /api/v1/stratum/head` & `POST /api/v1/stratum/drift/query`).
 
 Exits `0` when `valid: true`, `1` on any verification failure or tamper.
 

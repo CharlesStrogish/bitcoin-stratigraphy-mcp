@@ -69,6 +69,8 @@ export function buildA2aDiscovery(privateKey: KeyObject) {
     offline_verifier_bundle_url: canonicalUrl("/static/bs-verify.mjs"),
     offline_verifier_package: "@bitcoinstratigraphy/verify",
     public_inspector_url: canonicalUrl("/static/verify.html#inspector"),
+    drift_stratum_head_url: canonicalUrl("/api/v1/stratum/head"),
+    drift_stratum_query_url: canonicalUrl("/api/v1/stratum/drift/query"),
     humanPermissionRequired: false,
     kycRequired: false,
     selfServeX402: true,

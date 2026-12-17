@@ -9,6 +9,7 @@ import {
   parseGuardPaymentConfig,
   pqcAttestPaymentRoutes,
   preflightSealPaymentRoutes,
+  stratumDriftQueryPaymentRoutes,
 } from "./x402-guard";
 import { CANONICAL_ORIGIN, canonicalUrl } from "./public-site";
 
@@ -32,6 +33,8 @@ export async function buildX402DomainDiscovery(
       ({ route, value, prefix: "/api/v1/guard/preflight" })),
     ...Object.entries(mandateWitnessPaymentRoutes(config, env)).map(([route, value]) =>
       ({ route, value, prefix: "/api/v1/witness/mandate" })),
+    ...Object.entries(stratumDriftQueryPaymentRoutes(config, env)).map(([route, value]) =>
+      ({ route, value, prefix: "/api/v1/stratum/drift" })),
   ] : [];
   const scheme = new ExactEvmScheme();
   const resources = await Promise.all(routes.map(async ({ route, value, prefix }) => {

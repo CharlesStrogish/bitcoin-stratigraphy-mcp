@@ -24,6 +24,9 @@ export interface GatewayRouteCounters {
   yield_receipts_ineligible: number;
   mandate_witness_seals: number;
   mandate_counterparty_verified: number;
+  stratum_drift_queries: number;
+  stratum_observations_recorded: number;
+  stratum_drift_transitions_detected: number;
 }
 
 export interface GatewayTelemetrySnapshot {
@@ -43,6 +46,8 @@ const KNOWN_ROUTES = [
   "/api/v1/guard/pqc/attest",
   "/api/v1/guard/preflight/seal",
   "/api/v1/witness/mandate/seal",
+  "/api/v1/stratum/head",
+  "/api/v1/stratum/drift/query",
   "/api/v1/billing/aws-x402/quote",
   "/api/v1/settlement/circle-batch/quote",
   "/api/v1/settlement/circle-batch/status",
@@ -76,6 +81,9 @@ function emptyCounters(): GatewayRouteCounters {
     yield_receipts_ineligible: 0,
     mandate_witness_seals: 0,
     mandate_counterparty_verified: 0,
+    stratum_drift_queries: 0,
+    stratum_observations_recorded: 0,
+    stratum_drift_transitions_detected: 0,
   };
 }
 
@@ -172,6 +180,20 @@ class ZeroPiiGatewayTelemetry {
     if (counterpartyVerified) entry.mandate_counterparty_verified += 1;
   }
 
+  recordStratumEvent(
+    event: {
+      query?: boolean;
+      observationRecorded?: boolean;
+      driftTransitionDetected?: boolean;
+    },
+    routePath = "/api/v1/stratum/drift/query",
+  ): void {
+    const entry = this.bucket(routePath);
+    if (event.query) entry.stratum_drift_queries += 1;
+    if (event.observationRecorded) entry.stratum_observations_recorded += 1;
+    if (event.driftTransitionDetected) entry.stratum_drift_transitions_detected += 1;
+  }
+
   snapshot(): GatewayTelemetrySnapshot {
     const totals = emptyCounters();
     const routes: Record<string, GatewayRouteCounters> = {};
@@ -198,6 +220,9 @@ class ZeroPiiGatewayTelemetry {
       totals.yield_receipts_ineligible += counters.yield_receipts_ineligible;
       totals.mandate_witness_seals += counters.mandate_witness_seals;
       totals.mandate_counterparty_verified += counters.mandate_counterparty_verified;
+      totals.stratum_drift_queries += counters.stratum_drift_queries;
+      totals.stratum_observations_recorded += counters.stratum_observations_recorded;
+      totals.stratum_drift_transitions_detected += counters.stratum_drift_transitions_detected;
     }
     return {
       ok: true,

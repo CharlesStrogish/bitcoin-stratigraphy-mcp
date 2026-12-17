@@ -29,6 +29,7 @@ export const CANONICAL_GUARD_MICRO_USD: Readonly<Record<string, number>> = Objec
   "/api/v1/guard/pqc/attest": 15000,
   "/api/v1/guard/preflight/seal": 18000,
   "/api/v1/witness/mandate/seal": 15000,
+  "/api/v1/stratum/drift/query": 5000,
 });
 
 const SHA256_HEX_RE = /^[0-9a-f]{64}$/i;

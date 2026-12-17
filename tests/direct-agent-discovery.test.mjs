@@ -20,6 +20,7 @@ const { registerContextPoisoningGuardRoutes } = await load("routes/context-poiso
 const { registerPqcAttestRoutes } = await load("routes/pqc-attest");
 const { registerPreflightSealRoutes } = await load("routes/preflight-seal");
 const { registerMandateWitnessRoutes } = await load("routes/mandate-witness");
+const { registerMcpDriftStratumRoutes } = await load("routes/mcp-drift-stratum");
 const { apiRootAliases } = await load("middleware/apiRootAliases");
 const key = generateKeyPairSync("ed25519").privateKey;
 const pqcTestKeyHex = Buffer.from(
@@ -37,6 +38,7 @@ const paths = [
   "/api/v1/guard/pqc/attest",
   "/api/v1/guard/preflight/seal",
   "/api/v1/witness/mandate/seal",
+  "/api/v1/stratum/drift/query",
 ];
 
 async function listen(t, app) {
@@ -71,6 +73,7 @@ async function fixture(t) {
   registerPqcAttestRoutes(app, key, env, pqcEnv);
   registerPreflightSealRoutes(app, key, env, pqcEnv);
   registerMandateWitnessRoutes(app, key, env, pqcEnv);
+  registerMcpDriftStratumRoutes(app, key, env, pqcEnv);
   const api = await listen(t, app);
   const validator = express();
   registerRugPullGuardRoutes(validator, key, {});
@@ -78,6 +81,7 @@ async function fixture(t) {
   registerPqcAttestRoutes(validator, key, {}, pqcEnv);
   registerPreflightSealRoutes(validator, key, {}, pqcEnv);
   registerMandateWitnessRoutes(validator, key, {}, pqcEnv);
+  registerMcpDriftStratumRoutes(validator, key, {}, pqcEnv);
   const unpaidValidator = await listen(t, validator);
   const directory = await mkdtemp(path.join(tmpdir(), "direct-discovery-"));
   await writeFile(path.join(directory, "index.html"), "<html>SPA MUST NOT LEAK</html>");
@@ -132,7 +136,8 @@ test("compact x402 discovery matches actual unpaid 402 terms and examples on all
       method: "POST", headers: { "Content-Type": "application/json" },
       body:
         route === "/api/v1/guard/preflight/seal" ||
-        route === "/api/v1/witness/mandate/seal"
+        route === "/api/v1/witness/mandate/seal" ||
+        route === "/api/v1/stratum/drift/query"
           ? JSON.stringify(resource.example)
           : "{}",
     });
@@ -168,8 +173,9 @@ test("x402 discovery tracks configured network and per-route prices, and never i
     X402_GUARD_VERIFY_PRICE: "$0.003", X402_GUARD_PQC_PRICE: "$0.015",
     X402_GUARD_PREFLIGHT_PRICE: "$0.018",
     X402_WITNESS_MANDATE_PRICE: "$0.015",
+    X402_STRATUM_DRIFT_PRICE: "$0.005",
   });
-  assert.deepEqual(manifest.resources.map(({ accepts: [terms] }) => terms.amount), ["1000", "2000", "3000", "15000", "18000", "15000"]);
+  assert.deepEqual(manifest.resources.map(({ accepts: [terms] }) => terms.amount), ["1000", "2000", "3000", "15000", "18000", "15000", "5000"]);
   for (const { accepts: [terms] } of manifest.resources) {
     assert.equal(terms.payTo, payTo);
     assert.equal(terms.network, "eip155:84532");

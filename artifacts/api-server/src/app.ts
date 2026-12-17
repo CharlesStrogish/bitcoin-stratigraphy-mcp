@@ -29,6 +29,7 @@ import { registerContextPoisoningGuardRoutes } from "./routes/context-poisoning-
 import { registerPqcAttestRoutes } from "./routes/pqc-attest";
 import { registerPreflightSealRoutes } from "./routes/preflight-seal";
 import { registerMandateWitnessRoutes } from "./routes/mandate-witness";
+import { registerMcpDriftStratumRoutes } from "./routes/mcp-drift-stratum";
 import { registerDailyGroundingBeaconRoutes } from "./routes/daily-grounding-beacon";
 import { registerAgentSkillsRoutes } from "./routes/agent-skills";
 import { registerYieldCovenantRoute } from "./routes/yield-covenant";
@@ -175,6 +176,7 @@ registerContextPoisoningGuardRoutes(app, toolIntegrityKey);
 registerPqcAttestRoutes(app, toolIntegrityKey);
 registerPreflightSealRoutes(app, toolIntegrityKey);
 registerMandateWitnessRoutes(app, toolIntegrityKey);
+registerMcpDriftStratumRoutes(app, toolIntegrityKey);
 registerAwsBillingX402Routes(app, toolIntegrityKey);
 registerCircleBatchedSettlementRoutes(app, toolIntegrityKey);
 registerYieldCovenantRoute(app, toolIntegrityKey);

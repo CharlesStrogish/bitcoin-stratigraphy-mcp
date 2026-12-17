@@ -1338,6 +1338,76 @@ paths:
             application/schema+json:
               schema:
                 type: object
+  /v1/stratum/head:
+    get:
+      operationId: getMcpDriftStratumHead
+      summary: Free Ed25519-signed RFC 6962 Signed Tree Head for the Global Public MCP Drift Stratum
+      description: >-
+        Returns the latest Ed25519-signed bs.drift.stratum.head.v1 Signed Tree Head
+        (RFC 6962 binary Merkle root, genesis/latest leaf hashes, tracked public server count,
+        and total drift transitions). Zero authentication, zero payment, zero PII, zero payload custody.
+      tags: [proof]
+      security: []
+      responses:
+        "200":
+          description: Ed25519-signed RFC 6962 Signed Tree Head
+          content:
+            application/json:
+              schema:
+                type: object
+  /v1/stratum/drift/query:
+    post:
+      operationId: queryMcpDriftStratum
+      summary: Call-0 public MCP server stability & silent rug-pull drift query ($0.005)
+      description: >-
+        Query the anonymized, append-only RFC 6962 Bitcoin-anchored Global Public MCP Drift Stratum
+        ($0.005 / 5000 atomic Base Mainnet USDC or micro-USD) by public_server_id or server_key_sha256.
+        Private/internal endpoints and raw IP literals fail closed with HTTP 400 before payment.
+        Returns dual-signed Ed25519 + NIST FIPS 205 (SLH-DSA-SHA2-128s) bs.drift.stratum.v1 report
+        with PB-2 causal_chain + 2100 bps yield_receipt envelopes. Zero raw payloads stored.
+      tags: [proof]
+      security: []
+      parameters:
+        - in: header
+          name: PAYMENT-SIGNATURE
+          required: false
+          description: Base64 x402 v2 payment payload (legacy X-PAYMENT also accepted)
+          schema: { type: string }
+        - in: header
+          name: Idempotency-Key
+          required: false
+          description: Optional 8-128 char printable ASCII key for safe replay without double-charging
+          schema: { type: string, minLength: 8, maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                public_server_id: { type: string, maxLength: 256 }
+                server_key_sha256: { type: string, pattern: "^[a-f0-9]{64}$" }
+                current_manifest_sha256: { type: string, pattern: "^[a-f0-9]{64}$" }
+                tools: { type: array }
+                tool_count: { type: integer, minimum: 1, maximum: 256 }
+                contribute_observation: { type: boolean }
+                parent_receipt_hash: { type: string, pattern: "^[a-f0-9]{64}$" }
+                chain_depth: { type: integer, minimum: 0, maximum: 1024 }
+                yield_beneficiary_sha256: { type: string, pattern: "^[a-f0-9]{64}$" }
+      responses:
+        "200":
+          description: Dual-signed bs.drift.stratum.v1 stability & drift report with PB-2 causal_chain and yield_receipt
+          content:
+            application/json:
+              schema:
+                type: object
+        "400":
+          description: Private endpoint forbidden or invalid request (pre-payment fail-closed)
+        "402":
+          description: Payment Required (x402 v2 PAYMENT-REQUIRED header)
+        "409":
+          description: Idempotency-Key conflict on mutated payload
   /v1/witness/mandate/seal:
     post:
       operationId: sealMandateWitness

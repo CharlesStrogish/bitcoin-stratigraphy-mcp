@@ -25,6 +25,7 @@ function usesExplicitGatewayAllowHeaders(pathname: string): boolean {
   return (
     lower.startsWith("/api/v1/guard/") ||
     lower.startsWith("/api/v1/witness/") ||
+    lower.startsWith("/api/v1/stratum/") ||
     lower.startsWith("/api/v1/billing/") ||
     lower.startsWith("/api/v1/settlement/") ||
     lower.startsWith("/schemas/") ||

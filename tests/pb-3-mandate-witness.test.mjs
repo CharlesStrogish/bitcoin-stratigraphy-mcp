@@ -479,7 +479,7 @@ test("PB-3 Step 1 & Step 2: MIT schema, pre-payment fail-closed 400s, x402 402 c
     `x402.json exceeded 16 KB: ${Buffer.byteLength(x402Text, "utf8")}`,
   );
   const x402Doc = JSON.parse(x402Text);
-  assert.equal(x402Doc.resources.length, 6);
+  assert.equal(x402Doc.resources.length, 7);
   const witnessResource = x402Doc.resources.find((r) =>
     r.url.endsWith("/api/v1/witness/mandate/seal"),
   );

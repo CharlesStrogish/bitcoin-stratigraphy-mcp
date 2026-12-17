@@ -29,6 +29,7 @@ export const CANONICAL_GUARD_FEE_MICRO_USD: Readonly<Record<string, number>> =
     "/api/v1/guard/pqc/attest": 15000,
     "/api/v1/guard/preflight/seal": 18000,
     "/api/v1/witness/mandate/seal": 15000,
+    "/api/v1/stratum/drift/query": 5000,
   });
 
 export const ELIGIBLE_YIELD_RAILS = new Set<string>([

@@ -982,6 +982,8 @@ export interface VerifyAnyArtifactResult {
   valid: boolean;
   artifact_type:
     | "bs.mandate.witness.v1"
+    | "bs.drift.stratum.head.v1"
+    | "bs.drift.stratum.v1"
     | "bs.causal.v1"
     | "preflight_seal_v1"
     | "covenant"
@@ -992,6 +994,226 @@ export interface VerifyAnyArtifactResult {
 }
 
 /** Auto-detect artifact type and dispatch to the exact offline verifier. */
+export interface StratumHeadVerificationResult {
+  valid: boolean;
+  stratum_merkle_root_sha256: string;
+  stratum_log_length: number;
+  ed25519_valid: boolean;
+  errors: string[];
+}
+
+export interface StratumReportVerificationResult {
+  valid: boolean;
+  status: string;
+  stratum_merkle_root_sha256: string;
+  ed25519_valid: boolean;
+  fips_205_valid: boolean;
+  errors: string[];
+}
+
+export async function verifyStratumHead(
+  head: unknown,
+  options: { jwks: JwkSet | ClassicalOkpJwk },
+): Promise<StratumHeadVerificationResult> {
+  const errors: string[] = [];
+  if (!isPlainRecord(head)) {
+    return {
+      valid: false,
+      stratum_merkle_root_sha256: "",
+      stratum_log_length: 0,
+      ed25519_valid: false,
+      errors: ["stratum_head_not_object"],
+    };
+  }
+  if (head.schema_version !== "bs.drift.stratum.head.v1") {
+    errors.push("invalid_stratum_head_schema_version");
+  }
+  if (head.pii_collected !== false) errors.push("pii_collected_must_be_false");
+  if (head.payload_custody !== false) errors.push("payload_custody_must_be_false");
+  if (head.private_urls_stored !== false) {
+    errors.push("private_urls_stored_must_be_false");
+  }
+  const rootHex =
+    typeof head.stratum_merkle_root_sha256 === "string"
+      ? head.stratum_merkle_root_sha256
+      : "";
+  if (!SHA256_HEX_RE.test(rootHex)) {
+    errors.push("invalid_stratum_merkle_root_sha256");
+  }
+  const logLen =
+    typeof head.stratum_log_length === "number" &&
+    Number.isSafeInteger(head.stratum_log_length) &&
+    head.stratum_log_length >= 1
+      ? head.stratum_log_length
+      : 0;
+  if (logLen < 1) errors.push("invalid_stratum_log_length");
+
+  const { signature, ...unsigned } = head;
+  let ed25519Valid = false;
+  if (!isPlainRecord(signature) || typeof signature.sig_base64url !== "string") {
+    errors.push("missing_ed25519_signature");
+  } else {
+    const payloadBytes = encoder.encode(canonicalizeRfc8785(unsigned));
+    const expectedSha = await sha256Hex(payloadBytes);
+    if (signature.payload_sha256 !== expectedSha) {
+      errors.push("ed25519_payload_sha256_mismatch");
+    }
+    try {
+      const kid = typeof signature.kid === "string" ? signature.kid : undefined;
+      const jwk = selectJwkByKid(options.jwks, kid);
+      ed25519Valid = await verifyEd25519WithJwk(
+        jwk,
+        payloadBytes,
+        signature.sig_base64url,
+      );
+    } catch {
+      ed25519Valid = false;
+    }
+    if (!ed25519Valid) errors.push("invalid_ed25519_signature");
+  }
+
+  return {
+    valid: errors.length === 0 && ed25519Valid,
+    stratum_merkle_root_sha256: rootHex,
+    stratum_log_length: logLen,
+    ed25519_valid: ed25519Valid,
+    errors,
+  };
+}
+
+export async function verifyStratumReport(
+  reportResponse: unknown,
+  options: VerificationKeyOptions,
+): Promise<StratumReportVerificationResult> {
+  const errors: string[] = [];
+  if (!isPlainRecord(reportResponse)) {
+    return {
+      valid: false,
+      status: "UNKNOWN",
+      stratum_merkle_root_sha256: "",
+      ed25519_valid: false,
+      fips_205_valid: false,
+      errors: ["stratum_response_not_object"],
+    };
+  }
+  const report = reportResponse.stratum_report;
+  const signatures = reportResponse.signatures;
+  if (!isPlainRecord(report) || !isPlainRecord(signatures)) {
+    return {
+      valid: false,
+      status: "UNKNOWN",
+      stratum_merkle_root_sha256: "",
+      ed25519_valid: false,
+      fips_205_valid: false,
+      errors: ["missing_stratum_report_or_signatures"],
+    };
+  }
+
+  if (report.schema_version !== "bs.drift.stratum.v1") {
+    errors.push("invalid_stratum_report_schema_version");
+  }
+  const status = typeof report.status === "string" ? report.status : "UNKNOWN";
+  if (
+    typeof reportResponse.status === "string" &&
+    reportResponse.status !== status
+  ) {
+    errors.push("top_level_status_mismatch");
+  }
+
+  const pg = report.privacy_guarantee;
+  if (
+    !isPlainRecord(pg) ||
+    pg.zero_pii !== true ||
+    pg.payload_custody !== "none" ||
+    pg.private_urls_stored !== false
+  ) {
+    errors.push("privacy_guarantee_failed");
+  }
+
+  const anchor = report.stratum_anchor;
+  const rootHex =
+    isPlainRecord(anchor) && typeof anchor.stratum_merkle_root_sha256 === "string"
+      ? anchor.stratum_merkle_root_sha256
+      : "";
+  if (
+    !isPlainRecord(anchor) ||
+    anchor.anchor_protocol !== "rfc6962_ots_bitcoin" ||
+    !SHA256_HEX_RE.test(rootHex)
+  ) {
+    errors.push("invalid_stratum_anchor");
+  }
+
+  const reportBytes = encoder.encode(canonicalizeRfc8785(report));
+  const expectedPayloadSha = await sha256Hex(reportBytes);
+
+  let ed25519Valid = false;
+  const edSig = signatures.ed25519;
+  if (!isPlainRecord(edSig) || typeof edSig.sig_base64url !== "string") {
+    errors.push("missing_ed25519_signature");
+  } else {
+    if (edSig.payload_sha256 !== expectedPayloadSha) {
+      errors.push("ed25519_payload_sha256_mismatch");
+    }
+    try {
+      const kid = typeof edSig.kid === "string" ? edSig.kid : undefined;
+      const jwk = selectJwkByKid(options.jwks, kid);
+      ed25519Valid = await verifyEd25519WithJwk(
+        jwk,
+        reportBytes,
+        edSig.sig_base64url,
+      );
+    } catch {
+      ed25519Valid = false;
+    }
+    if (!ed25519Valid) errors.push("invalid_ed25519_signature");
+  }
+
+  let fips205Valid = false;
+  const pqcSig = signatures.slh_dsa_sha2_128s;
+  if (!isPlainRecord(pqcSig) || typeof pqcSig.sig_base64url !== "string") {
+    errors.push("missing_fips_205_signature");
+  } else {
+    if (pqcSig.payload_sha256 !== expectedPayloadSha) {
+      errors.push("fips_205_payload_sha256_mismatch");
+    }
+    const pqcKid = typeof pqcSig.kid === "string" ? pqcSig.kid : undefined;
+    const pqcPub = resolvePqcPublicKeyBytes(
+      options.pqcJwks,
+      pqcKid,
+      typeof pqcSig.public_key_base64url === "string"
+        ? pqcSig.public_key_base64url
+        : undefined,
+    );
+    if (!pqcPub) {
+      errors.push("invalid_fips_205_public_key");
+    } else {
+      try {
+        const sigBytes = decodeBase64Url(pqcSig.sig_base64url);
+        fips205Valid = verifySlhDsaSha2128s(sigBytes, reportBytes, pqcPub);
+      } catch {
+        fips205Valid = false;
+      }
+      if (!fips205Valid) errors.push("invalid_fips_205_signature");
+    }
+  }
+
+  const embedded = await verifyEmbeddedCausalAndYield(
+    reportResponse,
+    options.jwks,
+    "/api/v1/stratum/drift/query",
+  );
+  errors.push(...embedded.errors);
+
+  return {
+    valid: errors.length === 0 && ed25519Valid && fips205Valid,
+    status,
+    stratum_merkle_root_sha256: rootHex,
+    ed25519_valid: ed25519Valid,
+    fips_205_valid: fips205Valid,
+    errors,
+  };
+}
+
 export async function verifyAnyArtifact(
   artifact: unknown,
   keys: VerificationKeyOptions & {
@@ -1014,6 +1236,27 @@ export async function verifyAnyArtifact(
       artifact_type: "unknown",
       checks: {},
       errors: ["artifact_not_object_or_array"],
+    };
+  }
+  if (artifact.schema_version === "bs.drift.stratum.head.v1") {
+    const res = await verifyStratumHead(artifact, { jwks: keys.jwks });
+    return {
+      valid: res.valid,
+      artifact_type: "bs.drift.stratum.head.v1",
+      checks: res as unknown as Record<string, unknown>,
+      errors: res.errors,
+    };
+  }
+  if (
+    isPlainRecord(artifact.stratum_report) &&
+    artifact.stratum_report.schema_version === "bs.drift.stratum.v1"
+  ) {
+    const res = await verifyStratumReport(artifact, keys);
+    return {
+      valid: res.valid,
+      artifact_type: "bs.drift.stratum.v1",
+      checks: res as unknown as Record<string, unknown>,
+      errors: res.errors,
     };
   }
   if (

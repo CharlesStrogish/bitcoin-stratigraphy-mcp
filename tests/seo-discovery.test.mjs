@@ -271,7 +271,7 @@ test("crawler rules and sitemap include developer pages and MCP discovery", asyn
     "../artifacts/bitcoin-stratigraphy-dashboard/blog/content.ts", import.meta.url,
   );
   const posts = readBlogPosts();
-  assert.equal(posts.length, 11);
+  assert.equal(posts.length, 12);
   for (const route of ["/", "/docs", "/cookbooks", "/blog/", "/grounding",
     ...posts.map((post) => `/blog/${post.slug}/`)]) {
     assert.equal(builtSitemap.split(`<loc>${origin}${route}</loc>`).length - 1, 1, route);

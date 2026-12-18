@@ -217,11 +217,27 @@ function escrowHead(html: string): string {
     `</script>\n<script id="escrow-application-jsonld" type="application/ld+json">${schema}</script>`);
 }
 
-function agentDiscoveryHtml(html: string): string {
+function agentDiscoveryHtml(html: string, omitProduct = false): string {
   let result = html;
-  if (!result.includes('id="agent-discovery-jsonld"')) {
-    const schema = JSON.stringify(AGENT_STRUCTURED_DATA).replace(/</g, "\\u003c");
-    result = result.replace("</head>", `<script id="agent-discovery-jsonld" type="application/ld+json">${schema}</script>\n</head>`);
+  const payload = omitProduct
+    ? {
+        ...AGENT_STRUCTURED_DATA,
+        "@graph": AGENT_STRUCTURED_DATA["@graph"].filter(
+          (entry) => entry["@type"] !== "Product",
+        ),
+      }
+    : AGENT_STRUCTURED_DATA;
+  const schema = JSON.stringify(payload).replace(/</g, "\\u003c");
+  if (result.includes('id="agent-discovery-jsonld"')) {
+    result = result.replace(
+      /<script\b[^>]*id="agent-discovery-jsonld"[^>]*>[\s\S]*?<\/script>/,
+      `<script id="agent-discovery-jsonld" type="application/ld+json">${schema}</script>`,
+    );
+  } else {
+    result = result.replace(
+      "</head>",
+      `<script id="agent-discovery-jsonld" type="application/ld+json">${schema}</script>\n</head>`,
+    );
   }
   if (!result.includes('id="agent-discovery-catalog"')) {
     result = result.replace("</body>", `${renderToStaticMarkup(createElement(AgentDiscoveryContent))}\n</body>`);
@@ -242,7 +258,12 @@ export function enterpriseSeoPlugin(): Plugin {
           .replace(/\/$/, "");
         const page = routes.find((page) => path.endsWith(`/${page.path}`));
         const rendered = page ? pageHead(html, page) : html;
-        return agentDiscoveryHtml(page?.path === "developers" || page?.path === "audit" || page?.path === "sandbox" ? rendered : escrowHead(rendered));
+        return agentDiscoveryHtml(
+          page?.path === "developers" || page?.path === "audit" || page?.path === "sandbox"
+            ? rendered
+            : escrowHead(rendered),
+          page?.path === "security",
+        );
       },
     },
     generateBundle: {
@@ -255,7 +276,10 @@ export function enterpriseSeoPlugin(): Plugin {
           this.emitFile({
             type: "asset",
             fileName: `${page.path}/index.html`,
-            source: agentDiscoveryHtml(pageHead(String(index.source), page)),
+            source: agentDiscoveryHtml(
+              pageHead(String(index.source), page),
+              page.path === "security",
+            ),
           });
         }
       },

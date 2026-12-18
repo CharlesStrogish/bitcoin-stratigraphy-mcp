@@ -92,22 +92,22 @@ test("L09 renders exact SEO, BlogPosting JSON-LD, live guard schema fields, and 
   assert.ok(post);
   assert.doesNotMatch(source, /hallucinat/i);
   checkArticle(renderBlogDocument(posts, post));
-  assert.equal(posts.length, 11);
-  assert.equal(posts[2].slug, slug);
+  assert.equal(posts.length, 12);
+  assert.equal(posts[3].slug, slug);
   assert.equal(
-    posts[3].slug,
+    posts[4].slug,
     "fail-closed-ai-agent-security-x402-sdks-post-quantum-agility",
   );
   const index = renderBlogDocument(posts);
   assert.match(index, /<p class="blog-kicker">.*AI AGENT SECURITY ENGINEERING<\/p>/);
-  assert.match(index, /data-testid="text-post-count">11 entries<\/p>/);
+  assert.match(index, /data-testid="text-post-count">12 entries<\/p>/);
   assert.match(index, /class="blog-layer" aria-hidden="true">L09<\/span>/);
   assert.match(index, /<time dateTime="2026-12-07">Dec 07, 2026<\/time>/i);
   const cards = [...index.matchAll(/data-testid="card-post-([^"]+)"/g)];
-  assert.equal(cards.length, 11);
-  assert.equal(cards[2][1], slug);
+  assert.equal(cards.length, 12);
+  assert.equal(cards[3][1], slug);
   assert.equal(
-    cards[3][1],
+    cards[4][1],
     "fail-closed-ai-agent-security-x402-sdks-post-quantum-agility",
   );
   const sitemap = blogSitemap(posts);

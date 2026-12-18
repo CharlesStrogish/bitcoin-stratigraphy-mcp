@@ -145,7 +145,7 @@ test("third article shares the existing index and article styling with complete 
   const post = posts.find((entry) => entry.slug === slug);
   assert.ok(post);
   assert.ok(posts.length >= 3);
-  assert.equal(posts[0].slug, "post-quantum-ai-agent-receipts-fips-205-shrincs-x402");
+  assert.equal(posts[0].slug, "zero-custody-ai-agent-security-six-layer-moat-pb1-pb6");
   assert.equal(post.date, "2026-11-17");
   const html = renderBlogDocument(posts, post);
   const index = renderBlogDocument(posts);

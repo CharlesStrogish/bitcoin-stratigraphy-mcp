@@ -106,7 +106,7 @@ export function renderBlogDocument(
     "utf8",
   );
   const json = JSON.stringify(blogSchema(post)).replace(/</g, "\\u003c");
-  const image = siteUrl("/og-image.png");
+  const image = siteUrl("/og-image.png?v=20261218");
   return `<!doctype html>
 <html lang="en"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -133,12 +133,17 @@ ${post?.keywords ? `<meta name="keywords" content="${escapeHtml(post.keywords.jo
 <meta property="og:type" content="${post ? "article" : "website"}">
 <meta property="og:url" content="${canonical}">
 <meta property="og:image" content="${image}">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Bitcoin Stratigraphy — Zero-Custody AI Agent Security">
 <meta property="og:site_name" content="Bitcoin Stratigraphy">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${escapeHtml(title)}">
 <meta name="twitter:description" content="${escapeHtml(description)}">
 <meta name="twitter:url" content="${canonical}">
 <meta name="twitter:image" content="${image}">
+<meta name="twitter:image:alt" content="Bitcoin Stratigraphy — Zero-Custody AI Agent Security">
 ${post ? `<meta property="article:published_time" content="${post.date}T00:00:00Z">` : ""}
 ${post?.dateModified ? `<meta property="article:modified_time" content="${post.dateModified}T00:00:00Z">` : ""}
 <script id="blog-jsonld" type="application/ld+json">${json}</script>

@@ -42,6 +42,7 @@ All 7 routes settle across 5 rails — Base Mainnet USDC (`eip155:8453`, x402 V2
 - [Developer Portal & API Reference](https://bitcoinstratigraphy.com/docs): Technical reference for 20 MCP tools, 7 x402 V2 routes, MIT `bs.mandate.v1`, `@bitcoinstratigraphy/verify` CLI, and flat OpenAPI 3.1.0.
 - [Security Attestation](https://bitcoinstratigraphy.com/security/): Audit evidence hashes, zero-custody architecture, Ed25519 + NIST FIPS 205 receipts, and NIP-98 scope.
 - [The Zero-Knowledge Log (Engineering Blog)](https://bitcoinstratigraphy.com/blog/): Deep technical posts on fail-closed AI agent security, OWASP 2026 defense, MCP pinning, and post-quantum agility.
+- [L12 Flagship Architecture Post (PB-1–PB-6)](https://bitcoinstratigraphy.com/blog/zero-custody-ai-agent-security-six-layer-moat-pb1-pb6/): 30-second reproducible terminal audit, 6-layer summary table, Python/Node pre-flight gates, and 5 enterprise settlement rails.
 - [Integration Cookbooks](https://bitcoinstratigraphy.com/cookbooks): Python and TypeScript quickstarts for LangChain, LlamaIndex, and CrewAI.
 
 ## Published Client Packages

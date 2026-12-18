@@ -223,8 +223,13 @@ test("agent SEO is additive and all dedicated pages emit initial HTML discovery"
     const software = graph.find((entry) => entry["@type"] === "SoftwareApplication");
     const product = graph.find((entry) => entry["@type"] === "Product");
     assert.equal(software.featureList.length, 20);
-    assert.equal(product.name, "$500 Enterprise API Block");
-    assert.equal(product.offers[0].price, "500.00");
+    if (asset.fileName === "security/index.html") {
+      assert.equal(product, undefined);
+    } else {
+      assert.equal(product.name, "$500 Enterprise API Block");
+      assert.equal(product.offers[0].price, "500.00");
+      assert.equal(product.offers[0].availability, "https://schema.org/InStock");
+    }
     for (const name of software.featureList) {
       assert.ok(asset.source.includes(`<dt>${name}</dt>`), `${asset.fileName}: ${name} is plain HTML`);
     }

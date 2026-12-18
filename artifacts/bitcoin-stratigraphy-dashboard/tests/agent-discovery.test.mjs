@@ -82,7 +82,7 @@ test("Product declares a real image and digital service without invented reviews
   const product = AGENT_STRUCTURED_DATA["@graph"].find(
     (entry) => entry["@type"] === "Product",
   );
-  assert.equal(product.image, "https://bitcoinstratigraphy.com/og-image.png");
+  assert.equal(product.image, "https://bitcoinstratigraphy.com/og-image.png?v=20261218");
   const image = await readFile(new URL("../public/og-image.png", import.meta.url));
   assert.equal(image.subarray(1, 4).toString(), "PNG");
   assert.equal(product.additionalType, "https://schema.org/Service");

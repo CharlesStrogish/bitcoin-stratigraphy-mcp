@@ -29,7 +29,7 @@ const SECTIONS = [
 ];
 
 const TITLE =
-  "Non-Custodial L402 Notarization for Autonomous AI: Securing Agent Swarms with Spend Controls and Verifiable Receipts";
+  "Non-Custodial AI Agent Security & Notarization: Securing Autonomous Swarms Across x402 V2 & L402 with Spend Controls and Verifiable Receipts";
 
 export default function ManifestoContent({ base = "/" }: { base?: string }) {
   const BASE = base.endsWith("/") ? base : `${base}/`;

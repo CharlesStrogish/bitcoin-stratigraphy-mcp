@@ -7,7 +7,7 @@ export const WHITEPAPER_SECTIONS = [
   { id: "compliance", title: "Article 12 mandate" },
   { id: "merkle", title: "Merkle recorders & OpenTimestamps" },
   { id: "arbitration", title: "Multi-vendor arbitration" },
-  { id: "circuit-breakers", title: "L402 circuit breakers" },
+  { id: "circuit-breakers", title: "x402 V2 & L402 circuit breakers" },
   { id: "deployment", title: "Licensing & air-gapped deployment" },
 ];
 

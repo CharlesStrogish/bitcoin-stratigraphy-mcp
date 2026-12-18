@@ -89,7 +89,7 @@ function Header() {
             Bitcoin <span>Stratigraphy</span>
           </h1>
           <h2 className="subtitle">
-            Fail-closed AI agent security and zero-custody cryptographic notarization — Architected by Charles R. Strogish. Replace centralized gatekeepers with verifiable math: stop OWASP 2026 prompt injection, RAG poisoning, and MCP rug pulls via 4 live PyPI/npm SDKs, $0.005 Base USDC x402 V2 guards, a $0.018 atomic FIPS 205 pre-flight seal, and RFC 6962 flight recorders for EU AI Act Article 12 compliance.
+            Fail-closed AI agent security and zero-custody cryptographic notarization — Architected by Charles R. Strogish. Replace trust-me security claims with offline-verifiable math: stop OWASP 2026 prompt injection, RAG poisoning, and MCP rug pulls via 20 MCP tools, 7 x402 V2 endpoints ($0.005–$0.018) across USD and crypto settlement rails, a $0.018 atomic NIST FIPS 205 pre-flight seal, a MIT offline verifier, a public MCP Drift Stratum, and RFC 6962 flight recorders for EU AI Act Article 12 audit readiness.
           </h2>
           <TrustBadges extra={
             <>

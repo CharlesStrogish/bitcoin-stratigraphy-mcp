@@ -122,11 +122,10 @@ export default function EnterprisePage() {
             </h1>
             <p className="subtitle">
               <strong className="text-foreground font-semibold">
-                Free, centralized APIs carry maximum cross-vendor liability.
+                Shared, mutable cloud logs create evidentiary blind spots during cross-vendor AI incidents.
               </strong>{" "}
               <span className="text-foreground">
-                The only engine providing mathematically non-repudiable Article
-                12 Flight Recorders, shifting liability off the enterprise.
+                Deploy zero-custody AI agent security behind your own firewall—delivering tamper-evident Ed25519 + NIST FIPS 205 receipts, RFC 6962 Article 12 Flight Recorders, and MIT-licensed offline verification, alongside enterprise AWS Billing USD and Stripe wholesale routing.
               </span>
             </p>
             <div className="ent-cta-row">

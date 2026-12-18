@@ -10,7 +10,7 @@ export const MANIFESTO_ARTICLE = {
   "@context": "https://schema.org",
   "@type": "Article",
   headline:
-    "Non-Custodial L402 Notarization for Autonomous AI: Securing Agent Swarms with Spend Controls and Verifiable Receipts",
+    "Non-Custodial AI Agent Security & Notarization: Securing Autonomous Swarms Across x402 V2 & L402 with Spend Controls and Verifiable Receipts",
   description: MANIFESTO_DESCRIPTION,
   url: MANIFESTO_URL,
   mainEntityOfPage: MANIFESTO_URL,

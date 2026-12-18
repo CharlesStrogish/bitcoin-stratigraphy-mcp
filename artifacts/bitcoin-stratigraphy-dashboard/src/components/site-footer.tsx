@@ -75,9 +75,7 @@ export default function SiteFooter() {
           </span>
           <span>
             <img src={`${import.meta.env.BASE_URL}favicon-32x32.png`} width="32" height="32" alt="" style={{ display: "inline-block", verticalAlign: "middle", marginRight: 8, objectFit: "contain" }} />
-            BITCOIN STRATIGRAPHY DATA ENGINE © 2026 | ARCHITECTED BY CHARLES R.
-            STROGISH | ENTERPRISE MCP SERVER POWERED BY L402 MICROPAYMENTS, RFC
-            6962 MERKLE PROOFS &amp; OPENTIMESTAMPS STATE ANCHORING.
+            BITCOIN STRATIGRAPHY — AI AGENT SECURITY &amp; ZERO-CUSTODY VERIFICATION © 2026 | ARCHITECTED BY CHARLES R. STROGISH | ENTERPRISE MCP SERVER · X402 V2 &amp; L402 · NIST FIPS 205 &amp; ED25519 RECEIPTS · RFC 6962 MERKLE PROOFS &amp; OPENTIMESTAMPS ANCHORING.
           </span>
         </div>
       </div>

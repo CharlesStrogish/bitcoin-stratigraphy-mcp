@@ -45,24 +45,8 @@
     }
   }
 
-  /* theme: only persisted item */
-  var TK = "bs-docs-theme";
-  var theme = "dark";
-  try {
-    theme = localStorage.getItem(TK) || localStorage.getItem("theme") || "dark";
-  } catch (e) {}
-  if (theme !== "light") theme = "dark";
-  function applyTheme() {
-    document.documentElement.setAttribute("data-theme", theme);
-  }
-  applyTheme();
-  $("#theme-toggle").addEventListener("click", function () {
-    theme = theme === "dark" ? "light" : "dark";
-    applyTheme();
-    try {
-      localStorage.setItem(TK, theme);
-    } catch (e) {}
-  });
+  /* theme: locked to default dark theme */
+  document.documentElement.setAttribute("data-theme", "dark");
 
   /* toast + copy */
   var toastT;

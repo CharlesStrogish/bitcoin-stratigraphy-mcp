@@ -131,6 +131,16 @@ async function buildAll() {
     path.resolve(artifactDir, "src/public/static/bs-verify.mjs"),
     path.resolve(distDir, "public/static/bs-verify.mjs"),
   );
+  await mkdir(path.resolve(distDir, "data"), { recursive: true });
+  for (const filename of [
+    "public-mcp-stratum.jsonl",
+    "public-mcp-stratum-meta.json",
+  ]) {
+    await cp(
+      path.resolve(artifactDir, "src/data", filename),
+      path.resolve(distDir, "data", filename),
+    );
+  }
   // Only publish the public integration examples, never the workspace itself.
   await mkdir(path.resolve(distDir, "audit-worker/cookbooks"), {
     recursive: true,

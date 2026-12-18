@@ -20,6 +20,7 @@ import {
   McpDriftStratumStore,
   STRATUM_HEAD_PATH,
   STRATUM_QUERY_PATH,
+  STRATUM_SERVERS_PATH,
   StratumInputError,
   validateStratumQueryInput,
   type ValidatedStratumQueryInput,
@@ -89,6 +90,20 @@ export function registerMcpDriftStratumRoutes(
       })
       .status(200)
       .json(buildSignedStratumHead(store, issuerKey));
+  });
+
+  // Free Read-Only Public Directory: GET /api/v1/stratum/servers (zero SSRF, zero raw payloads, zero PII)
+  app.get(STRATUM_SERVERS_PATH, (_req, res) => {
+    res.removeHeader("Access-Control-Allow-Credentials");
+    res
+      .set({
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "public, max-age=60",
+        "Access-Control-Allow-Origin": "*",
+        "X-Content-Type-Options": "nosniff",
+      })
+      .status(200)
+      .json(store.getDirectoryListing());
   });
 
   // Paid Call-0 Drift Query & Optional Zero-Echo Contribution

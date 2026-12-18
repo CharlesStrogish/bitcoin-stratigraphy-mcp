@@ -24,9 +24,14 @@ import {
 } from "./rug-pull-guard";
 
 export const STRATUM_HEAD_PATH = "/api/v1/stratum/head" as const;
+export const STRATUM_SERVERS_PATH = "/api/v1/stratum/servers" as const;
 export const STRATUM_QUERY_PATH = "/api/v1/stratum/drift/query" as const;
 export const STRATUM_HEAD_SCHEMA_VERSION = "bs.drift.stratum.head.v1" as const;
+export const STRATUM_DIRECTORY_SCHEMA_VERSION =
+  "bs.drift.stratum.directory.v1" as const;
 export const STRATUM_REPORT_SCHEMA_VERSION = "bs.drift.stratum.v1" as const;
+export const GENESIS_LEAF_SHA256 =
+  "11c8f39a61ba8c4e9d9bdd4922f7688f4e3967dc18a2e96fbd0beed065a40005" as const;
 export const STRATUM_THREAT_TAXONOMY = Object.freeze([
   "OWASP-ASI04",
   "OWASP-MCP03",
@@ -38,6 +43,7 @@ const SHA256_LOWER_HEX = /^[a-f0-9]{64}$/;
 const JWKS_URI = canonicalUrl("/.well-known/jwks.json");
 const PQC_JWKS_URI = canonicalUrl("/.well-known/jwks-pqc.json");
 const GENESIS_SERVER_ID = "com.bitcoinstratigraphy/mcp";
+const GENESIS_CANONICAL_URL = "https://bitcoinstratigraphy.com/mcp";
 const GENESIS_TOOL_COUNT = 20;
 const CLEAN_DEDUP_WINDOW_MS = 5 * 60 * 1000;
 
@@ -128,6 +134,64 @@ export function computeRfc6962MerkleRoot(leafHexes: readonly string[]): string {
       .digest();
   };
   return computeRange(0, leafHexes.length).toString("hex");
+}
+
+/** RFC 6962 Section 2.1.1 Merkle Inclusion Proof (audit path) for a leaf index. */
+export function computeRfc6962InclusionProof(
+  leafHexes: readonly string[],
+  leafIndex: number,
+): string[] {
+  if (
+    !Number.isInteger(leafIndex) ||
+    leafIndex < 0 ||
+    leafIndex >= leafHexes.length
+  ) {
+    throw new RangeError(`Invalid leafIndex ${leafIndex} for tree size ${leafHexes.length}`);
+  }
+  const hashRange = (start: number, end: number): Buffer => {
+    const count = end - start;
+    if (count === 1) return Buffer.from(leafHexes[start]!, "hex");
+    let split = 1;
+    while (split * 2 < count) split *= 2;
+    const left = hashRange(start, start + split);
+    const right = hashRange(start + split, end);
+    return createHash("sha256")
+      .update(Buffer.concat([Buffer.from([0x01]), left, right]))
+      .digest();
+  };
+  const auditPath = (index: number, start: number, end: number): string[] => {
+    const count = end - start;
+    if (count <= 1) return [];
+    let split = 1;
+    while (split * 2 < count) split *= 2;
+    if (index - start < split) {
+      return [
+        ...auditPath(index, start, start + split),
+        hashRange(start + split, end).toString("hex"),
+      ];
+    }
+    return [
+      ...auditPath(index, start + split, end),
+      hashRange(start, start + split).toString("hex"),
+    ];
+  };
+  return auditPath(leafIndex, 0, leafHexes.length);
+}
+
+/** Deterministic binary Unicode smuggling check (Bidi overrides / Unicode Tags / invisible controls). */
+export function detectUnicodeSmuggling(value: unknown): boolean {
+  const walk = (val: unknown, depth = 0): boolean => {
+    if (depth > 48) return false;
+    if (typeof val === "string") return CONCEALED_UNICODE_RE.test(val);
+    if (Array.isArray(val)) return val.some((item) => walk(item, depth + 1));
+    if (isObject(val)) {
+      for (const [k, v] of Object.entries(val)) {
+        if (CONCEALED_UNICODE_RE.test(k) || walk(v, depth + 1)) return true;
+      }
+    }
+    return false;
+  };
+  return walk(value);
 }
 
 function isPrivateOrRawIpHost(host: string): boolean {
@@ -451,16 +515,67 @@ function computeGenesisManifestSha256(): string {
   );
 }
 
+export interface StratumServerMeta {
+  server_id: string;
+  canonical_url: string;
+  unicode_smuggling_detected: boolean;
+  last_verified_at: string;
+}
+
+export interface StratumDirectoryServerEntry {
+  server_id: string;
+  canonical_url: string;
+  tool_count: number;
+  latest_manifest_sha256: string;
+  unicode_smuggling_detected: boolean;
+  drift_transitions: number;
+  first_seen_at: string;
+  last_verified_at: string;
+}
+
+function resolveDefaultStratumLogPath(): string {
+  if (process.env.STRATUM_LOG_PATH) return process.env.STRATUM_LOG_PATH;
+  const candidates = [
+    path.resolve(
+      typeof __dirname === "string" ? __dirname : process.cwd(),
+      "data/public-mcp-stratum.jsonl",
+    ),
+    path.resolve(
+      typeof __dirname === "string" ? __dirname : process.cwd(),
+      "../data/public-mcp-stratum.jsonl",
+    ),
+    path.resolve(
+      process.cwd(),
+      "artifacts/api-server/src/data/public-mcp-stratum.jsonl",
+    ),
+    path.resolve(
+      process.cwd(),
+      "src/data/public-mcp-stratum.jsonl",
+    ),
+  ];
+  for (const candidate of candidates) {
+    if (existsSync(candidate)) return candidate;
+  }
+  return path.join("/tmp", "bs-mcp-drift-stratum.jsonl");
+}
+
+function sidecarMetaPath(logPath: string): string {
+  return logPath.endsWith(".jsonl")
+    ? `${logPath.slice(0, -6)}-meta.json`
+    : `${logPath}.meta.json`;
+}
+
 export class McpDriftStratumStore {
   private readonly logPath: string;
+  private readonly metaPath: string;
   private entries: StratumObservationEntry[] = [];
   private byServer = new Map<string, StratumObservationEntry[]>();
+  private urlAliasToServerKey = new Map<string, string>();
+  private serverMeta = new Map<string, StratumServerMeta>();
 
   constructor(logPath?: string) {
-    this.logPath =
-      logPath ??
-      process.env.STRATUM_LOG_PATH ??
-      path.join("/tmp", "bs-mcp-drift-stratum.jsonl");
+    this.logPath = logPath ?? resolveDefaultStratumLogPath();
+    this.metaPath = sidecarMetaPath(this.logPath);
     this.loadOrInitialize();
   }
 
@@ -484,11 +599,115 @@ export class McpDriftStratumStore {
     };
   }
 
+  private verifyEntryIntegrity(
+    entry: StratumObservationEntry,
+    expectedSeq: number,
+    expectedPrevLeaf: string,
+  ): void {
+    if (entry.observation_seq !== expectedSeq) {
+      throw new Error(
+        `Stratum ledger corruption: expected observation_seq ${expectedSeq}, got ${entry.observation_seq}`,
+      );
+    }
+    if (entry.prev_stratum_leaf_sha256 !== expectedPrevLeaf) {
+      throw new Error(
+        `Stratum ledger corruption at seq ${expectedSeq}: prev_stratum_leaf_sha256 mismatch`,
+      );
+    }
+    const coreParams = {
+      observation_seq: entry.observation_seq,
+      prev_stratum_leaf_sha256: entry.prev_stratum_leaf_sha256,
+      server_key_sha256: entry.server_key_sha256,
+      public_identifier: entry.public_identifier,
+      manifest_sha256: entry.manifest_sha256,
+      tool_count: entry.tool_count,
+      verdict: entry.verdict,
+      threat_codes: entry.threat_codes,
+      observed_at: entry.observed_at,
+    };
+    const expectedEntryHash = sha256Hex(jcs(coreParams));
+    if (entry.entry_sha256 !== expectedEntryHash) {
+      throw new Error(
+        `Stratum ledger corruption at seq ${expectedSeq}: entry_sha256 mismatch`,
+      );
+    }
+    const expectedLeafHash = computeRfc6962LeafHash(expectedEntryHash);
+    if (entry.rfc6962_leaf_sha256 !== expectedLeafHash) {
+      throw new Error(
+        `Stratum ledger corruption at seq ${expectedSeq}: rfc6962_leaf_sha256 mismatch`,
+      );
+    }
+    if (
+      expectedSeq === 0 &&
+      (entry.public_identifier !== GENESIS_SERVER_ID ||
+        entry.rfc6962_leaf_sha256 !== GENESIS_LEAF_SHA256)
+    ) {
+      throw new Error(
+        `Stratum ledger corruption: genesis leaf mismatch (expected ${GENESIS_LEAF_SHA256})`,
+      );
+    }
+  }
+
   private indexEntry(entry: StratumObservationEntry): void {
     this.entries.push(entry);
     const list = this.byServer.get(entry.server_key_sha256);
     if (list) list.push(entry);
     else this.byServer.set(entry.server_key_sha256, [entry]);
+  }
+
+  private loadMeta(): void {
+    this.serverMeta = new Map();
+    this.urlAliasToServerKey = new Map();
+    if (existsSync(this.metaPath)) {
+      const raw = readFileSync(this.metaPath, "utf8").trim();
+      if (raw) {
+        const parsed = JSON.parse(raw) as Record<string, StratumServerMeta>;
+        for (const [key, meta] of Object.entries(parsed)) {
+          if (!SHA256_LOWER_HEX.test(key) || !isObject(meta)) continue;
+          if (
+            typeof meta.server_id === "string" &&
+            typeof meta.canonical_url === "string"
+          ) {
+            // Validate canonical_url through the private-endpoint firewall on load
+            normalizePublicServerKey({ public_server_id: meta.canonical_url });
+            this.serverMeta.set(key, {
+              server_id: meta.server_id,
+              canonical_url: meta.canonical_url,
+              unicode_smuggling_detected: Boolean(meta.unicode_smuggling_detected),
+              last_verified_at:
+                typeof meta.last_verified_at === "string"
+                  ? meta.last_verified_at
+                  : "2026-12-17T00:00:00.000Z",
+            });
+            const urlKey = sha256Hex(meta.canonical_url);
+            if (urlKey !== key) {
+              this.urlAliasToServerKey.set(urlKey, key);
+            }
+          }
+        }
+      }
+    }
+    const genesisKey = sha256Hex(GENESIS_SERVER_ID);
+    if (!this.serverMeta.has(genesisKey)) {
+      this.serverMeta.set(genesisKey, {
+        server_id: GENESIS_SERVER_ID,
+        canonical_url: GENESIS_CANONICAL_URL,
+        unicode_smuggling_detected: false,
+        last_verified_at: "2026-12-17T00:00:00.000Z",
+      });
+    }
+    const genesisUrlKey = sha256Hex(GENESIS_CANONICAL_URL);
+    if (genesisUrlKey !== genesisKey) {
+      this.urlAliasToServerKey.set(genesisUrlKey, genesisKey);
+    }
+  }
+
+  private persistMeta(): void {
+    const ordered: Record<string, StratumServerMeta> = {};
+    for (const key of Array.from(this.serverMeta.keys()).sort()) {
+      ordered[key] = this.serverMeta.get(key)!;
+    }
+    writeFileSync(this.metaPath, `${JSON.stringify(ordered, null, 2)}\n`, "utf8");
   }
 
   private loadOrInitialize(): void {
@@ -500,12 +719,20 @@ export class McpDriftStratumStore {
     if (existsSync(this.logPath)) {
       const raw = readFileSync(this.logPath, "utf8").trim();
       if (raw) {
+        let prevLeaf = "0".repeat(64);
+        let seq = 0;
         for (const line of raw.split("\n")) {
           if (!line.trim()) continue;
           const parsed = JSON.parse(line) as StratumObservationEntry;
+          this.verifyEntryIntegrity(parsed, seq, prevLeaf);
           this.indexEntry(parsed);
+          prevLeaf = parsed.rfc6962_leaf_sha256;
+          seq++;
         }
-        if (this.entries.length > 0) return;
+        if (this.entries.length > 0) {
+          this.loadMeta();
+          return;
+        }
       }
     }
 
@@ -523,6 +750,85 @@ export class McpDriftStratumStore {
     });
     writeFileSync(this.logPath, `${JSON.stringify(genesis)}\n`, "utf8");
     this.indexEntry(genesis);
+    this.loadMeta();
+  }
+
+  /**
+   * Idempotent operator seeder upsert:
+   * - If server is new: appends RFC 6962 leaf & persists metadata.
+   * - If server exists with UNCHANGED manifest_sha256: updates last_verified_at in sidecar meta only
+   *   (no spurious drift transition, zero mutation of earlier JSONL leaves).
+   * - If server exists with CHANGED manifest_sha256: appends new RFC 6962 leaf (genuine drift history).
+   */
+  upsertSeededPublicServer(params: {
+    server_id: string;
+    canonical_url: string;
+    manifest_sha256: string;
+    tool_count: number;
+    unicode_smuggling_detected: boolean;
+    threat_codes?: string[];
+    observed_at?: string;
+  }): {
+    action: "appended_new" | "verified_unchanged" | "appended_drift";
+    entry: StratumObservationEntry;
+  } {
+    const normalizedId = normalizePublicServerKey({
+      public_server_id: params.server_id,
+    });
+    const normalizedUrl = normalizePublicServerKey({
+      public_server_id: params.canonical_url,
+    });
+    const canonicalServerId = normalizedId.public_identifier!;
+    const canonicalUrlStr = normalizedUrl.public_identifier!;
+    const serverKey = normalizedId.server_key_sha256;
+    const nowIso = params.observed_at ?? new Date().toISOString();
+    const existing = this.byServer.get(serverKey) ?? [];
+    const last = existing[existing.length - 1];
+    const threatCodes = [...(params.threat_codes ?? [])].sort();
+    const verdict: "CLEAN" | "BLOCKED" =
+      params.unicode_smuggling_detected || threatCodes.length > 0
+        ? "BLOCKED"
+        : "CLEAN";
+
+    const updateMeta = (): void => {
+      this.serverMeta.set(serverKey, {
+        server_id: canonicalServerId,
+        canonical_url: canonicalUrlStr,
+        unicode_smuggling_detected: params.unicode_smuggling_detected,
+        last_verified_at: nowIso,
+      });
+      if (normalizedUrl.server_key_sha256 !== serverKey) {
+        this.urlAliasToServerKey.set(normalizedUrl.server_key_sha256, serverKey);
+      }
+      this.persistMeta();
+    };
+
+    if (last && last.manifest_sha256 === params.manifest_sha256) {
+      updateMeta();
+      return { action: "verified_unchanged", entry: last };
+    }
+
+    const prevGlobalLeaf =
+      this.entries[this.entries.length - 1]?.rfc6962_leaf_sha256 ??
+      "0".repeat(64);
+    const entry = this.createEntry({
+      observation_seq: this.entries.length,
+      prev_stratum_leaf_sha256: prevGlobalLeaf,
+      server_key_sha256: serverKey,
+      public_identifier: canonicalServerId,
+      manifest_sha256: params.manifest_sha256,
+      tool_count: params.tool_count,
+      verdict,
+      threat_codes: threatCodes,
+      observed_at: nowIso,
+    });
+    appendFileSync(this.logPath, `${JSON.stringify(entry)}\n`, "utf8");
+    this.indexEntry(entry);
+    updateMeta();
+    return {
+      action: last ? "appended_drift" : "appended_new",
+      entry,
+    };
   }
 
   appendObservation(params: {
@@ -533,7 +839,10 @@ export class McpDriftStratumStore {
     verdict: "CLEAN" | "BLOCKED";
     threat_codes: string[];
   }): { appended: boolean; driftTransition: boolean; entry: StratumObservationEntry } {
-    const existing = this.byServer.get(params.server_key_sha256) ?? [];
+    const resolvedKey =
+      this.urlAliasToServerKey.get(params.server_key_sha256) ??
+      params.server_key_sha256;
+    const existing = this.byServer.get(resolvedKey) ?? [];
     const lastForServer = existing[existing.length - 1];
     const nowMs = Date.now();
 
@@ -558,7 +867,7 @@ export class McpDriftStratumStore {
     const entry = this.createEntry({
       observation_seq: this.entries.length,
       prev_stratum_leaf_sha256: prevGlobalLeaf,
-      server_key_sha256: params.server_key_sha256,
+      server_key_sha256: resolvedKey,
       public_identifier: params.public_identifier,
       manifest_sha256: params.manifest_sha256,
       tool_count: params.tool_count,
@@ -572,7 +881,57 @@ export class McpDriftStratumStore {
   }
 
   getServerHistory(serverKeySha256: string): readonly StratumObservationEntry[] {
-    return this.byServer.get(serverKeySha256) ?? [];
+    const resolvedKey =
+      this.urlAliasToServerKey.get(serverKeySha256) ?? serverKeySha256;
+    return this.byServer.get(resolvedKey) ?? [];
+  }
+
+  getDirectoryListing() {
+    const stats = this.getTreeStats();
+    const servers: StratumDirectoryServerEntry[] = [];
+    for (const [serverKey, list] of this.byServer.entries()) {
+      if (list.length === 0) continue;
+      const first = list[0]!;
+      const latest = list[list.length - 1]!;
+      const meta = this.serverMeta.get(serverKey);
+      const serverId =
+        meta?.server_id ?? latest.public_identifier ?? serverKey.slice(0, 16);
+      const canonicalUrlVal =
+        meta?.canonical_url ??
+        (latest.public_identifier?.startsWith("https://")
+          ? latest.public_identifier
+          : `https://${serverId}`);
+      let driftTransitions = 0;
+      for (let i = 1; i < list.length; i++) {
+        if (list[i]!.manifest_sha256 !== list[i - 1]!.manifest_sha256) {
+          driftTransitions++;
+        }
+      }
+      servers.push({
+        server_id: serverId,
+        canonical_url: canonicalUrlVal,
+        tool_count: latest.tool_count,
+        latest_manifest_sha256: latest.manifest_sha256,
+        unicode_smuggling_detected:
+          meta?.unicode_smuggling_detected ?? latest.verdict === "BLOCKED",
+        drift_transitions: driftTransitions,
+        first_seen_at: first.observed_at,
+        last_verified_at: meta?.last_verified_at ?? latest.observed_at,
+      });
+    }
+    return {
+      schema_version: STRATUM_DIRECTORY_SCHEMA_VERSION,
+      tracked_public_servers: stats.tracked_public_servers,
+      stratum_log_length: stats.stratum_log_length,
+      total_drift_transitions: stats.total_drift_transitions,
+      stratum_merkle_root_sha256: stats.stratum_merkle_root_sha256,
+      genesis_leaf_sha256: stats.genesis_leaf_sha256,
+      pii_collected: false as const,
+      payload_custody: false as const,
+      private_urls_stored: false as const,
+      query_endpoint: STRATUM_QUERY_PATH,
+      servers,
+    };
   }
 
   getTreeStats(): {

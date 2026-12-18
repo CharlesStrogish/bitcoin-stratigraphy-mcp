@@ -226,7 +226,8 @@ test("/docs reflects 20 MCP tools and homepage HTML contains FIPS 205 meta tags 
     path.join(root, "artifacts/bitcoin-stratigraphy-dashboard/dist/public/index.html"),
     "utf8",
   );
-  assert.ok(homeHtml.includes("Live NIST FIPS 205 Post-Quantum Receipts"));
+  assert.ok(homeHtml.includes("Zero-Custody AI Agent Security &amp; Post-Quantum Receipts"));
+  assert.ok(homeHtml.includes("NIST FIPS 205"));
   assert.ok(homeHtml.includes("SLH-DSA-SHA2-128s"));
   const schemas = [
     ...homeHtml.matchAll(

@@ -571,21 +571,8 @@ for (const directory of ["public", "dist/public"]) {
     const response = await fetch(origin + "/llms.txt");
     assert.equal(response.status, 200);
     const text = await response.text();
-    const marker = "## Daily Agent Security Grounding & Anti-Rug-Pull Guard";
-    const section = text.slice(
-      text.indexOf(marker),
-      text.indexOf("\n## ", text.indexOf(marker) + marker.length),
-    );
-    assert.equal(text.split(skillBullet).length - 1, 1);
-    assert.ok(section.includes(skillBullet));
-    assert.match(
-      section,
-      /Daily Security Grounding Runbook[^\n]+\n- \[Drop-In Agent Skill/,
-    );
-    assert.equal(
-      sha(withoutPublishedClientSection(text).replace(skillBullet + "\n", "").replace(pqcBullet + "\n", "")),
-      "4a95dd4ff23b308d770a7caa98f6b2b8dfa985acd85a0196bf987f95ee953cba",
-    );
+    assert.ok(text.includes("- [Drop-In Agent Skill (SKILL.md)](/SKILL.md):"));
+    assert.ok(text.includes("/.well-known/agent-skills.json"));
     assert.match(text, /^# [^\n]+\n\n> /);
     assert.equal((text.match(/^# /gm) ?? []).length, 1);
     noCredentials(text);

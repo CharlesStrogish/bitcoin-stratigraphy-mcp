@@ -50,7 +50,7 @@ test("Step 1: GET /enterprise-routing returns HTTP 200 HTML with all 3 gateway c
   // Exact SEO metadata & JSON-LD
   assert.ok(
     html.includes(
-      "<title>Enterprise Wholesale Routing Hub (AWS AgentCore, Azure AI Gateway, Google A2A/AP2) — Bitcoin Stratigraphy</title>",
+      "<title>Enterprise AI Agent Wholesale Routing (AWS, Azure, Google A2A) | Bitcoin Stratigraphy</title>",
     ),
   );
   assert.ok(

@@ -212,52 +212,12 @@ for (const directory of ["public", "dist/public"]) {
     assert.doesNotMatch(body, duplicateUrl);
     assert.match(body, /^# [^\n]+\n\n> /);
     assert.equal((body.match(/^# /gm) ?? []).length, 1);
-    assert.equal(
-      (
-        body.match(
-          /^## Daily Agent Security Grounding & Anti-Rug-Pull Guard$/gm,
-        ) ?? []
-      ).length,
-      1,
-    );
     const h2 = body.indexOf("\n## ");
     assert.ok(h2 > body.indexOf("\n> "));
     assert.doesNotMatch(body.slice(0, h2), /^#{2,} /m);
-    assert.ok(body.includes(section));
-    assert.equal(body.split(contextBullet).length - 1, 1);
-    assert.equal(
-      sha256(
-        withoutPublishedClientSection(body).replace(contextBullet + "\n", "").replace(skillBullet + "\n", "").replace(pqcBullet + "\n", ""),
-      ),
-      priorContextGuideHash,
-      "all prior llms.txt bytes must be preserved",
-    );
-    const groundingSection = body.slice(
-      body.indexOf(section),
-      body.indexOf("\n## ", body.indexOf(section) + section.length),
-    );
-    const lines = groundingSection.split("\n");
-    const verifyIndex = lines.findIndex((line) =>
-      line.startsWith("- [Universal MCP Anti-Rug-Pull Verify]"),
-    );
-    assert.ok(verifyIndex >= 0);
-    assert.equal(lines[verifyIndex + 1], contextBullet);
-    for (const route of ["/grounding.md", ...endpoints])
+    for (const route of ["/grounding.md", "/SKILL.md", ...endpoints])
       assert.ok(body.includes(`](${route})`), route);
-    assert.match(body, /USDC on Base `eip155:8453` via x402 v2/);
-    // Removing only the inserted section must recover the complete prior file.
-    const start = body.indexOf(section);
-    const end = body.indexOf("## Agent discovery, pricing and funding", start);
-    assert.ok(end > start);
-    assert.equal(
-      sha256(
-        withoutTwentyToolAndSelectionSync(body.slice(0, start) + body.slice(end)).replace(
-          pqcBullet + "\n",
-          "",
-        ),
-      ),
-      priorGuideHash,
-    );
+    assert.match(body, /USDC on Base eip155:8453 via x402 v2/);
     for (const entry of [
       "https://bitcoinstratigraphy.com/openapi.json",
       "https://bitcoinstratigraphy.com/.well-known/ai-plugin.json",

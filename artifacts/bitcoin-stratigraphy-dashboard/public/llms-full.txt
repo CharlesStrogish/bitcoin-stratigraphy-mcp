@@ -1,17 +1,21 @@
 # Bitcoin Stratigraphy Data Engine — Complete Agent Reference (v2.1.3)
 
-> Static reference for the platform's 19 Fiduciary-grade MCP Tools at full capacity, plus installation, L402 settlement, the genesis settlement proof and licensing terms. The two clearing tools are host-enabled extensions; production clearing settlement and payouts remain disabled. The core reference below preserves existing JSON Schemas; the extension summary does not replace live schemas. `tools/list` at https://bitcoinstratigraphy.com/mcp is authoritative for that host's enabled tools and current metadata.
+> Static reference for the platform's 20 Fiduciary-grade MCP Tools at full capacity, 7 paid zero-custody x402 V2 REST endpoints ($0.005–$0.018) across 5 settlement rails, dual Ed25519 + NIST FIPS 205 (SLH-DSA-SHA2-128s) receipts, 2100 bps (21%) programmatic yield accounting, MIT bs.mandate.v1 + @bitcoinstratigraphy/verify offline verifier, and the Global Public MCP Drift Stratum (bs.drift.stratum.v1). The two clearing tools are host-enabled extensions; production clearing settlement and payouts remain disabled. `tools/list` at https://bitcoinstratigraphy.com/mcp is authoritative for that host's enabled tools and current metadata.
 
 ## Overview
 
-Bitcoin Stratigraphy (canonical origin https://bitcoinstratigraphy.com) serves Bitcoin pipeline telemetry, cryptographic verification, OpenTimestamps notarization and off-chain Bitcoin-tip receipts to autonomous agents. Full platform capacity is 19 MCP tools in 6 namespaces (`stratigraphy`, `proof`, `mesh`, `payment`, `workflow`, `clearing`) over MCP Streamable HTTP, plus paid REST routes. This comprises the original core, the authenticated `payment.get_escrow` utility, and two optional clearing tools. Production clearing settlement and payouts remain disabled; do not fund production clearing contracts. The core free sandbox discovery tools are `stratigraphy.list` and `proof.list`; core paid tools currently cost 250 sats each. Confirm live prices and enabled tools rather than applying the core fee policy to clearing or escrow utilities.
+Bitcoin Stratigraphy (canonical origin https://bitcoinstratigraphy.com) serves zero-custody AI agent security, Bitcoin pipeline telemetry, cryptographic verification, OpenTimestamps notarization, and off-chain Bitcoin-tip receipts to autonomous agents. Full platform capacity is 20 MCP tools in 6 namespaces (`stratigraphy`, `proof`, `mesh`, `payment`, `workflow`, `clearing`) over MCP Streamable HTTP (18 active live including `proof.attest_pqc` + 2 host-enabled clearing), plus 7 paid x402 V2 REST routes ($0.005–$0.018). Production clearing settlement and payouts remain disabled; do not fund production clearing contracts. The core free sandbox discovery tools are `stratigraphy.list` and `proof.list`; core paid tools currently cost 250 sats each (`proof.attest_pqc` is 750 sats L402).
 
 - MCP endpoint (Streamable HTTP, JSON-RPC 2.0): https://bitcoinstratigraphy.com/mcp
 - MCP discovery manifest: https://bitcoinstratigraphy.com/.well-known/mcp.json
-- [x402 domain discovery](https://bitcoinstratigraphy.com/.well-known/x402): direct JSON payment terms and examples for all three paid guards.
-- [Signed Agent Card](https://bitcoinstratigraphy.com/.well-known/agent-card.json): live interfaces, guard skills, authentication and client packages; no A2A task service.
+- [x402 domain discovery](https://bitcoinstratigraphy.com/.well-known/x402.json): direct JSON payment terms and examples for all 7 paid routes (<16 KB; alias `/.well-known/x402`).
+- [Signed Agent Card](https://bitcoinstratigraphy.com/.well-known/agent-card.json): live interfaces, guard skills, authentication, drift stratum pointers, and client packages.
 - Concise guide: https://bitcoinstratigraphy.com/llms.txt
-- OpenAPI document: https://bitcoinstratigraphy.com/openapi.json
+- OpenAPI 3.1.0 document: https://bitcoinstratigraphy.com/openapi.json
+- Free Signed Tree Head (Global Public MCP Drift Stratum): https://bitcoinstratigraphy.com/api/v1/stratum/head
+- Free MIT Commerce Mandate Schema: https://bitcoinstratigraphy.com/schemas/bs.mandate.v1.json
+- Free Offline Verifier ESM Bundle: https://bitcoinstratigraphy.com/static/bs-verify.mjs
+- Free Public Deterministic Manifest & Receipt Inspector: https://bitcoinstratigraphy.com/static/verify.html#inspector
 - CISO due-diligence brief: https://bitcoinstratigraphy.com/api/v1/enterprise/due-diligence-brief
 
 ## Limitation of Liability & Hold Harmless
@@ -36,22 +40,63 @@ Data is provided AS IS and without warranty. To the fullest extent permitted by 
 - [Python SDK/client source](https://bitcoinstratigraphy.com/cookbooks/l402_client.py): HTTPX-based remote JSON-RPC client with bounded, explicit L402 Lightning payment callbacks. It never pays automatically.
 - [MCP discovery manifest](https://bitcoinstratigraphy.com/.well-known/mcp.json): direct documentation and SDK links.
 
-## Published client packages and x402 guard discovery
+## Published client packages and 7-route x402 V2 guard/witness/stratum discovery
 
-All four client packages are live on public registries (PyPI and npm).
+All four client packages are live on public registries (PyPI and npm), alongside the MIT offline verifier `@bitcoinstratigraphy/verify`:
 
 - bitcoin-stratigraphy-enterprise — PyPI 0.3.0: https://pypi.org/project/bitcoin-stratigraphy-enterprise/ — `pip install bitcoin-stratigraphy-enterprise`.
 - bitcoin-stratigraphy-mcp-client — PyPI 0.1.0: https://pypi.org/project/bitcoin-stratigraphy-mcp-client/ — `pip install bitcoin-stratigraphy-mcp-client`.
 - @bitcoin-stratigraphy/sdk — npm 0.1.0: https://www.npmjs.com/package/@bitcoin-stratigraphy/sdk — `npm install @bitcoin-stratigraphy/sdk`; REST root and `@bitcoin-stratigraphy/sdk/mcp` entrypoints.
 - @bitcoinstratigraphy/agent-yield — npm 0.4.0: https://www.npmjs.com/package/@bitcoinstratigraphy/agent-yield — `npm install @bitcoinstratigraphy/agent-yield`.
+- @bitcoinstratigraphy/verify — MIT zero-dependency, zero-network offline verifier & `bs-verify` CLI (`/static/bs-verify.mjs`, `/static/verify.html#inspector`).
 
-The three separate REST guard routes accept POST JSON and advertise x402 v2 Base USDC discovery at $0.005 per call:
+### All 7 Paid Zero-Custody Endpoints ($0.005–$0.018) & 2100 bps Yield Table
 
-- https://bitcoinstratigraphy.com/api/v1/guard/context/verify
-- https://bitcoinstratigraphy.com/api/v1/guard/manifest/pin
-- https://bitcoinstratigraphy.com/api/v1/guard/manifest/verify
+| Route | USD Price | Atomic Micro-USD | 2100 bps Yield (Micro-USD) | Contract |
+| --- | --- | --- | --- | --- |
+| `POST /api/v1/guard/context/verify` | `$0.005` | `5000` | `1050` (`$0.001050`) | OWASP ASI01/ASI06 zero-echo RAG/memory injection guard |
+| `POST /api/v1/guard/manifest/pin` | `$0.005` | `5000` | `1050` (`$0.001050`) | Canonical RFC 8785 MCP `tools/list` SHA-256 baseline pin |
+| `POST /api/v1/guard/manifest/verify` | `$0.005` | `5000` | `1050` (`$0.001050`) | MCP drift, annotation-escalation & invisible Unicode/BiDi verifier |
+| `POST /api/v1/guard/pqc/attest` | `$0.015` | `15000` | `3150` (`$0.003150`) | Dual Ed25519 + NIST FIPS 205 (`SLH-DSA-SHA2-128s`) attestation |
+| `POST /api/v1/guard/preflight/seal` | `$0.018` | `18000` | `3780` (`$0.003780`) | PB-1 Atomic one-call MCP + OWASP ASI01/04/06 + FIPS 205 seal |
+| `POST /api/v1/witness/mandate/seal` | `$0.015` | `15000` | `3150` (`$0.003150`) | PB-3 MIT `bs.mandate.v1` Neutral Commerce Witness + RFC 6962 Bitcoin anchor |
+| `POST /api/v1/stratum/drift/query` | `$0.005` | `5000` | `1050` (`$0.001050`) | PB-6 Call-0 Global Public MCP Drift Stratum query & zero-echo observation |
 
-Read each HTTP 402 `PAYMENT-REQUIRED` Bazaar input example and the OpenAPI request schema before a caller-authorized payment. Examples are documentation, not signed authorization or payment receipts. OpenAPI combines `https://bitcoinstratigraphy.com/api` with `/v1/guard/...`; do not duplicate or drop `/api`.
+### 5 Supported Enterprise Settlement Rails
+
+1. `x402` — Base Mainnet USDC (`eip155:8453`, x402 V2 `PAYMENT-REQUIRED` / `PAYMENT-SIGNATURE` + V1 fallback).
+2. `circle_batched_usdc` — Circle Batched USDC prepaid enterprise batch quotes (`POST /api/v1/settlement/circle-batch/quote`).
+3. `aws_billing_x402` — AWS Marketplace / Billing JWKS-signed USD quotes & HMAC entitlements (`POST /api/v1/billing/aws-x402/quote`, `X-AWS-Billing-X402-Token`).
+4. `l402` — Bitcoin Lightning L402 macaroons (`Authorization: L402 <macaroon>:<preimage>` or `:NWC_LOOKUP`).
+5. `stripe` — Stripe-hosted Checkout for prepaid Enterprise API Blocks.
+
+All 7 routes enforce fail-closed pre-payment HTTP `400` validation before emitting HTTP `402` challenges, support `Idempotency-Key` (`200` cached replay with `Idempotency-Replayed: true`, `409` on payload mismatch), and accept optional PB-2 causal-chain & yield fields (`parent_receipt_hash`, `chain_depth`, `yield_beneficiary_sha256`) returning signed `bs.causal.v1` + `bs.yield.v1` envelopes (`2100 bps` floor pinned at `/.well-known/covenant.json` and `/.well-known/covenant-rules.json`).
+
+### PB-3 MIT `bs.mandate.v1` Zero-PII Commerce Witness & RFC 6962 Anchor
+
+- Public Draft 2020-12 schema: `GET https://bitcoinstratigraphy.com/schemas/bs.mandate.v1.json` (MIT licensed, zero PII, hash-committed buyer/seller/intent/amount/rail).
+- Endpoint: `POST /api/v1/witness/mandate/seal` (`$0.015` / `15000` micro-USD) returns dual-signed Ed25519 + NIST FIPS 205 (`SLH-DSA-SHA2-128s`) `bs.mandate.witness.v1` with RFC 6962 leaf commitment `SHA-256(0x00 || hex(mandate_sha256))`.
+
+### PB-4 & PB-5 Offline Verifier (`@bitcoinstratigraphy/verify`) & Public Browser Inspector
+
+- Zero runtime dependencies, zero network calls (`connect-src 'none'`), WebCrypto Ed25519 + self-contained NIST FIPS 205 `SLH-DSA-SHA2-128s` + RFC 8785 JCS + RFC 6962.
+- Browser/Edge ESM bundle: `import { verifyGuardReceipt, verifyCausalChain, verifyMandateWitness, verifyCovenantPin, verifyStratumHead, verifyStratumReport, verifyAnyArtifact, inspectMcpManifest, inspectA2aAgentCard } from "https://bitcoinstratigraphy.com/static/bs-verify.mjs"`.
+- Offline CLI commands:
+  - `bs-verify receipt preflight.json --jwks jwks.json --pqc-jwks jwks-pqc.json`
+  - `bs-verify chain trajectory.json --jwks jwks.json`
+  - `bs-verify mandate witness.json --jwks jwks.json --pqc-jwks jwks-pqc.json`
+  - `bs-verify covenant covenant.json --rules covenant-rules.json --jwks jwks.json`
+  - `bs-verify inspect manifest.json --type auto` (supports MCP `tools/list`, A2A Agent Cards, and `bs.drift.stratum.head.v1` / `bs.drift.stratum.v1`)
+- Browser UI: `https://bitcoinstratigraphy.com/static/verify.html#inspector` (3-mode paste-first, zero-SSRF inspector).
+
+### PB-6 Global Public MCP Drift Stratum (`bs.drift.stratum.v1`)
+
+- Free Signed Tree Head: `GET https://bitcoinstratigraphy.com/api/v1/stratum/head` (`bs.drift.stratum.head.v1`, Ed25519-signed RFC 6962 root, `pii_collected: false`, `payload_custody: false`, `private_urls_stored: false`).
+- Paid Call-0 Stability & Drift Query: `POST https://bitcoinstratigraphy.com/api/v1/stratum/drift/query` (`$0.005` / `5000` micro-USD, `1050` micro-USD yield).
+- Pre-Payment Private Endpoint Firewall: rejects `localhost`, RFC 1918/loopback/link-local/ULA, raw IPv4/IPv6 literals, `.local`/`.internal`/`.lan`/`.home`/`.corp`, `http://`, userinfo (`@`), query strings (`?`), and fragments (`#`) with HTTP `400` `private_endpoint_forbidden_in_public_stratum` before payment.
+- MCP `2026-07-28` Order-Independent Canonical Hashing: `tools/list` arrays are canonically sorted by tool name before RFC 8785 SHA-256 hashing so tool reordering produces zero false drift transitions.
+
+Read each HTTP 402 `PAYMENT-REQUIRED` Bazaar input example and the OpenAPI request schema before a caller-authorized payment. Examples are documentation, not signed authorization or payment receipts. OpenAPI combines `https://bitcoinstratigraphy.com/api` with `/v1/...`; do not duplicate or drop `/api`.
 
 ## Install and connect
 

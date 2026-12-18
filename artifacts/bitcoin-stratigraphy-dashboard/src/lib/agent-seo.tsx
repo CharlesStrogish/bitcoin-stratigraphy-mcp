@@ -20,7 +20,7 @@ export const AGENT_STRUCTURED_DATA = {
       operatingSystem: "Web",
       url: `${origin}/developers/`,
       description:
-        "Fail-closed AI agent security with OWASP 2026 prompt injection, RAG poisoning, and MCP tool rug-pull defense; 4 live PyPI/npm SDKs, 20 MCP tools at full capacity (18 active live + 2 host-enabled clearing), and L402/x402 payments. Standard paid core calls require 250 sats/call over Lightning L402; two discovery tools are free. Escrow, proof.attest_pqc (750 sats L402), and host-enabled clearing use separate authorization and funding rules.",
+        "Fail-closed AI agent security with OWASP 2026 prompt injection, RAG poisoning, and MCP tool rug-pull defense; 7 paid x402 V2 endpoints ($0.005–$0.018) across 5 settlement rails, 4 live PyPI/npm SDKs, 20 MCP tools at full capacity (18 active live + 2 host-enabled clearing), NIST FIPS 205 + Ed25519 receipts, MIT bs.mandate.v1 + @bitcoinstratigraphy/verify, Global Public MCP Drift Stratum, and L402/x402 payments. Standard paid core calls require 250 sats/call over Lightning L402; two discovery tools are free. Escrow, proof.attest_pqc (750 sats L402), and host-enabled clearing use separate authorization and funding rules.",
       keywords: ["fail-closed AI agent security", "OWASP 2026 prompt injection defense", "RAG poisoning defense", "MCP tool rug-pull defense", "4 live PyPI/npm SDKs", "20 MCP tools", "L402/x402 payments"],
       sameAs: [
         "https://latlas.dev/en/a2a/bitcoinstratigraphy.com",

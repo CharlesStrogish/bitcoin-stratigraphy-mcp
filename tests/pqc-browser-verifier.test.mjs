@@ -135,13 +135,13 @@ test("verify.html embeds air-gapped Hybrid PQC panel with zero external CDN or n
   );
   assert.ok(
     html.includes(
-      "<title>Offline Hybrid Post-Quantum &amp; Article 12 Receipt Verifier (Ed25519 + NIST FIPS 205) | Bitcoin Stratigraphy</title>",
+      "<title>Public MCP Manifest, A2A &amp; Post-Quantum Receipt Inspector | Bitcoin Stratigraphy</title>",
     ),
     "verify.html must carry the exact SEO title",
   );
   assert.ok(
     html.includes(
-      `<meta name="description" content="100% air-gapped browser verifier (connect-src 'none') for dual-signed Ed25519 + NIST FIPS 205 SLH-DSA-SHA2-128s receipts and EU AI Act Article 12 audit proofs.">`,
+      `<meta name="description" content="100% offline, zero-SSRF browser inspector (connect-src 'none') for MCP invisible Unicode smuggling, A2A a2a-x402 cards, Ed25519 + NIST FIPS 205 receipts, bs.mandate.v1 &amp; 21% covenants.">`,
     ),
     "verify.html must carry the exact SEO meta description",
   );

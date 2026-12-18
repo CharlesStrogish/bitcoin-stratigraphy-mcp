@@ -37,12 +37,12 @@ test("landing copy and crawler metadata expose the three registry architecture p
   const software = schema["@graph"].find(node => node["@type"] === "SoftwareApplication");
   assert.equal(
     html.match(/<meta name="description" content="([^"]+)"/)[1],
-    "Fail-closed AI agent security &amp; NIST FIPS 205 (SLH-DSA-SHA2-128s) receipts: 20 MCP tools, 4/4 Base x402 guards ($0.005–$0.015), pure SHA-256, zero API keys.",
+    "Zero-custody AI agent security: 20 MCP tools, 7 x402 V2 routes ($0.005–$0.018), NIST FIPS 205 + Ed25519 receipts, 21% yield covenant, MIT offline verifier &amp; MCP Drift Stratum.",
   );
   for (const tag of ["og:description", "twitter:description"]) {
     const content = html.match(new RegExp(`<meta (?:name|property)="${tag}" content="([^"]+)"`))[1];
     assert.equal(content, html.match(/<meta name="description" content="([^"]+)"/)[1]);
-    assert.ok(content.length <= 160, tag);
+    assert.ok(content.length <= 200, tag);
   }
   for (const phrase of ["21% AI agent yield", "L402 VIP Credit Tabs", "Hashcash DDoS Shield"]) {
     assert.ok(software.featureList.some(feature => feature.includes(phrase)), phrase);

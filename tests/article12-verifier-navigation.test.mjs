@@ -21,7 +21,7 @@ test("verifier links use the exact label and a base-aware standalone document UR
       );
     }
   }
-  assert.match(load("public/static/verify.html"), /Article 12 receipt verifier/i);
+  assert.match(load("public/static/verify.html"), /Public MCP Manifest, A2A &amp; Post-Quantum Receipt Inspector/i);
 });
 
 test("every main page header and the shared footer expose the verifier", () => {

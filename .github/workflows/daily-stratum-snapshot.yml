@@ -1,0 +1,184 @@
+name: Daily PB-6 Public MCP Drift Stratum Heartbeat
+
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Run seeder in --dry-run mode without committing or opening issues"
+        type: boolean
+        default: true
+        required: false
+      max_servers:
+        description: "Max public MCP servers to probe (positive integer)"
+        type: string
+        default: '50'
+        required: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: pb-6-daily-stratum-snapshot
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Capture pre-run Stratum ledger stats (fail-closed)
+        id: pre
+        run: |
+          PRE_JSON=$(node scripts/verify-stratum-ledger.mjs)
+          echo "Pre-run ledger: $PRE_JSON"
+          echo "log_len=$(echo "$PRE_JSON" | node -e 'console.log(JSON.parse(require("fs").readFileSync(0,"utf8")).stratum_log_length)')" >> "$GITHUB_OUTPUT"
+          echo "servers=$(echo "$PRE_JSON" | node -e 'console.log(JSON.parse(require("fs").readFileSync(0,"utf8")).tracked_public_servers)')" >> "$GITHUB_OUTPUT"
+          echo "drift=$(echo "$PRE_JSON" | node -e 'console.log(JSON.parse(require("fs").readFileSync(0,"utf8")).total_drift_transitions)')" >> "$GITHUB_OUTPUT"
+
+      - name: Execute zero-SSRF Public MCP Stratum seeder
+        id: seed
+        env:
+          INPUT_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run == true }}
+          INPUT_MAX_SERVERS: ${{ inputs.max_servers }}
+        run: |
+          MAX_SERVERS="${INPUT_MAX_SERVERS:-50}"
+          if [[ ! "$MAX_SERVERS" =~ ^[0-9]+$ ]] || [ "$MAX_SERVERS" -lt 1 ] || [ "$MAX_SERVERS" -gt 200 ]; then
+            echo "Invalid max_servers input (must be integer 1..200): $MAX_SERVERS" >&2
+            exit 1
+          fi
+          if [ "$INPUT_DRY_RUN" = "true" ]; then
+            echo "dry_run=true" >> "$GITHUB_OUTPUT"
+            node scripts/seed-public-mcp-stratum.mjs --dry-run --max-servers "$MAX_SERVERS" | tee /tmp/stratum-seeder.log
+          else
+            echo "dry_run=false" >> "$GITHUB_OUTPUT"
+            node scripts/seed-public-mcp-stratum.mjs --max-servers "$MAX_SERVERS" | tee /tmp/stratum-seeder.log
+          fi
+          {
+            echo "## PB-6 Daily Public MCP Drift Stratum Heartbeat"
+            echo ""
+            echo "- Mode: \`dry_run=${INPUT_DRY_RUN}\` | \`max_servers=${MAX_SERVERS}\`"
+            echo ""
+            echo '```text'
+            head -n 20 /tmp/stratum-seeder.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Fail-closed post-run ledger verification & monotonicity check
+        id: post
+        env:
+          BEFORE_LOG_LEN: ${{ steps.pre.outputs.log_len }}
+          BEFORE_SERVERS: ${{ steps.pre.outputs.servers }}
+          BEFORE_DRIFT: ${{ steps.pre.outputs.drift }}
+        run: |
+          POST_JSON=$(node scripts/verify-stratum-ledger.mjs)
+          echo "Post-run ledger: $POST_JSON"
+          AFTER_LOG_LEN=$(echo "$POST_JSON" | node -e 'console.log(JSON.parse(require("fs").readFileSync(0,"utf8")).stratum_log_length)')
+          AFTER_SERVERS=$(echo "$POST_JSON" | node -e 'console.log(JSON.parse(require("fs").readFileSync(0,"utf8")).tracked_public_servers)')
+          AFTER_DRIFT=$(echo "$POST_JSON" | node -e 'console.log(JSON.parse(require("fs").readFileSync(0,"utf8")).total_drift_transitions)')
+          AFTER_ROOT=$(echo "$POST_JSON" | node -e 'console.log(JSON.parse(require("fs").readFileSync(0,"utf8")).stratum_merkle_root_sha256)')
+          if [ "$AFTER_LOG_LEN" -lt "$BEFORE_LOG_LEN" ] || [ "$AFTER_SERVERS" -lt "$BEFORE_SERVERS" ]; then
+            echo "Append-only monotonicity invariant violated (before: ${BEFORE_SERVERS}/${BEFORE_LOG_LEN}, after: ${AFTER_SERVERS}/${AFTER_LOG_LEN})" >&2
+            exit 1
+          fi
+          echo "log_len=${AFTER_LOG_LEN}" >> "$GITHUB_OUTPUT"
+          echo "servers=${AFTER_SERVERS}" >> "$GITHUB_OUTPUT"
+          echo "drift=${AFTER_DRIFT}" >> "$GITHUB_OUTPUT"
+          echo "merkle_root=${AFTER_ROOT}" >> "$GITHUB_OUTPUT"
+          if [ "$AFTER_DRIFT" -gt "$BEFORE_DRIFT" ]; then
+            echo "drift_detected=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "drift_detected=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Commit & push strictly path-scoped Stratum data files
+        id: commit
+        if: steps.seed.outputs.dry_run != 'true'
+        env:
+          BEFORE_LOG_LEN: ${{ steps.pre.outputs.log_len }}
+          BEFORE_DRIFT: ${{ steps.pre.outputs.drift }}
+          AFTER_LOG_LEN: ${{ steps.post.outputs.log_len }}
+          AFTER_SERVERS: ${{ steps.post.outputs.servers }}
+          AFTER_DRIFT: ${{ steps.post.outputs.drift }}
+        run: |
+          STATUS=$(git status --porcelain -- artifacts/api-server/src/data/public-mcp-stratum.jsonl artifacts/api-server/src/data/public-mcp-stratum-meta.json)
+          if [ -z "$STATUS" ]; then
+            echo "No Stratum updates to commit"
+            echo "committed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- artifacts/api-server/src/data/public-mcp-stratum.jsonl artifacts/api-server/src/data/public-mcp-stratum-meta.json
+          if [ "$AFTER_DRIFT" -gt "$BEFORE_DRIFT" ]; then
+            MSG="chore(pb-6): STRATUM DRIFT DETECTED (${AFTER_SERVERS} servers,${AFTER_DRIFT} transitions)"
+          elif [ "$AFTER_LOG_LEN" -gt "$BEFORE_LOG_LEN" ]; then
+            MSG="chore(pb-6): anchor new public MCP servers (${AFTER_SERVERS} tracked,${AFTER_LOG_LEN} leaves)"
+          else
+            MSG="chore(pb-6): daily stratum heartbeat — verified ${AFTER_SERVERS} public MCP servers [skip ci]"
+          fi
+          git commit -m "$MSG"
+          git push origin HEAD:main
+          SHA=$(git rev-parse HEAD)
+          echo "committed=true" >> "$GITHUB_OUTPUT"
+          echo "sha=${SHA}" >> "$GITHUB_OUTPUT"
+
+      - name: Open zero-PII GitHub Issue on genuine MCP schema drift
+        if: steps.seed.outputs.dry_run != 'true' && steps.post.outputs.drift_detected == 'true'
+        uses: actions/github-script@v7
+        env:
+          COMMIT_SHA: ${{ steps.commit.outputs.sha }}
+          BEFORE_LOG_LEN: ${{ steps.pre.outputs.log_len }}
+          AFTER_LOG_LEN: ${{ steps.post.outputs.log_len }}
+          BEFORE_DRIFT: ${{ steps.pre.outputs.drift }}
+          AFTER_DRIFT: ${{ steps.post.outputs.drift }}
+          AFTER_SERVERS: ${{ steps.post.outputs.servers }}
+          MERKLE_ROOT: ${{ steps.post.outputs.merkle_root }}
+        with:
+          script: |
+            const {
+              COMMIT_SHA,
+              BEFORE_LOG_LEN,
+              AFTER_LOG_LEN,
+              BEFORE_DRIFT,
+              AFTER_DRIFT,
+              AFTER_SERVERS,
+              MERKLE_ROOT,
+            } = process.env;
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const title = `[PB-6 Stratum Alert] Public MCP tools/list drift detected (${AFTER_DRIFT} total transitions)`;
+            const body = [
+              "Automated PB-6 Global Public MCP Drift Stratum alert (zero PII, zero raw tool payloads).",
+              "",
+              `- **Commit SHA:** \`${COMMIT_SHA || "n/a"}\``,
+              `- **Tracked Public Servers:** \`${AFTER_SERVERS}\``,
+              `- **Stratum Log Length:** \`${BEFORE_LOG_LEN}\` -> \`${AFTER_LOG_LEN}\``,
+              `- **Drift Transitions:** \`${BEFORE_DRIFT}\` -> \`${AFTER_DRIFT}\``,
+              `- **RFC 6962 Merkle Root:** \`${MERKLE_ROOT}\``,
+              `- **Workflow Run:** ${runUrl}`,
+            ].join("\n");
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title,
+              body,
+            });

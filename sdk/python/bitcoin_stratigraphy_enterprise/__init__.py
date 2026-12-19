@@ -8,7 +8,7 @@ operations. Evidence is not a legal certification or a zero-knowledge proof.
 
 from importlib import import_module
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 _EXPORTS = {
     "GroundingVerificationError": ("grounding", "GroundingVerificationError"),
@@ -48,6 +48,8 @@ _EXPORTS = {
     "verify_causal_chain": ("offline_verifier", "verify_causal_chain"),
     "verify_mandate_witness": ("offline_verifier", "verify_mandate_witness"),
     "verify_covenant_pin": ("offline_verifier", "verify_covenant_pin"),
+    "verify_stratum_head": ("offline_verifier", "verify_stratum_head"),
+    "verify_stratum_report": ("offline_verifier", "verify_stratum_report"),
 }
 
 __all__ = list(_EXPORTS)

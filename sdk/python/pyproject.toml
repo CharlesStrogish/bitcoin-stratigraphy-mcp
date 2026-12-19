@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bitcoin-stratigraphy-enterprise"
-version = "0.3.0"
-description = "Glass-box Python SDK for BitcoinStratigraphy.com: 20 MCP tools, Base USDC x402 V2 guards, RFC 9964 JWKS, offline-verifiable Ed25519 + NIST FIPS 205 (SLH-DSA-SHA2-128s) receipts, and fail-closed 2100 bps covenant verification."
+version = "0.4.0"
+description = "Glass-box Python SDK for BitcoinStratigraphy.com: 20 MCP tools, 7 paid x402 V2 routes across 5 USD/crypto rails, 51-server Global Public MCP Drift Stratum, RFC 9964 JWKS, offline-verifiable Ed25519 + NIST FIPS 205 (SLH-DSA-SHA2-128s) receipts, and fail-closed 2100 bps covenant verification."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "AGPL-3.0-only OR LicenseRef-Commercial"

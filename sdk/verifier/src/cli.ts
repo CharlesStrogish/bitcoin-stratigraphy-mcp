@@ -6,21 +6,27 @@ import { readFileSync } from "node:fs";
 import {
   inspectA2aAgentCard,
   inspectMcpManifest,
+  verifyAnyArtifact,
   verifyCausalChain,
   verifyCovenantPin,
   verifyGuardReceipt,
   verifyMandateWitness,
+  verifyStratumHead,
+  verifyStratumReport,
   type JwkSet,
 } from "./core.js";
 
 function usage(): string {
   return [
     "Usage (100% offline, zero network calls):",
-    "  bs-verify receipt  <artifact.json> --jwks <jwks.json> [--pqc-jwks <jwks-pqc.json>]",
-    "  bs-verify chain    <chain.json>    --jwks <jwks.json>",
-    "  bs-verify mandate  <witness.json>  --jwks <jwks.json> [--pqc-jwks <jwks-pqc.json>]",
-    "  bs-verify covenant <covenant.json> [--rules <covenant-rules.json>] [--jwks <jwks.json>] [--pin <sha256>]",
-    "  bs-verify inspect  <file.json>     [--type auto|mcp|a2a] [--expected-sha256 <64-hex>]",
+    "  bs-verify verify       <artifact.json> --jwks <jwks.json> [--pqc-jwks <jwks-pqc.json>]",
+    "  bs-verify receipt      <artifact.json> --jwks <jwks.json> [--pqc-jwks <jwks-pqc.json>]",
+    "  bs-verify chain        <chain.json>    --jwks <jwks.json>",
+    "  bs-verify mandate      <witness.json>  --jwks <jwks.json> [--pqc-jwks <jwks-pqc.json>]",
+    "  bs-verify stratum-head <head.json>     --jwks <jwks.json>",
+    "  bs-verify stratum      <report.json>   --jwks <jwks.json> [--pqc-jwks <jwks-pqc.json>]",
+    "  bs-verify covenant     <covenant.json> [--rules <covenant-rules.json>] [--jwks <jwks.json>] [--pin <sha256>]",
+    "  bs-verify inspect      <file.json>     [--type auto|mcp|a2a] [--expected-sha256 <64-hex>]",
   ].join("\n");
 }
 
@@ -46,12 +52,47 @@ function readJson(filePath: string): unknown {
 
 async function main(): Promise<void> {
   const [command, targetPath, ...rest] = process.argv.slice(2);
-  if (!command || !targetPath || command === "--help" || command === "-h") {
+  if (command === "--help" || command === "-h") {
+    process.stdout.write(`${usage()}\n`);
+    process.exit(0);
+  }
+  if (!command || !targetPath) {
     process.stderr.write(`${usage()}\n`);
     process.exit(1);
   }
   const flags = parseFlags(rest);
   const artifact = readJson(targetPath);
+
+  if (command === "verify") {
+    const jwksPath = flags.get("--jwks");
+    if (!jwksPath) throw new Error("--jwks <file> is required");
+    const jwks = readJson(jwksPath) as JwkSet;
+    const pqcJwksPath = flags.get("--pqc-jwks");
+    const pqcJwks = pqcJwksPath ? (readJson(pqcJwksPath) as JwkSet) : undefined;
+    const result = await verifyAnyArtifact(artifact, { jwks, pqcJwks });
+    process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
+    process.exit(result.valid ? 0 : 1);
+  }
+
+  if (command === "stratum-head") {
+    const jwksPath = flags.get("--jwks");
+    if (!jwksPath) throw new Error("--jwks <file> is required");
+    const jwks = readJson(jwksPath) as JwkSet;
+    const result = await verifyStratumHead(artifact, { jwks });
+    process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
+    process.exit(result.valid ? 0 : 1);
+  }
+
+  if (command === "stratum") {
+    const jwksPath = flags.get("--jwks");
+    if (!jwksPath) throw new Error("--jwks <file> is required");
+    const jwks = readJson(jwksPath) as JwkSet;
+    const pqcJwksPath = flags.get("--pqc-jwks");
+    const pqcJwks = pqcJwksPath ? (readJson(pqcJwksPath) as JwkSet) : undefined;
+    const result = await verifyStratumReport(artifact, { jwks, pqcJwks });
+    process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
+    process.exit(result.valid ? 0 : 1);
+  }
 
   if (command === "receipt") {
     const jwksPath = flags.get("--jwks");

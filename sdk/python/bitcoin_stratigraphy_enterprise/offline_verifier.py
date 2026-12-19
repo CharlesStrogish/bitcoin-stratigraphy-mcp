@@ -466,6 +466,113 @@ def verify_covenant_pin(
     }
 
 
+def verify_stratum_head(
+    head: dict[str, Any],
+    jwks: dict[str, Any],
+) -> dict[str, Any]:
+    """Verify a PB-6 bs.drift.stratum.head.v1 signed RFC 6962 Tree Head offline."""
+    errors: list[str] = []
+    if not isinstance(head, dict):
+        return {"valid": False, "ed25519_valid": False, "errors": ["stratum_head_not_object"]}
+    if head.get("schema_version") != "bs.drift.stratum.head.v1":
+        errors.append("invalid_stratum_head_schema_version")
+    if head.get("pii_collected") is not False:
+        errors.append("pii_collected_must_be_false")
+    if head.get("payload_custody") is not False:
+        errors.append("payload_custody_must_be_false")
+    if head.get("private_urls_stored") is not False:
+        errors.append("private_urls_stored_must_be_false")
+
+    root_hex = head.get("stratum_merkle_root_sha256", "")
+    if not isinstance(root_hex, str) or len(root_hex) != 64:
+        errors.append("invalid_stratum_merkle_root_sha256")
+    log_len = head.get("stratum_log_length")
+    if not isinstance(log_len, int) or isinstance(log_len, bool) or log_len < 1:
+        errors.append("invalid_stratum_log_length")
+
+    sig_obj = head.get("signature")
+    ed25519_valid = False
+    if not isinstance(sig_obj, dict) or not isinstance(sig_obj.get("sig_base64url"), str):
+        errors.append("missing_signature")
+    else:
+        unsigned = {k: v for k, v in head.items() if k != "signature"}
+        canonical = canonicalize_rfc8785(unsigned)
+        digest = sha256_hex(canonical)
+        if sig_obj.get("payload_sha256") != digest:
+            errors.append("payload_sha256_mismatch")
+        try:
+            jwk = select_jwk_by_kid(jwks, sig_obj.get("kid"))
+            ed25519_valid = verify_ed25519_jwk(jwk, canonical, sig_obj["sig_base64url"])
+        except ValueError as exc:
+            errors.append(str(exc))
+            ed25519_valid = False
+        if not ed25519_valid:
+            errors.append("invalid_ed25519_signature")
+
+    return {
+        "valid": len(errors) == 0 and ed25519_valid,
+        "stratum_merkle_root_sha256": root_hex if isinstance(root_hex, str) else "",
+        "stratum_log_length": log_len if isinstance(log_len, int) else 0,
+        "ed25519_valid": ed25519_valid,
+        "errors": errors,
+    }
+
+
+def verify_stratum_report(
+    report_response: dict[str, Any],
+    jwks: dict[str, Any],
+) -> dict[str, Any]:
+    """Verify a PB-6 bs.drift.stratum.v1 Call-0 drift report's Ed25519 signature offline."""
+    errors: list[str] = []
+    if not isinstance(report_response, dict):
+        return {"valid": False, "ed25519_valid": False, "errors": ["stratum_response_not_object"]}
+    report = report_response.get("stratum_report")
+    signatures = report_response.get("signatures")
+    if not isinstance(report, dict) or not isinstance(signatures, dict):
+        return {
+            "valid": False,
+            "ed25519_valid": False,
+            "errors": ["missing_stratum_report_or_signatures"],
+        }
+    if report.get("schema_version") != "bs.drift.stratum.v1":
+        errors.append("invalid_stratum_report_schema_version")
+    pg = report.get("privacy_guarantee")
+    if (
+        not isinstance(pg, dict)
+        or pg.get("zero_pii") is not True
+        or pg.get("payload_custody") != "none"
+        or pg.get("private_urls_stored") is not False
+    ):
+        errors.append("invalid_privacy_guarantee")
+
+    ed_sig = signatures.get("ed25519")
+    ed25519_valid = False
+    if not isinstance(ed_sig, dict) or not isinstance(ed_sig.get("sig_base64url"), str):
+        errors.append("missing_ed25519_signature")
+    else:
+        canonical = canonicalize_rfc8785(report)
+        digest = sha256_hex(canonical)
+        if ed_sig.get("payload_sha256") != digest:
+            errors.append("payload_sha256_mismatch")
+        try:
+            jwk = select_jwk_by_kid(jwks, ed_sig.get("kid"))
+            ed25519_valid = verify_ed25519_jwk(jwk, canonical, ed_sig["sig_base64url"])
+        except ValueError as exc:
+            errors.append(str(exc))
+            ed25519_valid = False
+        if not ed25519_valid:
+            errors.append("invalid_ed25519_signature")
+
+    anchor = report.get("stratum_anchor") if isinstance(report.get("stratum_anchor"), dict) else {}
+    return {
+        "valid": len(errors) == 0 and ed25519_valid,
+        "status": report.get("status", "UNKNOWN"),
+        "stratum_merkle_root_sha256": anchor.get("stratum_merkle_root_sha256", ""),
+        "ed25519_valid": ed25519_valid,
+        "errors": errors,
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="100% offline verifier for Bitcoin Stratigraphy artifacts (zero network calls)."

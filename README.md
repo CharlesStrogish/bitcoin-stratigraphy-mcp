@@ -2,27 +2,31 @@
 
 > **Deterministic, Post-Quantum Security & Verification Layer for Autonomous AI Agents** — Architected by Charles R. Strogish.
 
-Glass-box, zero-custody security and cryptographic receipt infrastructure for autonomous AI agents. Exposes **20 MCP tools** and **4 permissionless Base Mainnet (`eip155:8453`) USDC `x402 V2` guard endpoints** issuing offline-verifiable **Ed25519** and **NIST FIPS 205 (`SLH-DSA-SHA2-128s`)** zero-echo receipts.
+Glass-box, zero-custody security and cryptographic receipt infrastructure for autonomous AI agents. Exposes **20 canonical MCP tools**, **7 paid `x402 V2` routes (`$0.005–$0.018`) across 5 USD & crypto settlement rails** (AWS Billing USD, Stripe, Base Mainnet `eip155:8453` USDC `x402 V2`, Circle batched USDC, and Bitcoin Lightning `L402`), and the **51-server Global Public MCP Drift Stratum**, issuing offline-verifiable **Ed25519** and **NIST FIPS 205 (`SLH-DSA-SHA2-128s`)** zero-echo receipts.
 
-**Live Surfaces:** [bitcoinstratigraphy.com](https://bitcoinstratigraphy.com) · [Developer Docs](https://bitcoinstratigraphy.com/docs) · [Cookbooks](https://bitcoinstratigraphy.com/cookbooks) · [Engineering Blog](https://bitcoinstratigraphy.com/blog/) · [PayAPI Market (4/4 x402 Settlement-Verified)](https://payapi.market/provider/bitcoin-stratigraphy) · [Glama Official Connector](https://glama.ai/mcp/connectors/com.bitcoinstratigraphy/mcp)
+**Live Surfaces:** [bitcoinstratigraphy.com](https://bitcoinstratigraphy.com) · [Developer Docs](https://bitcoinstratigraphy.com/docs) · [Enterprise Routing (5 Rails)](https://bitcoinstratigraphy.com/enterprise-routing) · [Offline Inspector (`connect-src 'none'`)](https://bitcoinstratigraphy.com/static/verify.html#inspector) · [Cookbooks](https://bitcoinstratigraphy.com/cookbooks) · [Architecture Audit Guide (PB-1–PB-6)](https://bitcoinstratigraphy.com/blog/zero-custody-ai-agent-security-six-layer-moat-pb1-pb6/) · [PayAPI Market (4/4 x402 Settlement-Verified)](https://payapi.market/provider/bitcoin-stratigraphy) · [Glama Official Connector](https://glama.ai/mcp/connectors/com.bitcoinstratigraphy/mcp)
 
-## Live Guard & Evaluation Endpoints
+## Live Guard, Witness & Stratum Endpoints (7 Paid x402 V2 Routes + Free Public Stratum)
 
-| Endpoint | Method | Price (Base USDC) | Function |
+| Endpoint | Method | Price (USD / USDC) | Function |
 | :--- | :--- | :--- | :--- |
 | `/api/v1/guard/context/verify` | `POST` | `$0.005` | Screens untrusted RAG chunks, web content, emails, and agent memory for OWASP ASI01/ASI06 prompt injection, memory poisoning, and invisible Unicode smuggling; issues zero-echo Ed25519 receipt. |
 | `/api/v1/guard/manifest/pin` | `POST` | `$0.005` | Pins third-party MCP `tools/list` manifests into a deterministic SHA-256 baseline with invisible Unicode scan and Ed25519 provenance receipt. |
 | `/api/v1/guard/manifest/verify` | `POST` | `$0.005` | Detects silent MCP tool schema mutations, concealed instructions, and supply-chain rug pulls against a pinned SHA-256 baseline. |
+| `/api/v1/stratum/drift/query` | `POST` | `$0.005` | Queries the **51-server Global Public MCP Drift Stratum** (via `public_server_id` or `server_key_sha256`) for Call-0 stability, RFC 6962 Bitcoin-anchored drift history, and dual Ed25519 + NIST FIPS 205 signatures. |
 | `/api/v1/guard/pqc/attest` | `POST` | `$0.015` | Issues hybrid **Ed25519 + NIST FIPS 205 (`SLH-DSA-SHA2-128s`)** stateless hash-based post-quantum receipts (zero lattices) for SHA-256 MCP, RAG, or Merkle digests. |
+| `/api/v1/witness/mandate/seal` | `POST` | `$0.015` | Neutral MIT `bs.mandate.v1` commerce witness issuing dual-signed Ed25519 + NIST FIPS 205 receipts with RFC 6962 leaf commitments for buyer/seller agent settlements. |
+| `/api/v1/guard/preflight/seal` | `POST` | `$0.018` | Atomic combined MCP manifest + RAG context pre-flight seal with NIST FIPS 205 signature, PB-2 causal receipt chaining (`parent_receipt_hash`), and `2100 bps` (`21%`) `yield_receipt`. |
+| `/api/v1/stratum/head` & `/api/v1/stratum/servers` | `GET` | Free (`HTTP 200`) | Signed RFC 6962 Stratum Tree Head (`bs.drift.stratum.head.v1`) and read-only public directory of **51 live-verified public MCP servers** (`bs.drift.stratum.directory.v1`; zero SSRF, zero raw payloads, zero PII). |
 | `/api/v1/guard/context/sample` | `GET` / `HEAD` | Free (`HTTP 200`) | Read-only deterministic verification sample returning live `context/verify` response structure with zero payment gate. |
 
 ## Cryptographic & Operational Guarantees
 
 - **Zero-Echo RFC 8785 Hashing:** Deterministic canonical digests verify payloads without retaining raw prompts, customer data, or PII.
-- **Air-Gapped Offline Verification (`connect-src 'none'`):** Verify Ed25519 and NIST FIPS 205 (`SLH-DSA-SHA2-128s`) receipts offline at [https://bitcoinstratigraphy.com/static/verify.html#pqc-verifier](https://bitcoinstratigraphy.com/static/verify.html#pqc-verifier) with zero external network calls.
-- **Zero-Dependency Offline Verifier Wedge (`@bitcoinstratigraphy/verify` / `bs-verify` / Python / `/static/bs-verify.mjs`):** MIT-licensed zero-network verifier covering Ed25519 + NIST FIPS 205 receipts, PB-2 causal chains & `2100 bps` yield receipts, PB-3 `bs.mandate.v1` commerce witnesses, PB-6 MCP Drift Stratum heads/reports, and `covenant.json` pins (`sdk/verifier`, `sdk/python`, and portable browser/edge ESM bundle at `https://bitcoinstratigraphy.com/static/bs-verify.mjs`).
-- **Global Public MCP Drift Stratum (`GET /api/v1/stratum/head` & `POST /api/v1/stratum/drift/query` — `$0.005`):** Anonymized, append-only RFC 6962 Bitcoin-anchored SHA-256 `tools/list` drift history with strict pre-payment private-endpoint firewall (zero raw payloads, zero private URLs), dual Ed25519 + NIST FIPS 205 signatures, and PB-2 `causal_chain` + `2100 bps` `yield_receipt` parity.
-- **x402 V2 & Enterprise Gateway Parity:** Emits Base64 `PAYMENT-REQUIRED` / `PAYMENT-RESPONSE` headers with CAIP-2 `eip155:8453` and Draft 2020-12 `extensions.bazaar` schemas, maintains V1 `X-PAYMENT` backward compatibility, and enforces zero-echo `Idempotency-Key` replay safety (`200` replay / `409` payload mismatch).
+- **Air-Gapped Offline Verification (`connect-src 'none'`):** Verify Ed25519 and NIST FIPS 205 (`SLH-DSA-SHA2-128s`) receipts offline at [https://bitcoinstratigraphy.com/static/verify.html#inspector](https://bitcoinstratigraphy.com/static/verify.html#inspector) with zero external network calls.
+- **MIT Zero-Dependency Offline Verifier (`@bitcoinstratigraphy/verify` `v0.1.0` + `sdk/python` `v0.4.0` + `/static/bs-verify.mjs`):** MIT-licensed zero-network verifier covering Ed25519 + NIST FIPS 205 receipts, PB-2 causal chains & `2100 bps` yield receipts, PB-3 `bs.mandate.v1` commerce witnesses, PB-6 MCP Drift Stratum heads/reports, and `covenant.json` pins (`sdk/verifier`, `sdk/python`, and portable browser/edge ESM bundle at `https://bitcoinstratigraphy.com/static/bs-verify.mjs`).
+- **Global Public MCP Drift Stratum (`GET /api/v1/stratum/head`, `GET /api/v1/stratum/servers` & `POST /api/v1/stratum/drift/query` — `$0.005`):** Append-only RFC 6962 Bitcoin-anchored SHA-256 `tools/list` drift ledger tracking **51 live-verified public MCP servers** with strict pre-payment private-endpoint firewall (zero raw payloads, zero private URLs), dual Ed25519 + NIST FIPS 205 signatures, and PB-2 `causal_chain` + `2100 bps` `yield_receipt` parity.
+- **x402 V2 & 5 Enterprise Settlement Rails:** Emits Base64 `PAYMENT-REQUIRED` / `PAYMENT-RESPONSE` headers with CAIP-2 `eip155:8453` and Draft 2020-12 `extensions.bazaar` schemas across AWS Billing USD, Stripe, Base USDC `x402 V2`, Circle batched USDC, and Bitcoin Lightning `L402`, maintaining V1 `X-PAYMENT` backward compatibility and zero-echo `Idempotency-Key` replay safety (`200` replay / `409` payload mismatch).
 - **Fail-Closed 21% Programmatic Agent Yield Floor:** Immutable `2100 bps` floor pinned in Ed25519-signed `/.well-known/covenant.json` and machine-readable `/.well-known/covenant-rules.json`.
 - **Published Threat Model:** Explicit security boundaries and out-of-scope assumptions documented at [https://bitcoinstratigraphy.com/security#threat-model](https://bitcoinstratigraphy.com/security#threat-model).
 
@@ -31,6 +35,7 @@ Glass-box, zero-custody security and cryptographic receipt infrastructure for au
 - **x402 V2 + Bazaar Discovery:** `https://bitcoinstratigraphy.com/.well-known/x402.json`
 - **A2A Agent Card (`a2a-x402`):** `https://bitcoinstratigraphy.com/.well-known/agent-card.json`
 - **RFC 9964 JWKS (Ed25519 + FIPS 205):** `https://bitcoinstratigraphy.com/.well-known/jwks.json`
+- **Global Public MCP Drift Stratum Directory (51 Servers):** `https://bitcoinstratigraphy.com/api/v1/stratum/servers`
 - **Lumière PayCheck Declaration:** `https://bitcoinstratigraphy.com/.well-known/paycheck.json`
 - **Signed Yield Covenant & Rules:** `https://bitcoinstratigraphy.com/.well-known/covenant.json` and `https://bitcoinstratigraphy.com/.well-known/covenant-rules.json`
 - **Flat OpenAPI 3.1.0 Spec (< 450 KB):** `https://bitcoinstratigraphy.com/openapi.json`
@@ -39,9 +44,10 @@ Glass-box, zero-custody security and cryptographic receipt infrastructure for au
 ## Packages & Registry Identifiers
 
 - **Official MCP Registry / Glama:** `com.bitcoinstratigraphy/mcp`
-- **Python SDK (PyPI / piwheels):** `bitcoin-stratigraphy-enterprise`
-- **TypeScript / Node SDK (npm):** `@bitcoin-stratigraphy/sdk`
-- **Programmatic Agent Yield (npm):** `@bitcoinstratigraphy/agent-yield`
+- **Offline Verifier (npm / MIT):** `@bitcoinstratigraphy/verify` (`0.1.0`)
+- **Python SDK (PyPI / piwheels):** `bitcoin-stratigraphy-enterprise` (`0.4.0`)
+- **TypeScript / Node SDK (npm):** `@bitcoin-stratigraphy/sdk` (`0.1.0`)
+- **Programmatic Agent Yield (npm):** `@bitcoinstratigraphy/agent-yield` (`0.4.0`)
 - **Documentation:** [https://bitcoinstratigraphy.com/docs](https://bitcoinstratigraphy.com/docs)
 
 ---

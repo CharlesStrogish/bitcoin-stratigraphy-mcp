@@ -1,8 +1,20 @@
 {
   "name": "@bitcoinstratigraphy/verify",
   "version": "0.1.0",
-  "description": "Zero-dependency MIT-licensed offline verifier for Bitcoin Stratigraphy Ed25519 + NIST FIPS 205 (SLH-DSA-SHA2-128s) receipts, PB-2 causal chains & 2100 bps yield receipts, PB-3 bs.mandate.v1 commerce witnesses, and covenant pins.",
+  "description": "Zero-dependency MIT-licensed offline verifier for Bitcoin Stratigraphy Ed25519 + NIST FIPS 205 (SLH-DSA-SHA2-128s) receipts, PB-2 causal chains & 2100 bps yield receipts, PB-3 bs.mandate.v1 commerce witnesses, PB-6 Public MCP Drift Stratum heads/reports, and covenant pins.",
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "homepage": "https://bitcoinstratigraphy.com/static/verify.html",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/CharlesStrogish/bitcoin-stratigraphy-mcp.git",
+    "directory": "sdk/verifier"
+  },
+  "bugs": {
+    "url": "https://github.com/CharlesStrogish/bitcoin-stratigraphy-mcp/issues"
+  },
   "type": "module",
   "main": "./dist/core.js",
   "types": "./dist/core.d.ts",
@@ -21,7 +33,8 @@
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit",
@@ -33,15 +46,20 @@
     "node": ">=22.0.0"
   },
   "keywords": [
-    "ed25519",
+    "ai-agent-security",
+    "mcp",
+    "x402",
+    "l402",
     "fips-205",
+    "ed25519",
+    "rfc-6962",
+    "offline-verifier",
+    "owasp-asi01",
+    "owasp-asi04",
+    "eu-ai-act",
     "slh-dsa",
     "post-quantum",
     "rfc8785",
-    "rfc6962",
-    "jwks",
-    "x402",
-    "offline-verifier",
-    "ai-agent-security"
+    "jwks"
   ]
 }

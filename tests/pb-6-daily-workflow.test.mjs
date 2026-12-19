@@ -40,6 +40,16 @@ test("Move 3A: daily-stratum-snapshot.yml contract, fail-closed verify-stratum-l
   assert.deepEqual(wf.permissions, { contents: "write", issues: "write" });
   assert.equal(wf.concurrency.cancel_in_progress ?? wf.concurrency["cancel-in-progress"], false);
 
+  const pnpmSetupStep = wf.jobs.snapshot.steps.find(
+    (step) => typeof step.uses === "string" && step.uses.startsWith("pnpm/action-setup@"),
+  );
+  assert.ok(pnpmSetupStep, "Workflow must include pnpm/action-setup step");
+  assert.match(
+    String(pnpmSetupStep.with?.version ?? ""),
+    /^\d+\.\d+\.\d+$/,
+    "pnpm/action-setup step must pin an explicit semver version",
+  );
+
   assert.ok(wfRaw.includes("scripts/seed-public-mcp-stratum.mjs"));
   assert.ok(wfRaw.includes("scripts/verify-stratum-ledger.mjs"));
   assert.ok(

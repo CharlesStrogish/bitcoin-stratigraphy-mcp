@@ -26,6 +26,8 @@ import { guardDescriptions, guardDiscovery } from "./x402-guard-discovery";
 
 const SERVICE_NAME = "Bitcoin Stratigraphy" as const;
 const V2_PAYMENT_REQUIRED_ERROR = "PAYMENT-SIGNATURE header is required" as const;
+const V2_INVALID_PAYMENT_SIGNATURE_ERROR =
+  "Invalid PAYMENT-SIGNATURE header: expected base64-encoded x402 V2 JSON payload" as const;
 const PRINTABLE_ASCII_RE = /^[\x20-\x7E]{1,32}$/;
 const SETTLEMENT_RAILS_EXTENSION = Object.freeze({
   aws_billing_x402_quote_url: canonicalUrl(AWS_BILLING_X402_QUOTE_PATH),
@@ -157,7 +159,8 @@ function bridgeV1PaymentHeader(rawHeader: string): string {
 function enrichPaymentRequiredHeader(
   rawHeaderValue: string,
   fullRoutePath: string,
-): { encoded: string; decoded: Record<string, unknown> } | null {
+  paymentHeaderPresent: boolean,
+): { encoded: string; decoded: Record<string, unknown>; effectiveError: string } | null {
   try {
     const decoded = JSON.parse(
       Buffer.from(rawHeaderValue, "base64").toString("utf8"),
@@ -177,10 +180,23 @@ function enrichPaymentRequiredHeader(
       !Array.isArray(decoded.extensions)
         ? (decoded.extensions as Record<string, unknown>)
         : {};
+    const rawError =
+      typeof decoded.error === "string" ? decoded.error.trim() : "";
+    let effectiveError: string;
+    if (!paymentHeaderPresent) {
+      effectiveError = V2_PAYMENT_REQUIRED_ERROR;
+    } else if (
+      rawError.length > 0 &&
+      rawError.toLowerCase() !== "payment required"
+    ) {
+      effectiveError = rawError;
+    } else {
+      effectiveError = V2_INVALID_PAYMENT_SIGNATURE_ERROR;
+    }
     const enriched: Record<string, unknown> = {
       ...decoded,
       x402Version: 2,
-      error: V2_PAYMENT_REQUIRED_ERROR,
+      error: effectiveError,
       resource: {
         ...existingResource,
         serviceName: SERVICE_NAME,
@@ -194,6 +210,7 @@ function enrichPaymentRequiredHeader(
     return {
       encoded: Buffer.from(JSON.stringify(enriched), "utf8").toString("base64"),
       decoded: enriched,
+      effectiveError,
     };
   } catch {
     return null;
@@ -343,14 +360,25 @@ function wrapGuardPaymentMiddleware(
       return;
     }
 
-    const hasV2 = typeof req.headers["payment-signature"] === "string" && req.headers["payment-signature"].length > 0;
-    const hasV1 = typeof req.headers["x-payment"] === "string" && req.headers["x-payment"].length > 0;
+    const rawV2Header = Array.isArray(req.headers["payment-signature"])
+      ? req.headers["payment-signature"][0]
+      : req.headers["payment-signature"];
+    const rawV1Header = Array.isArray(req.headers["x-payment"])
+      ? req.headers["x-payment"][0]
+      : req.headers["x-payment"];
+    const hasV2 = typeof rawV2Header === "string" && rawV2Header.trim().length > 0;
+    const hasV1 = typeof rawV1Header === "string" && rawV1Header.trim().length > 0;
+    const paymentHeaderPresent = hasV2 || hasV1;
     if (hasV2) {
       gatewayTelemetry.recordX402Header(fullRoutePath, "v2");
+      const trimmedV2 = rawV2Header.trim();
+      if (req.headers["payment-signature"] !== trimmedV2) {
+        req.headers["payment-signature"] = trimmedV2;
+      }
     } else if (hasV1) {
       gatewayTelemetry.recordX402Header(fullRoutePath, "v1");
       req.headers["payment-signature"] = bridgeV1PaymentHeader(
-        req.headers["x-payment"] as string,
+        rawV1Header.trim(),
       );
     }
 
@@ -362,9 +390,23 @@ function wrapGuardPaymentMiddleware(
         return origSetHeader(name, "no-store");
       }
       if (lower === "payment-required" && typeof value === "string") {
-        const enriched = enrichPaymentRequiredHeader(value, fullRoutePath);
+        const enriched = enrichPaymentRequiredHeader(
+          value,
+          fullRoutePath,
+          paymentHeaderPresent,
+        );
         if (enriched) {
           enrichedChallenge = enriched.decoded;
+          if (paymentHeaderPresent) {
+            logger.warn(
+              {
+                route: fullRoutePath,
+                headerVersion: hasV2 ? "v2" : "v1",
+                reason: enriched.effectiveError,
+              },
+              "x402 V2 payment rejected",
+            );
+          }
           return origSetHeader(name, enriched.encoded);
         }
       }
@@ -638,14 +680,26 @@ export function createContextGuardPaymentMiddleware(
   )
     .register(config.network, new ExactEvmScheme())
     .registerExtension(bazaarResourceServerExtension)
-    .onVerifyFailure(async () => ({
-      recovered: true,
-      result: { isValid: false, invalidReason: "facilitator_verification_unavailable" },
-    }))
-    .onSettleFailure(async () => ({
-      recovered: true,
-      result: { success: false, errorReason: "facilitator_settlement_unconfirmed", transaction: "", network: config.network },
-    }));
+    .onVerifyFailure(async () => {
+      logger.warn(
+        { route: "/api/v1/guard/context/verify", reason: "facilitator_verification_unavailable" },
+        "Guard x402 facilitator verification unavailable; denying receipt delivery",
+      );
+      return {
+        recovered: true,
+        result: { isValid: false, invalidReason: "facilitator_verification_unavailable" },
+      };
+    })
+    .onSettleFailure(async () => {
+      logger.warn(
+        { route: "/api/v1/guard/context/verify", reason: "facilitator_settlement_unconfirmed" },
+        "Guard x402 settlement not confirmed; denying receipt delivery",
+      );
+      return {
+        recovered: true,
+        result: { success: false, errorReason: "facilitator_settlement_unconfirmed", transaction: "", network: config.network },
+      };
+    });
   const middleware = paymentMiddleware(routes, server);
   return wrapGuardPaymentMiddleware(middleware, {
     routePrefix: "/api/v1/guard/context",
@@ -701,19 +755,31 @@ export function createPqcAttestPaymentMiddleware(
   )
     .register(config.network, new ExactEvmScheme())
     .registerExtension(bazaarResourceServerExtension)
-    .onVerifyFailure(async () => ({
-      recovered: true,
-      result: { isValid: false, invalidReason: "facilitator_verification_unavailable" },
-    }))
-    .onSettleFailure(async () => ({
-      recovered: true,
-      result: {
-        success: false,
-        errorReason: "facilitator_settlement_unconfirmed",
-        transaction: "",
-        network: config.network,
-      },
-    }));
+    .onVerifyFailure(async () => {
+      logger.warn(
+        { route: "/api/v1/guard/pqc/attest", reason: "facilitator_verification_unavailable" },
+        "Guard x402 facilitator verification unavailable; denying receipt delivery",
+      );
+      return {
+        recovered: true,
+        result: { isValid: false, invalidReason: "facilitator_verification_unavailable" },
+      };
+    })
+    .onSettleFailure(async () => {
+      logger.warn(
+        { route: "/api/v1/guard/pqc/attest", reason: "facilitator_settlement_unconfirmed" },
+        "Guard x402 settlement not confirmed; denying receipt delivery",
+      );
+      return {
+        recovered: true,
+        result: {
+          success: false,
+          errorReason: "facilitator_settlement_unconfirmed",
+          transaction: "",
+          network: config.network,
+        },
+      };
+    });
   const middleware = paymentMiddleware(routes, server);
   return wrapGuardPaymentMiddleware(middleware, {
     routePrefix: "/api/v1/guard/pqc",
@@ -773,19 +839,31 @@ export function createPreflightSealPaymentMiddleware(
   )
     .register(config.network, new ExactEvmScheme())
     .registerExtension(bazaarResourceServerExtension)
-    .onVerifyFailure(async () => ({
-      recovered: true,
-      result: { isValid: false, invalidReason: "facilitator_verification_unavailable" },
-    }))
-    .onSettleFailure(async () => ({
-      recovered: true,
-      result: {
-        success: false,
-        errorReason: "facilitator_settlement_unconfirmed",
-        transaction: "",
-        network: config.network,
-      },
-    }));
+    .onVerifyFailure(async () => {
+      logger.warn(
+        { route: "/api/v1/guard/preflight/seal", reason: "facilitator_verification_unavailable" },
+        "Guard x402 facilitator verification unavailable; denying receipt delivery",
+      );
+      return {
+        recovered: true,
+        result: { isValid: false, invalidReason: "facilitator_verification_unavailable" },
+      };
+    })
+    .onSettleFailure(async () => {
+      logger.warn(
+        { route: "/api/v1/guard/preflight/seal", reason: "facilitator_settlement_unconfirmed" },
+        "Guard x402 settlement not confirmed; denying receipt delivery",
+      );
+      return {
+        recovered: true,
+        result: {
+          success: false,
+          errorReason: "facilitator_settlement_unconfirmed",
+          transaction: "",
+          network: config.network,
+        },
+      };
+    });
   const middleware = paymentMiddleware(routes, server);
   return wrapGuardPaymentMiddleware(middleware, {
     routePrefix: "/api/v1/guard/preflight",
@@ -845,19 +923,31 @@ export function createMandateWitnessPaymentMiddleware(
   )
     .register(config.network, new ExactEvmScheme())
     .registerExtension(bazaarResourceServerExtension)
-    .onVerifyFailure(async () => ({
-      recovered: true,
-      result: { isValid: false, invalidReason: "facilitator_verification_unavailable" },
-    }))
-    .onSettleFailure(async () => ({
-      recovered: true,
-      result: {
-        success: false,
-        errorReason: "facilitator_settlement_unconfirmed",
-        transaction: "",
-        network: config.network,
-      },
-    }));
+    .onVerifyFailure(async () => {
+      logger.warn(
+        { route: "/api/v1/witness/mandate/seal", reason: "facilitator_verification_unavailable" },
+        "Guard x402 facilitator verification unavailable; denying receipt delivery",
+      );
+      return {
+        recovered: true,
+        result: { isValid: false, invalidReason: "facilitator_verification_unavailable" },
+      };
+    })
+    .onSettleFailure(async () => {
+      logger.warn(
+        { route: "/api/v1/witness/mandate/seal", reason: "facilitator_settlement_unconfirmed" },
+        "Guard x402 settlement not confirmed; denying receipt delivery",
+      );
+      return {
+        recovered: true,
+        result: {
+          success: false,
+          errorReason: "facilitator_settlement_unconfirmed",
+          transaction: "",
+          network: config.network,
+        },
+      };
+    });
   const middleware = paymentMiddleware(routes, server);
   return wrapGuardPaymentMiddleware(middleware, {
     routePrefix: "/api/v1/witness/mandate",
@@ -917,19 +1007,31 @@ export function createStratumDriftQueryPaymentMiddleware(
   )
     .register(config.network, new ExactEvmScheme())
     .registerExtension(bazaarResourceServerExtension)
-    .onVerifyFailure(async () => ({
-      recovered: true,
-      result: { isValid: false, invalidReason: "facilitator_verification_unavailable" },
-    }))
-    .onSettleFailure(async () => ({
-      recovered: true,
-      result: {
-        success: false,
-        errorReason: "facilitator_settlement_unconfirmed",
-        transaction: "",
-        network: config.network,
-      },
-    }));
+    .onVerifyFailure(async () => {
+      logger.warn(
+        { route: "/api/v1/stratum/drift/query", reason: "facilitator_verification_unavailable" },
+        "Guard x402 facilitator verification unavailable; denying receipt delivery",
+      );
+      return {
+        recovered: true,
+        result: { isValid: false, invalidReason: "facilitator_verification_unavailable" },
+      };
+    })
+    .onSettleFailure(async () => {
+      logger.warn(
+        { route: "/api/v1/stratum/drift/query", reason: "facilitator_settlement_unconfirmed" },
+        "Guard x402 settlement not confirmed; denying receipt delivery",
+      );
+      return {
+        recovered: true,
+        result: {
+          success: false,
+          errorReason: "facilitator_settlement_unconfirmed",
+          transaction: "",
+          network: config.network,
+        },
+      };
+    });
   const middleware = paymentMiddleware(routes, server);
   return wrapGuardPaymentMiddleware(middleware, {
     routePrefix: "/api/v1/stratum/drift",

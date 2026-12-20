@@ -6,13 +6,14 @@ import TOML from "@iarna/toml";
 import { redirectLegacyDomain } from "./domain-redirect.mjs";
 import { groundingDiscovery } from "./grounding-discovery.mjs";
 import { agentDiscoveryHeaders } from "./agent-discovery-headers.mjs";
-import { agentDiscoveryProxy } from "./agent-discovery-proxy.mjs";
+import { agentDiscoveryProxy, apiPaymentProxy } from "./agent-discovery-proxy.mjs";
 
 const artifactDirectory = path.dirname(fileURLToPath(import.meta.url));
 
 export function createFrontendApp({
   publicDirectory = path.join(artifactDirectory, "dist/public"),
   discoveryOrigin,
+  apiOrigin,
 } = {}) {
   const manifest = TOML.parse(readFileSync(
     path.join(artifactDirectory, ".replit-artifact/artifact.toml"), "utf8",
@@ -29,6 +30,9 @@ export function createFrontendApp({
   });
   app.use(agentDiscoveryHeaders);
   app.use(agentDiscoveryProxy({ upstream: discoveryOrigin }));
+  if (apiOrigin) {
+    app.use(apiPaymentProxy({ upstream: apiOrigin }));
+  }
   app.use(redirectLegacyDomain);
   // These routes belong to separate artifact services, never to the SPA.
   app.use((req, res, next) => {

@@ -3,37 +3,37 @@
     "server_id": "co.huggingface/mcp",
     "canonical_url": "https://huggingface.co/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.926Z"
+    "last_verified_at": "2026-12-20T11:17:16.731Z"
   },
   "0cc5e05d053e838254f28d873307171c1fcd1451395853b7cf52032fdf51bf20": {
     "server_id": "ae.discond/discond",
     "canonical_url": "https://mcp.discond.ae/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.923Z"
+    "last_verified_at": "2026-12-20T11:17:16.725Z"
   },
   "0d5b8d09dda66d4970fe1e958770284c16b9b526d2faf2668524bef45f564a0b": {
     "server_id": "africa.transfersco/fares",
     "canonical_url": "https://www.transfersco.africa/v1/mcp/public",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.924Z"
+    "last_verified_at": "2026-12-20T11:17:16.728Z"
   },
   "0e736d00de0141d6c10735bffdf455f97be781dd9db36585cebde2f65892a6fb": {
     "server_id": "ae.hirevana/hirevana",
     "canonical_url": "https://app.hirevana.ae/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.923Z"
+    "last_verified_at": "2026-12-20T11:17:16.726Z"
   },
   "1a48e958333d72b475db3c4e78a6ee62bfb7b8d495c9f34e09b7fee50f543238": {
     "server_id": "com.coinbase.docs/mcp",
     "canonical_url": "https://docs.cdp.coinbase.com/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.927Z"
+    "last_verified_at": "2026-12-20T11:17:16.733Z"
   },
   "1b81ede4b115881d30989eda571bf6ac7e32f7fbe3f007f2d3786aa0019a55c0": {
     "server_id": "com.context7/mcp",
     "canonical_url": "https://mcp.context7.com/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.927Z"
+    "last_verified_at": "2026-12-20T11:17:16.733Z"
   },
   "1fc5c3a2a3f9fd3d7e8ff6fe37ecc3f8600a4a3acd600338d189fe045a01ed79": {
     "server_id": "ai.0miss/receptionist",
@@ -51,121 +51,121 @@
     "server_id": "ad.inside/inside-ads",
     "canonical_url": "https://app.inside.ad/api/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.921Z"
+    "last_verified_at": "2026-12-20T11:17:16.722Z"
   },
   "2a77a8b8177d0088ac507d6cc8f791fc3965a5345a721640305303543c60420a": {
     "server_id": "academy.ase/periodic-system",
     "canonical_url": "https://ase.academy/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.921Z"
+    "last_verified_at": "2026-12-20T11:17:16.721Z"
   },
   "2f6d19e2248d8115c6ce2192074b10befc6c9b8c3674c2bdde7955d58098697e": {
     "server_id": "ae.wevalue/wevalue-ai",
     "canonical_url": "https://wevalue-prod-8cac80b53987.herokuapp.com/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.924Z"
+    "last_verified_at": "2026-12-20T11:17:16.728Z"
   },
   "38d746a60d1b38e004882f855bd7783c6baa1c2f1cd703bf2e81c2e76cb9d7c4": {
     "server_id": "ae.beachclubs/mcp",
     "canonical_url": "https://www.beachclubs.ae/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.922Z"
+    "last_verified_at": "2026-12-20T11:17:16.723Z"
   },
   "3af0e6357fb9fb82d1c551821dad0d3ffef3559115d961e1343ee0d52a9ada8e": {
     "server_id": "ae.plantguide/dubai-gardening",
     "canonical_url": "https://plantguide.ae/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.923Z"
+    "last_verified_at": "2026-12-20T11:17:16.727Z"
   },
   "3dc36d7a5a1576fc48d56014e8be1b003f29c1e879d5e9646a69fd04afc3880c": {
     "server_id": "ae.brainy.tax/uae-tax-rules",
     "canonical_url": "https://tax.brainy.ae/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.922Z"
+    "last_verified_at": "2026-12-20T11:17:16.724Z"
   },
   "440ff496149f38edd4e03118f7c1a90234ffe92ab6a2ffb43185c61be89143b3": {
     "server_id": "com.aws.knowledge/mcp",
     "canonical_url": "https://knowledge-mcp.global.api.aws",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.926Z"
+    "last_verified_at": "2026-12-20T11:17:16.732Z"
   },
   "44cedc3334e5649598e7266a184599309ef96e5c040c3e240ba781de77f137c5": {
     "server_id": "agency.thebureauoflostcontext/bureau-public",
     "canonical_url": "https://thebureauoflostcontext.agency/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.925Z"
+    "last_verified_at": "2026-12-20T11:17:16.730Z"
   },
   "46609cd6bf68802e3d2f72b0351c34f5885930ab23f1d715a346d7fd08dcfa1d": {
     "server_id": "ae.genosys/genosys",
     "canonical_url": "https://genosys.ae/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.923Z"
+    "last_verified_at": "2026-12-20T11:17:16.726Z"
   },
   "471fa87f6fb97ea8c312e13a745d7029396e2c3ec0ea96c8f75b212a889b62f3": {
     "server_id": "ae.begad/shop",
     "canonical_url": "https://begad.ae/api/agent/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.922Z"
+    "last_verified_at": "2026-12-20T11:17:16.724Z"
   },
   "47ee2dd920cfbdbfcbf34bbf8a65e916bc9e5f44a74c086c1ee27f39c6c0bd68": {
     "server_id": "agency.zoll/ausfuhr",
     "canonical_url": "https://zoll.agency/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.925Z"
+    "last_verified_at": "2026-12-20T11:17:16.731Z"
   },
   "49f9e5ce8d8a630c77995c05c26db7640ef2eadaebe109a996d271ec04fd743c": {
     "server_id": "agency.goji/goji",
     "canonical_url": "https://mcp.goji.agency/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.925Z"
+    "last_verified_at": "2026-12-20T11:17:16.729Z"
   },
   "4ad59a7478df1f2465ea85a4b12268845fa0d3544df9d1ee67fdfd3480bbdef9": {
     "server_id": "ae.brainy/brainy-48",
     "canonical_url": "https://48.brainy.ae/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.922Z"
+    "last_verified_at": "2026-12-20T11:17:16.724Z"
   },
   "4ceafb128357e1ead5c431438f49dc68a526035dc567dd7886d313ee5dc9660a": {
     "server_id": "ae.ovation/properties",
     "canonical_url": "https://mcp.ovation.ae/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.923Z"
+    "last_verified_at": "2026-12-20T11:17:16.727Z"
   },
   "530cb804ced86d71de1378ec85c997c24cd1fd82eb817f01aec76c095144db6a": {
     "server_id": "ai.exa/mcp",
     "canonical_url": "https://mcp.exa.ai/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.926Z"
+    "last_verified_at": "2026-12-20T11:17:16.731Z"
   },
   "575a9547fb18ea113f612972a118d0939097855fa624c90f0facd4311f8b24e2": {
     "server_id": "ag.kaswari/kaswari-ag",
     "canonical_url": "https://mcp.kaswari.ag/ag",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.924Z"
+    "last_verified_at": "2026-12-20T11:17:16.729Z"
   },
   "5e6e32b3c04e80ee0b66fca10df3107203061982a7d1a5d7caea716e07ccd769": {
     "server_id": "com.deepwiki/mcp",
     "canonical_url": "https://mcp.deepwiki.com/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.927Z"
+    "last_verified_at": "2026-12-20T11:17:16.733Z"
   },
   "633ed97bf6da7773d6b35bc32aa60df66bd5f6bfc7a905450bb97db1970bf2a5": {
     "server_id": "agency.almostimpossible/site",
     "canonical_url": "https://www.almostimpossible.agency/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.924Z"
+    "last_verified_at": "2026-12-20T11:17:16.729Z"
   },
   "694afcc053a8c98464fb3fb8df62ea00e893655856fb265f24f1a86ed4e8a833": {
     "server_id": "ae.brainy/grocery-prices",
     "canonical_url": "https://prices.brainy.ae/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.922Z"
+    "last_verified_at": "2026-12-20T11:17:16.725Z"
   },
   "6b23b912d152614cb4e2135a253f603aea75677274323fed389487dced3f406b": {
     "server_id": "academy.jasonlau/classes",
     "canonical_url": "https://jasonlau.academy/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.921Z"
+    "last_verified_at": "2026-12-20T11:17:16.722Z"
   },
   "6f10741c2067e1ce2ecb32a08a3efdfa86a4e78ba720980c9bed65e9171bafd9": {
     "server_id": "ai.01010101/tools-capability-map",
@@ -177,103 +177,103 @@
     "server_id": "ag.rainbow/swap",
     "canonical_url": "https://api.rainbow.ag/api/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.924Z"
+    "last_verified_at": "2026-12-20T11:17:16.729Z"
   },
   "7ae354fca3ec9debc3c29b3a280f40c828819ab9a0d9e908dab0e2dabda55c75": {
     "server_id": "ae.alexeysound/alexey-sound",
     "canonical_url": "https://alexeysound.ae/agent.php",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.922Z"
+    "last_verified_at": "2026-12-20T11:17:16.723Z"
   },
   "7d5b467fd82bb2c3e7d0506f5cf8d9b030b69b03816d91e6894bf6dd3926aa6f": {
     "server_id": "ad.pantheon/mcp",
     "canonical_url": "https://mcp.pantheon.ad/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.921Z"
+    "last_verified_at": "2026-12-20T11:17:16.723Z"
   },
   "83efd2ecb9be56bb535ae84de00b31d7eac9d0a88d66638a3df29c072022d107": {
     "server_id": "ai.01010101/switchcheck",
     "canonical_url": "https://switch.01010101.ai/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.926Z"
+    "last_verified_at": "2026-12-20T11:17:16.731Z"
   },
   "85d825f088ad6692e9d3052e4e6af61ae47f91862f7c491cb992a7286fbb93ff": {
     "server_id": "com.microsoft.learn/mcp",
     "canonical_url": "https://learn.microsoft.com/api/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.927Z"
+    "last_verified_at": "2026-12-20T11:17:16.733Z"
   },
   "8924af1829b80fe91f895da5b4137d0d13fcb1f0234c4faab4774c3d2ad71615": {
     "server_id": "ad.getle/leads",
     "canonical_url": "https://mcp.getle.ad/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.921Z"
+    "last_verified_at": "2026-12-20T11:17:16.722Z"
   },
   "8ca5db23607322ba2c3d90c8613124fba0a56e7e9dcf218ee7e2762151c02012": {
     "server_id": "ac.colleague/meeting-polls",
     "canonical_url": "https://colleague.ac/polls/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.920Z"
+    "last_verified_at": "2026-12-20T11:17:16.711Z"
   },
   "91277f2470e5a8411d52a64ac9b4e1b2e3260490e8d8a31dd69b43757c303e09": {
     "server_id": "ae.brainy.tipline/gta6",
     "canonical_url": "https://tipline.brainy.ae/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.922Z"
+    "last_verified_at": "2026-12-20T11:17:16.724Z"
   },
   "9f5532ba34300c426c6f7eab577615bb770ea1f2cc22de4140a1bc4875e26e55": {
     "server_id": "dev.svelte/mcp",
     "canonical_url": "https://mcp.svelte.dev/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.927Z"
+    "last_verified_at": "2026-12-20T11:17:16.734Z"
   },
   "a2e4455b0903c60ce94800da423d768a96bfa3e20a0f0d7ec9cb2dd1243631c3": {
     "server_id": "ac.compare/air-conditioners",
     "canonical_url": "https://compare.ac/api/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.920Z"
+    "last_verified_at": "2026-12-20T11:17:16.720Z"
   },
   "ad9e063a4a2bfce995b14e76f02f1b07f1f59d1dd992e51cdcc900c484db8b2d": {
     "server_id": "io.gitmcp/docs",
     "canonical_url": "https://gitmcp.io/docs",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.927Z"
+    "last_verified_at": "2026-12-20T11:17:16.734Z"
   },
   "b13d9e9102d1d6c953f3dea917ffecb71fda925210c8cc5848a70aeabb034d82": {
     "server_id": "agency.ottobot/business-contact-finder",
     "canonical_url": "https://business-contact-finder-mcp.ottobot2025.workers.dev/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.925Z"
+    "last_verified_at": "2026-12-20T11:17:16.730Z"
   },
   "b1761369cb5f60dbf0ca870bbb0021db72f16f8a8cc441a01dac92b1fad44aa6": {
     "server_id": "agency.justidea/justidea-agency",
     "canonical_url": "https://justidea.agency/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.925Z"
+    "last_verified_at": "2026-12-20T11:17:16.730Z"
   },
   "bf6ad8188c90fc0bf706a4901c8b8c2a2b685668b3aa7ee9283cd3c02516b6f4": {
     "server_id": "ae.datadubai/dubai-real-estate",
     "canonical_url": "https://mcp.datadubai.ae/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.923Z"
+    "last_verified_at": "2026-12-20T11:17:16.725Z"
   },
   "c7bd197fe4305c60899e2a9437a284c466f1b4daf507918892fd881906440a44": {
     "server_id": "agency.ottobot/contractor-license-changes",
     "canonical_url": "https://license-changes-mcp.ottobot2025.workers.dev/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.925Z"
+    "last_verified_at": "2026-12-20T11:17:16.730Z"
   },
   "c85904e3adcacf091d6cbcad21377d374727e5045a070c39d3a6dd7b5bd13a93": {
     "server_id": "ac.tandem/docs-mcp",
     "canonical_url": "https://tandem.ac/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.921Z"
+    "last_verified_at": "2026-12-20T11:17:16.721Z"
   },
   "c93fddf0c41ec2d5454ed2661b7e40eecd6fdf76f2315caca11ebfc76cf9bae5": {
     "server_id": "com.astro.docs/mcp",
     "canonical_url": "https://mcp.docs.astro.build/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.926Z"
+    "last_verified_at": "2026-12-20T11:17:16.732Z"
   },
   "cdb30c7ff98cd3015b9360edbab65c1fa6fdf587ec923e79d97da1737069e74b": {
     "server_id": "com.bitcoinstratigraphy/mcp",
@@ -285,42 +285,42 @@
     "server_id": "com.cloudflare.docs/mcp",
     "canonical_url": "https://docs.mcp.cloudflare.com/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.926Z"
+    "last_verified_at": "2026-12-20T11:17:16.732Z"
   },
   "d6398d26a5e5fc04ca2058aa9262c347eb62eced47e8a6176da672ce270940fc": {
     "server_id": "ae.employerofrecord/moha",
     "canonical_url": "https://employerofrecord.ae/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.923Z"
+    "last_verified_at": "2026-12-20T11:17:16.725Z"
   },
   "d6c920bda70249e529f0a0bdd38f1e6b99f861162ce75e881455028277a570af": {
     "server_id": "ac.mizan/registry",
     "canonical_url": "https://mizan.ac/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.921Z"
+    "last_verified_at": "2026-12-20T11:17:16.721Z"
   },
   "d93d5742db12b0c56b9febdd45a97de1104a74eef042030a62045cef4ceff773": {
     "server_id": "ae.mrk/dubai-property",
     "canonical_url": "https://mrk.ae/api/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.923Z"
+    "last_verified_at": "2026-12-20T11:17:16.726Z"
   },
   "e7cebe9f0871b3482825006316bc2af161b18c3fc99d69487ac9ad3aebcb3ec1": {
     "server_id": "aero.events/events",
     "canonical_url": "https://events.aero/mcp/events",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.924Z"
+    "last_verified_at": "2026-12-20T11:17:16.728Z"
   },
   "fc4dbde4be5d6c4d44f0fddfb47221740fb3370ebce4f3a241bb9e9a4c07ac12": {
     "server_id": "ae.projectory/mcp",
     "canonical_url": "https://mcp.projectory.ae/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.924Z"
+    "last_verified_at": "2026-12-20T11:17:16.727Z"
   },
   "fd6ebc8d3fc1b9d5ef9d9295562e73e2f16ace09455c3c4e1a474f7d95f01cbe": {
     "server_id": "ag.hood/name-service",
     "canonical_url": "https://www.hood.ag/api/mcp",
     "unicode_smuggling_detected": false,
-    "last_verified_at": "2026-12-19T11:08:45.924Z"
+    "last_verified_at": "2026-12-20T11:17:16.728Z"
   }
 }

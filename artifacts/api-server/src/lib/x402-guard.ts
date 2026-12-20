@@ -29,6 +29,201 @@ const V2_PAYMENT_REQUIRED_ERROR = "PAYMENT-SIGNATURE header is required" as cons
 const V2_INVALID_PAYMENT_SIGNATURE_ERROR =
   "Invalid PAYMENT-SIGNATURE header: expected base64-encoded x402 V2 JSON payload" as const;
 const PRINTABLE_ASCII_RE = /^[\x20-\x7E]{1,32}$/;
+export const FACILITATOR_TIMEOUT_MS = 25_000;
+const VERIFY_RETRY_BACKOFF_MS = 400;
+
+export interface FacilitatorErrorDiagnostics {
+  errName: string;
+  httpStatus?: number;
+  upstreamReason?: string;
+  errMessage: string;
+}
+
+function sanitizeDiagnosticText(raw: string, maxLen: number): string {
+  const scrubbed = raw
+    .replace(/0x[a-fA-F0-9]{40,}/g, "[redacted-hex]")
+    .replace(/[A-Za-z0-9+/_-]{48,}={0,2}/g, "[redacted-token]")
+    .replace(/\s+/g, " ")
+    .trim();
+  return scrubbed.length > maxLen ? `${scrubbed.slice(0, maxLen - 3)}...` : scrubbed;
+}
+
+export function extractFacilitatorErrorDiagnostics(
+  error: unknown,
+): FacilitatorErrorDiagnostics {
+  const errObj =
+    error && typeof error === "object"
+      ? (error as Record<string, unknown>)
+      : null;
+  const errName =
+    error instanceof Error
+      ? error.name || "Error"
+      : typeof errObj?.name === "string" && errObj.name.trim()
+        ? errObj.name.trim()
+        : typeof error;
+  const rawMessage =
+    error instanceof Error
+      ? error.message
+      : typeof errObj?.message === "string"
+        ? errObj.message
+        : String(error ?? "");
+
+  let httpStatus: number | undefined;
+  if (typeof errObj?.statusCode === "number" && Number.isInteger(errObj.statusCode)) {
+    httpStatus = errObj.statusCode;
+  } else {
+    const statusMatch = rawMessage.match(
+      /Facilitator (?:verify|settle|supported) failed \((\d{3})\)/i,
+    );
+    if (statusMatch) {
+      httpStatus = Number(statusMatch[1]);
+    }
+  }
+
+  const rawReason =
+    typeof errObj?.invalidReason === "string" && errObj.invalidReason.trim()
+      ? errObj.invalidReason.trim()
+      : typeof errObj?.errorReason === "string" && errObj.errorReason.trim()
+        ? errObj.errorReason.trim()
+        : undefined;
+  const upstreamReason = rawReason
+    ? sanitizeDiagnosticText(rawReason, 120)
+    : undefined;
+
+  return {
+    errName,
+    ...(httpStatus !== undefined ? { httpStatus } : {}),
+    ...(upstreamReason ? { upstreamReason } : {}),
+    errMessage: sanitizeDiagnosticText(rawMessage, 200),
+  };
+}
+
+export function isTransientVerifyError(error: unknown): boolean {
+  const diag = extractFacilitatorErrorDiagnostics(error);
+  if (diag.httpStatus !== undefined) {
+    if (diag.httpStatus === 408 || diag.httpStatus === 429) return true;
+    if (diag.httpStatus >= 500 && diag.httpStatus <= 599) return true;
+    if (diag.httpStatus >= 400 && diag.httpStatus < 500) return false;
+  }
+  if (
+    diag.errName === "FacilitatorTimeoutError" ||
+    diag.errName === "AbortError" ||
+    diag.errName === "TimeoutError"
+  ) {
+    return true;
+  }
+  if (error instanceof TypeError) {
+    return true;
+  }
+  const causeCode =
+    error &&
+    typeof error === "object" &&
+    "cause" in error &&
+    error.cause &&
+    typeof error.cause === "object" &&
+    "code" in error.cause &&
+    typeof (error.cause as Record<string, unknown>).code === "string"
+      ? String((error.cause as Record<string, unknown>).code)
+      : "";
+  if (
+    /^(?:ECONNRESET|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|EPIPE|UND_ERR_)/i.test(
+      causeCode,
+    )
+  ) {
+    return true;
+  }
+  return /timed out|timeout|fetch failed|ECONNRESET|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|socket hang up|network/i.test(
+    diag.errMessage,
+  );
+}
+
+export function createResilientFacilitatorClient(
+  facilitatorConfig: NonNullable<ReturnType<typeof guardFacilitatorConfig>>,
+  options: { timeoutMs?: number; retryBackoffMs?: number } = {},
+): HTTPFacilitatorClient {
+  const timeoutMs = options.timeoutMs ?? FACILITATOR_TIMEOUT_MS;
+  const retryBackoffMs = options.retryBackoffMs ?? VERIFY_RETRY_BACKOFF_MS;
+  const client = new HTTPFacilitatorClient({
+    ...facilitatorConfig,
+    timeoutMs,
+  });
+  const rawVerify = client.verify.bind(client);
+  client.verify = async (paymentPayload, paymentRequirements) => {
+    try {
+      return await rawVerify(paymentPayload, paymentRequirements);
+    } catch (firstError) {
+      if (!isTransientVerifyError(firstError)) {
+        throw firstError;
+      }
+      const diag = extractFacilitatorErrorDiagnostics(firstError);
+      logger.warn(
+        { ...diag, retryBackoffMs },
+        "Transient x402 facilitator verify error; retrying once",
+      );
+      if (retryBackoffMs > 0) {
+        await new Promise((resolve) => setTimeout(resolve, retryBackoffMs));
+      }
+      return await rawVerify(paymentPayload, paymentRequirements);
+    }
+  };
+  return client;
+}
+
+function createGuardResourceServer(
+  config: Extract<GuardPaymentConfig, { enabled: true }>,
+  facilitatorConfig: NonNullable<ReturnType<typeof guardFacilitatorConfig>>,
+  routeLabel: string,
+): x402ResourceServer {
+  return new x402ResourceServer(
+    createResilientFacilitatorClient(facilitatorConfig),
+  )
+    .register(config.network, new ExactEvmScheme())
+    .registerExtension(bazaarResourceServerExtension)
+    .onVerifyFailure(async (context) => {
+      const err = context?.error;
+      const diag = extractFacilitatorErrorDiagnostics(err);
+      const structuredRejection =
+        Boolean(diag.upstreamReason) && !isTransientVerifyError(err);
+      const invalidReason = structuredRejection
+        ? diag.upstreamReason!
+        : "facilitator_verification_unavailable";
+      logger.warn(
+        { route: routeLabel, reason: invalidReason, ...diag },
+        "Guard x402 facilitator verification failed; denying receipt delivery",
+      );
+      return {
+        recovered: true,
+        result: {
+          isValid: false,
+          invalidReason,
+        },
+      };
+    })
+    .onSettleFailure(async (context) => {
+      // An indeterminate transport failure may already have moved funds.
+      // Deny delivery without asserting non-payment or retrying settlement here.
+      const err = context?.error;
+      const diag = extractFacilitatorErrorDiagnostics(err);
+      const structuredRejection =
+        Boolean(diag.upstreamReason) && !isTransientVerifyError(err);
+      const errorReason = structuredRejection
+        ? diag.upstreamReason!
+        : "facilitator_settlement_unconfirmed";
+      logger.warn(
+        { route: routeLabel, reason: errorReason, ...diag },
+        "Guard x402 settlement not confirmed; denying receipt delivery",
+      );
+      return {
+        recovered: true,
+        result: {
+          success: false,
+          errorReason,
+          transaction: "",
+          network: config.network,
+        },
+      };
+    });
+}
 const SETTLEMENT_RAILS_EXTENSION = Object.freeze({
   aws_billing_x402_quote_url: canonicalUrl(AWS_BILLING_X402_QUOTE_PATH),
   circle_batch_quote_url: canonicalUrl(CIRCLE_BATCH_QUOTE_PATH),
@@ -608,42 +803,11 @@ export function createGuardPaymentMiddleware(
       res.status(503).json({ error: "X402_FACILITATOR_UNCONFIGURED" });
     };
   }
-  const server = new x402ResourceServer(
-    new HTTPFacilitatorClient({
-      ...facilitatorConfig,
-      timeoutMs: 10_000,
-    }),
-  )
-    .register(config.network, new ExactEvmScheme())
-    .registerExtension(bazaarResourceServerExtension)
-    .onVerifyFailure(async () => {
-      logger.warn(
-        "Guard x402 facilitator verification unavailable; denying receipt delivery",
-      );
-      return {
-        recovered: true,
-        result: {
-          isValid: false,
-          invalidReason: "facilitator_verification_unavailable",
-        },
-      };
-    })
-    .onSettleFailure(async () => {
-      // An indeterminate transport failure may already have moved funds.
-      // Deny delivery without asserting non-payment or retrying settlement here.
-      logger.warn(
-        "Guard x402 settlement not confirmed; denying receipt delivery",
-      );
-      return {
-        recovered: true,
-        result: {
-          success: false,
-          errorReason: "facilitator_settlement_unconfirmed",
-          transaction: "",
-          network: config.network,
-        },
-      };
-    });
+  const server = createGuardResourceServer(
+    config,
+    facilitatorConfig,
+    "/api/v1/guard/manifest",
+  );
   // req.path is router-local; the SDK resource URL still uses req.originalUrl.
   const middleware = paymentMiddleware(
     guardPaymentRoutes(config),
@@ -675,31 +839,11 @@ export function createContextGuardPaymentMiddleware(
       res.status(503).json({ error: "X402_FACILITATOR_UNCONFIGURED" });
     };
   }
-  const server = new x402ResourceServer(
-    new HTTPFacilitatorClient({ ...facilitatorConfig, timeoutMs: 10_000 }),
-  )
-    .register(config.network, new ExactEvmScheme())
-    .registerExtension(bazaarResourceServerExtension)
-    .onVerifyFailure(async () => {
-      logger.warn(
-        { route: "/api/v1/guard/context/verify", reason: "facilitator_verification_unavailable" },
-        "Guard x402 facilitator verification unavailable; denying receipt delivery",
-      );
-      return {
-        recovered: true,
-        result: { isValid: false, invalidReason: "facilitator_verification_unavailable" },
-      };
-    })
-    .onSettleFailure(async () => {
-      logger.warn(
-        { route: "/api/v1/guard/context/verify", reason: "facilitator_settlement_unconfirmed" },
-        "Guard x402 settlement not confirmed; denying receipt delivery",
-      );
-      return {
-        recovered: true,
-        result: { success: false, errorReason: "facilitator_settlement_unconfirmed", transaction: "", network: config.network },
-      };
-    });
+  const server = createGuardResourceServer(
+    config,
+    facilitatorConfig,
+    "/api/v1/guard/context/verify",
+  );
   const middleware = paymentMiddleware(routes, server);
   return wrapGuardPaymentMiddleware(middleware, {
     routePrefix: "/api/v1/guard/context",
@@ -750,36 +894,11 @@ export function createPqcAttestPaymentMiddleware(
       res.status(503).json({ error: "X402_FACILITATOR_UNCONFIGURED" });
     };
   }
-  const server = new x402ResourceServer(
-    new HTTPFacilitatorClient({ ...facilitatorConfig, timeoutMs: 10_000 }),
-  )
-    .register(config.network, new ExactEvmScheme())
-    .registerExtension(bazaarResourceServerExtension)
-    .onVerifyFailure(async () => {
-      logger.warn(
-        { route: "/api/v1/guard/pqc/attest", reason: "facilitator_verification_unavailable" },
-        "Guard x402 facilitator verification unavailable; denying receipt delivery",
-      );
-      return {
-        recovered: true,
-        result: { isValid: false, invalidReason: "facilitator_verification_unavailable" },
-      };
-    })
-    .onSettleFailure(async () => {
-      logger.warn(
-        { route: "/api/v1/guard/pqc/attest", reason: "facilitator_settlement_unconfirmed" },
-        "Guard x402 settlement not confirmed; denying receipt delivery",
-      );
-      return {
-        recovered: true,
-        result: {
-          success: false,
-          errorReason: "facilitator_settlement_unconfirmed",
-          transaction: "",
-          network: config.network,
-        },
-      };
-    });
+  const server = createGuardResourceServer(
+    config,
+    facilitatorConfig,
+    "/api/v1/guard/pqc/attest",
+  );
   const middleware = paymentMiddleware(routes, server);
   return wrapGuardPaymentMiddleware(middleware, {
     routePrefix: "/api/v1/guard/pqc",
@@ -834,36 +953,11 @@ export function createPreflightSealPaymentMiddleware(
       res.status(503).json({ error: "X402_FACILITATOR_UNCONFIGURED" });
     };
   }
-  const server = new x402ResourceServer(
-    new HTTPFacilitatorClient({ ...facilitatorConfig, timeoutMs: 10_000 }),
-  )
-    .register(config.network, new ExactEvmScheme())
-    .registerExtension(bazaarResourceServerExtension)
-    .onVerifyFailure(async () => {
-      logger.warn(
-        { route: "/api/v1/guard/preflight/seal", reason: "facilitator_verification_unavailable" },
-        "Guard x402 facilitator verification unavailable; denying receipt delivery",
-      );
-      return {
-        recovered: true,
-        result: { isValid: false, invalidReason: "facilitator_verification_unavailable" },
-      };
-    })
-    .onSettleFailure(async () => {
-      logger.warn(
-        { route: "/api/v1/guard/preflight/seal", reason: "facilitator_settlement_unconfirmed" },
-        "Guard x402 settlement not confirmed; denying receipt delivery",
-      );
-      return {
-        recovered: true,
-        result: {
-          success: false,
-          errorReason: "facilitator_settlement_unconfirmed",
-          transaction: "",
-          network: config.network,
-        },
-      };
-    });
+  const server = createGuardResourceServer(
+    config,
+    facilitatorConfig,
+    "/api/v1/guard/preflight/seal",
+  );
   const middleware = paymentMiddleware(routes, server);
   return wrapGuardPaymentMiddleware(middleware, {
     routePrefix: "/api/v1/guard/preflight",
@@ -918,36 +1012,11 @@ export function createMandateWitnessPaymentMiddleware(
       res.status(503).json({ error: "X402_FACILITATOR_UNCONFIGURED" });
     };
   }
-  const server = new x402ResourceServer(
-    new HTTPFacilitatorClient({ ...facilitatorConfig, timeoutMs: 10_000 }),
-  )
-    .register(config.network, new ExactEvmScheme())
-    .registerExtension(bazaarResourceServerExtension)
-    .onVerifyFailure(async () => {
-      logger.warn(
-        { route: "/api/v1/witness/mandate/seal", reason: "facilitator_verification_unavailable" },
-        "Guard x402 facilitator verification unavailable; denying receipt delivery",
-      );
-      return {
-        recovered: true,
-        result: { isValid: false, invalidReason: "facilitator_verification_unavailable" },
-      };
-    })
-    .onSettleFailure(async () => {
-      logger.warn(
-        { route: "/api/v1/witness/mandate/seal", reason: "facilitator_settlement_unconfirmed" },
-        "Guard x402 settlement not confirmed; denying receipt delivery",
-      );
-      return {
-        recovered: true,
-        result: {
-          success: false,
-          errorReason: "facilitator_settlement_unconfirmed",
-          transaction: "",
-          network: config.network,
-        },
-      };
-    });
+  const server = createGuardResourceServer(
+    config,
+    facilitatorConfig,
+    "/api/v1/witness/mandate/seal",
+  );
   const middleware = paymentMiddleware(routes, server);
   return wrapGuardPaymentMiddleware(middleware, {
     routePrefix: "/api/v1/witness/mandate",
@@ -1002,36 +1071,11 @@ export function createStratumDriftQueryPaymentMiddleware(
       res.status(503).json({ error: "X402_FACILITATOR_UNCONFIGURED" });
     };
   }
-  const server = new x402ResourceServer(
-    new HTTPFacilitatorClient({ ...facilitatorConfig, timeoutMs: 10_000 }),
-  )
-    .register(config.network, new ExactEvmScheme())
-    .registerExtension(bazaarResourceServerExtension)
-    .onVerifyFailure(async () => {
-      logger.warn(
-        { route: "/api/v1/stratum/drift/query", reason: "facilitator_verification_unavailable" },
-        "Guard x402 facilitator verification unavailable; denying receipt delivery",
-      );
-      return {
-        recovered: true,
-        result: { isValid: false, invalidReason: "facilitator_verification_unavailable" },
-      };
-    })
-    .onSettleFailure(async () => {
-      logger.warn(
-        { route: "/api/v1/stratum/drift/query", reason: "facilitator_settlement_unconfirmed" },
-        "Guard x402 settlement not confirmed; denying receipt delivery",
-      );
-      return {
-        recovered: true,
-        result: {
-          success: false,
-          errorReason: "facilitator_settlement_unconfirmed",
-          transaction: "",
-          network: config.network,
-        },
-      };
-    });
+  const server = createGuardResourceServer(
+    config,
+    facilitatorConfig,
+    "/api/v1/stratum/drift/query",
+  );
   const middleware = paymentMiddleware(routes, server);
   return wrapGuardPaymentMiddleware(middleware, {
     routePrefix: "/api/v1/stratum/drift",

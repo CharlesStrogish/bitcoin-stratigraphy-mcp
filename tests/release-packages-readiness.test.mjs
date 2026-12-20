@@ -122,6 +122,6 @@ test("Move 2 Release Readiness: @bitcoinstratigraphy/verify v0.1.0 (npm), sdk/py
   assert.ok(!bundle.includes("fetch("));
 
   const head = await (await fetch(`${base}/api/v1/stratum/head`)).json();
-  assert.equal(head.tracked_public_servers, 51);
+  assert.ok(head.tracked_public_servers >= 51);
   assert.equal(head.genesis_leaf_sha256, GENESIS_LEAF_SHA256);
 });

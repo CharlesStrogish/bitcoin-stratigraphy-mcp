@@ -147,7 +147,12 @@ test("PB-6: Global Public MCP Drift Stratum — firewall, RFC 6962 tree head, Ca
   assert.equal(challenge.accepts[0].network, "eip155:8453");
   assert.equal(challenge.accepts[0].amount, "5000");
   assert.ok(challenge.extensions?.bazaar?.info?.input?.body);
-  assert.ok(challenge.extensions?.settlement_rails);
+  assert.ok(challenge.extensions?.settlement_rails?.info?.aws_billing_x402_quote_url);
+  assert.ok(challenge.extensions?.settlement_rails?.info?.circle_batch_quote_url);
+  assert.equal(
+    challenge.extensions?.settlement_rails?.schema?.$schema,
+    "https://json-schema.org/draft/2020-12/schema",
+  );
 
   // Helper for settled AWS_BILLING_X402 token
   const makeAwsToken = () => {

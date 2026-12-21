@@ -224,10 +224,40 @@ function createGuardResourceServer(
       };
     });
 }
-const SETTLEMENT_RAILS_EXTENSION = Object.freeze({
-  aws_billing_x402_quote_url: canonicalUrl(AWS_BILLING_X402_QUOTE_PATH),
-  circle_batch_quote_url: canonicalUrl(CIRCLE_BATCH_QUOTE_PATH),
+export const SETTLEMENT_RAILS_EXTENSION = Object.freeze({
+  info: Object.freeze({
+    aws_billing_x402_quote_url: canonicalUrl(AWS_BILLING_X402_QUOTE_PATH),
+    circle_batch_quote_url: canonicalUrl(CIRCLE_BATCH_QUOTE_PATH),
+  }),
+  schema: Object.freeze({
+    $schema: "https://json-schema.org/draft/2020-12/schema",
+    type: "object",
+    properties: Object.freeze({
+      aws_billing_x402_quote_url: Object.freeze({
+        type: "string",
+        format: "uri",
+      }),
+      circle_batch_quote_url: Object.freeze({
+        type: "string",
+        format: "uri",
+      }),
+    }),
+    required: Object.freeze([
+      "aws_billing_x402_quote_url",
+      "circle_batch_quote_url",
+    ]),
+    additionalProperties: false,
+  }),
 });
+
+function withSettlementRailsExtension(
+  extensions: Record<string, unknown>,
+): Record<string, unknown> {
+  return {
+    ...extensions,
+    settlement_rails: SETTLEMENT_RAILS_EXTENSION,
+  };
+}
 
 function sanitizeResourceTags(rawTags: readonly string[]): string[] {
   const seen = new Set<string>();
@@ -762,7 +792,7 @@ export function guardPaymentRoutes(
         },
         description: guardDescriptions[mode],
         mimeType: "application/json",
-        extensions: guardDiscovery(mode),
+        extensions: withSettlementRailsExtension(guardDiscovery(mode)),
       },
     ]),
   );
@@ -779,7 +809,7 @@ export function contextGuardPaymentRoutes(
         price: price(env.X402_GUARD_CONTEXT_PRICE, "X402_GUARD_CONTEXT_PRICE"),
       },
       description: contextGuardDescription, mimeType: "application/json",
-      extensions: contextGuardDiscovery(),
+      extensions: withSettlementRailsExtension(contextGuardDiscovery()),
     },
   };
 }
@@ -876,7 +906,7 @@ export function pqcAttestPaymentRoutes(
       },
       description: pqcAttestDescription,
       mimeType: "application/json",
-      extensions: pqcAttestDiscovery(),
+      extensions: withSettlementRailsExtension(pqcAttestDiscovery()),
     },
   };
 }
@@ -935,7 +965,7 @@ export function preflightSealPaymentRoutes(
       },
       description: preflightSealDescription,
       mimeType: "application/json",
-      extensions: preflightSealDiscovery(),
+      extensions: withSettlementRailsExtension(preflightSealDiscovery()),
     },
   };
 }
@@ -994,7 +1024,7 @@ export function mandateWitnessPaymentRoutes(
       },
       description: mandateWitnessDescription,
       mimeType: "application/json",
-      extensions: mandateWitnessDiscovery(),
+      extensions: withSettlementRailsExtension(mandateWitnessDiscovery()),
     },
   };
 }
@@ -1053,7 +1083,7 @@ export function stratumDriftQueryPaymentRoutes(
       },
       description: stratumDriftQueryDescription,
       mimeType: "application/json",
-      extensions: stratumDriftQueryDiscovery(),
+      extensions: withSettlementRailsExtension(stratumDriftQueryDiscovery()),
     },
   };
 }

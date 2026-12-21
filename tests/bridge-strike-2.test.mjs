@@ -485,13 +485,18 @@ test("Step 4: Discovery, 402 extensions, covenant rules, telemetry, OpenAPI (< 1
   );
   assert.ok(challenge.extensions.bazaar);
   assert.equal(
-    challenge.extensions.settlement_rails.aws_billing_x402_quote_url,
+    challenge.extensions.settlement_rails.info.aws_billing_x402_quote_url,
     "https://bitcoinstratigraphy.com/api/v1/billing/aws-x402/quote",
   );
   assert.equal(
-    challenge.extensions.settlement_rails.circle_batch_quote_url,
+    challenge.extensions.settlement_rails.info.circle_batch_quote_url,
     "https://bitcoinstratigraphy.com/api/v1/settlement/circle-batch/quote",
   );
+  assert.equal(
+    challenge.extensions.settlement_rails.schema.$schema,
+    "https://json-schema.org/draft/2020-12/schema",
+  );
+  assert.equal(challenge.extensions.settlement_rails.schema.additionalProperties, false);
 
   // covenant-rules.json includes both new rails and preserves 2100 bps floor
   const rulesDoc = await (await fetch(`${base}/.well-known/covenant-rules.json`)).json();

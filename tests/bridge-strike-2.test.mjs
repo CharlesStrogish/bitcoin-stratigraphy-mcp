@@ -459,16 +459,9 @@ test("Step 4: Discovery, 402 extensions, covenant rules, telemetry, OpenAPI (< 1
     "https://bitcoinstratigraphy.com/api/v1/settlement/circle-batch/status",
   );
 
-  // agent-card.json + enterprise_settlement_rails
-  const card = await (await fetch(`${base}/.well-known/agent-card.json`)).json();
-  assert.equal(
-    card.enterprise_settlement_rails.aws_billing_x402.currency,
-    "USD",
-  );
-  assert.equal(
-    card.enterprise_settlement_rails.circle_batched_usdc.network,
-    "eip155:8453",
-  );
+  // agent-card.json advertises no rail that covenant.json does not list.
+  const cardText = await (await fetch(`${base}/.well-known/agent-card.json`)).text();
+  assert.doesNotMatch(cardText, /aws_billing_x402|circle_batched_usdc|enterprise_settlement_rails/);
 
   // 402 challenge advertises extensions.settlement_rails alongside extensions.bazaar
   const unpaid = await fetch(`${base}/api/v1/guard/context/verify`, {

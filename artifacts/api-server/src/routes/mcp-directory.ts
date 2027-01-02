@@ -2,6 +2,7 @@
 // Dual-licensed under AGPLv3 and Commercial terms.
 // Copyright (c) 2026 Charles R. Strogish. Dual-licensed AGPLv3 / Commercial.
 import type { Express } from "express";
+import { configuredFacilitatorNames } from "../lib/x402-guard";
 import { registryServerCard } from "./mcp-server-card";
 import { clearingToolDefinitions } from "./clearing";
 
@@ -43,7 +44,11 @@ export const createMcpDirectoryManifest = (clearingEnabled = false) => ({
 export function registerMcpDirectoryRoutes(app: Express, clearingEnabled = false): void {
   const manifest = createMcpDirectoryManifest(clearingEnabled);
   app.get("/health", (_req, res): void => {
-    res.status(200).json({ status: "ok", service: "MCP Server" });
+    res.status(200).json({
+      status: "ok",
+      service: "MCP Server",
+      configuredFacilitators: configuredFacilitatorNames(),
+    });
   });
   // Express also handles HEAD here. Never dispatch JSON-RPC from a GET body.
   app.get("/mcp", (_req, res): void => {

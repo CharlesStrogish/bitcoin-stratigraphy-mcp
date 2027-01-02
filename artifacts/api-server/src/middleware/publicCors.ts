@@ -3,6 +3,7 @@ import { LIMITATION_OF_LIABILITY } from "./liability-notice";
 import { CANONICAL_ORIGIN } from "../lib/public-site";
 import { isSep2127DiscoveryPath } from "../lib/sep2127-discovery";
 import { isA2aDiscoveryPath } from "../lib/a2a-agent-card";
+import { isPaidX402Path } from "../lib/x402-paid-routes";
 
 export const PUBLIC_ALLOWED_ORIGINS: readonly string[] = [
   CANONICAL_ORIGIN,
@@ -18,6 +19,9 @@ export const EXPLICIT_GATEWAY_ALLOW_HEADERS = [
   "X-Circle-Batch-Voucher",
   "Authorization",
 ].join(", ");
+
+// The gateway list plus the offline-receipt header; paid x402 routes only.
+export const PAID_ROUTE_ALLOW_HEADERS = `${EXPLICIT_GATEWAY_ALLOW_HEADERS}, X-BS-Receipt`;
 
 function usesExplicitGatewayAllowHeaders(pathname: string): boolean {
   const lower = pathname.toLowerCase();
@@ -86,6 +90,15 @@ export function registerPublicCors(
         "Access-Control-Expose-Headers": `${res.getHeader("Access-Control-Expose-Headers")}, ETag`,
       });
     }
+    // Paid x402 routes are header-authorized, so any browser agent may call.
+    if (isPaidX402Path(req.path)) {
+      res.set({
+        "Access-Control-Allow-Origin": "*",
+        "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
+        "Access-Control-Allow-Headers": PAID_ROUTE_ALLOW_HEADERS,
+        "Access-Control-Expose-Headers": `${res.getHeader("Access-Control-Expose-Headers")}, RateLimit-Policy, RateLimit`,
+      });
+    }
     // A wildcard origin cannot be combined with credentialed browser CORS.
     res.removeHeader("Access-Control-Allow-Credentials");
     next();
@@ -96,6 +109,10 @@ export function registerPublicCors(
 
   const preflight: RequestHandler = (req, res) => {
     res.vary("Access-Control-Request-Headers");
+    if (isPaidX402Path(req.path)) {
+      res.status(204).end();
+      return;
+    }
     if (usesExplicitGatewayAllowHeaders(req.path)) {
       res.set("Access-Control-Allow-Headers", EXPLICIT_GATEWAY_ALLOW_HEADERS);
       res.status(200).end();

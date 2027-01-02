@@ -51,7 +51,9 @@ export function startApplication({
   portBoundMs: number;
 }): void {
   logWaiverSettlementStatus(logger);
-  if (isProductionClearing()) {
+  // A self-hosted image without the proving key skips this boot check; any
+  // clearing use still loads the keys and fails closed.
+  if (isProductionClearing() && process.env.CLEARING_GENESIS !== "off") {
     const keys = loadProductionClearingKeys();
     logger.info(
       { verificationKeyId: keys.verificationKeyId, scheme: keys.scheme, payoutAvailable: false },
@@ -86,7 +88,9 @@ export function startApplication({
     );
   }
 
-  const heartbeatStartup = startNostrHeartbeat()
+  // Self-hosted deployments opt out of publishing to public Nostr relays.
+  const publishToNostr = process.env.NOSTR_PUBLISHING !== "off";
+  const heartbeatStartup = (publishToNostr ? startNostrHeartbeat() : Promise.resolve(async () => {}))
     .then(async (stop) => {
       if (stopping) {
         await stop();
@@ -97,7 +101,7 @@ export function startApplication({
     .catch((error) => {
       logger.warn({ err: error }, "Nostr heartbeat startup failed");
     });
-  const dvmStartup = startNip90Dvm()
+  const dvmStartup = (publishToNostr ? startNip90Dvm() : Promise.resolve(async () => {}))
     .then(async (stop) => {
       if (stopping) {
         await stop();

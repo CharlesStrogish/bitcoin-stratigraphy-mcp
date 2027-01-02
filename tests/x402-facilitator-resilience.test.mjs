@@ -21,11 +21,14 @@ const load = (name) =>
   tsImport(`../artifacts/api-server/src/${name}.ts`, import.meta.url);
 
 const {
-  FACILITATOR_TIMEOUT_MS,
   SETTLEMENT_RAILS_EXTENSION,
   extractFacilitatorErrorDiagnostics,
   isTransientVerifyError,
 } = await load("lib/x402-guard");
+const {
+  FACILITATOR_SETTLE_TIMEOUT_MS,
+  FACILITATOR_VERIFY_TIMEOUT_MS,
+} = await load("lib/x402-facilitator-router");
 const { registerContextPoisoningGuardRoutes } = await load(
   "routes/context-poisoning-guard",
 );
@@ -137,8 +140,9 @@ async function createResilienceFixture(t, handlers) {
   return { base, challenge, counts };
 }
 
-test("x402 facilitator timeout is 25s across all guard instances and zero-PII diagnostic extractor scrubs sensitive tokens", () => {
-  assert.equal(FACILITATOR_TIMEOUT_MS, 25_000);
+test("x402 facilitator timeouts are 4s verify / 15s settle and zero-PII diagnostic extractor scrubs sensitive tokens", () => {
+  assert.equal(FACILITATOR_VERIFY_TIMEOUT_MS, 4_000);
+  assert.equal(FACILITATOR_SETTLE_TIMEOUT_MS, 15_000);
   const src = readFileSync(
     path.join(root, "artifacts/api-server/src/lib/x402-guard.ts"),
     "utf8",
@@ -227,7 +231,9 @@ test("settle() NEVER retries on transient 502 failure and always denies receipt 
     },
     body: JSON.stringify(VALID_CONTEXT_BODY),
   });
-  assert.equal(res.status, 402);
+  assert.equal(res.status, 502, "uncertain settlement must never re-quote");
+  assert.equal(res.headers.get("payment-required"), null);
+  assert.equal(res.headers.get("payment-response"), null);
   assert.equal(counts.verify, 1);
   assert.equal(counts.settle, 1, "settle() must NEVER retry");
   const body = await res.json();

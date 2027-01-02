@@ -472,7 +472,7 @@ test("PB-3 Step 1 & Step 2: MIT schema, pre-payment fail-closed 400s, x402 402 c
     method: "OPTIONS",
     headers: { Origin: "https://bitcoinstratigraphy.com" },
   });
-  assert.equal(corsRes.status, 200);
+  assert.equal(corsRes.status, 204);
   const allowHeaders = corsRes.headers.get("access-control-allow-headers") ?? "";
   assert.match(allowHeaders, /PAYMENT-SIGNATURE/);
   assert.match(allowHeaders, /X-AWS-Billing-X402-Token/);

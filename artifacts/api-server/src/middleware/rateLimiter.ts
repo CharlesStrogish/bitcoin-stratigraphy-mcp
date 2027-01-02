@@ -6,6 +6,7 @@ import {
   resolveClientAddress,
   type ClientAddressSource,
 } from "../lib/client-address";
+import { isPaidX402Path } from "../lib/x402-paid-routes";
 
 export const PUBLIC_RATE_LIMIT = 100;
 export const PUBLIC_RATE_WINDOW_MS = 15 * 60_000;
@@ -132,6 +133,31 @@ export function createSlidingWindowRateLimiter(options: {
   };
 }
 
+type AppliedPolicy = {
+  name: string;
+  quota: number;
+  available: number;
+  window: number;
+};
+
+/**
+ * draft-ietf-httpapi-ratelimit-headers-12 structured fields for the paid
+ * routes. Every limiter that counted the request is listed, so the fields never
+ * advertise more than is actually enforced.
+ */
+function setDraft12Headers(res: Response, applied: AppliedPolicy): void {
+  const policies: AppliedPolicy[] = (res.locals.rateLimitPolicies ??= []);
+  policies.push(applied);
+  res.setHeader(
+    "RateLimit-Policy",
+    policies.map((p) => `"${p.name}";q=${p.quota};w=${p.window}`).join(", "),
+  );
+  res.setHeader(
+    "RateLimit",
+    policies.map((p) => `"${p.name}";a=${p.available};w=${p.window}`).join(", "),
+  );
+}
+
 function applyRateLimit(
   limiter: SlidingWindowRateLimiter,
   key: string,
@@ -150,6 +176,14 @@ function applyRateLimit(
       `${policy.limit};w=${policy.windowMs / 1_000}`,
     );
     res.setHeader("RateLimit-Limit", String(policy.limit));
+    if (isPaidX402Path(res.req.originalUrl)) {
+      setDraft12Headers(res, {
+        name: label,
+        quota: policy.limit,
+        available: result.remaining,
+        window: policy.windowMs / 1_000,
+      });
+    }
   }
   if (!result.allowed) {
     res.locals.rateLimit = {

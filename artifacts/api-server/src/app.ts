@@ -24,6 +24,7 @@ import { loadArticle12IssuerKey } from "./lib/article12-signature";
 import { registerA2aDiscoveryRoutes } from "./routes/a2a-discovery";
 import { registerX402DiscoveryRoutes } from "./routes/x402-discovery";
 import { registerPaycheckDiscoveryRoutes } from "./routes/paycheck-discovery";
+import { applyDefaultFacilitator } from "./lib/x402-guard";
 import { registerRugPullGuardRoutes } from "./routes/rug-pull-guard";
 import { registerContextPoisoningGuardRoutes } from "./routes/context-poisoning-guard";
 import { registerPqcAttestRoutes } from "./routes/pqc-attest";
@@ -103,6 +104,7 @@ import {
 } from "./middleware/nip98-revocation";
 
 const app: Express = express();
+applyDefaultFacilitator(process.env);
 registerMcpRegistryRoutes(app);
 registerSandboxRoutes(app, loadArticle12IssuerKey());
 app.use(redirectLegacyDomain);

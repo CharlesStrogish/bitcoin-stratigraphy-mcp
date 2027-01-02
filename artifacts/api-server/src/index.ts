@@ -21,7 +21,7 @@ if (Number.isNaN(port) || port <= 0) {
 }
 
 const startup = createStartupServer();
-await startup.listen(port, "0.0.0.0");
+await startup.listen(port, process.env["HOST"] || "0.0.0.0");
 const portBoundMs = performance.now();
 
 // A computed specifier keeps the application out of this entry chunk.

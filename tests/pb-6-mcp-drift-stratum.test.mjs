@@ -359,7 +359,7 @@ test("PB-6: Global Public MCP Drift Stratum — firewall, RFC 6962 tree head, Ca
     method: "OPTIONS",
     headers: { Origin: "https://bitcoinstratigraphy.com" },
   });
-  assert.equal(corsRes.status, 200);
+  assert.equal(corsRes.status, 204);
   assert.match(corsRes.headers.get("access-control-allow-headers") ?? "", /PAYMENT-SIGNATURE/);
 
   // 7. Vault & Budget Invariants

@@ -189,13 +189,18 @@ export function loadPqcKeyMaterial(env: PqcEnvironment = process.env): PqcKeyMat
   });
 }
 
+export type LazyPqcKeyLoader = (() => PqcKeyMaterial) & {
+  /** Format-only readiness for unpaid quotes; throws once a load has failed. */
+  precheck(): void;
+};
+
 /**
  * Lazy cached loader so heavy SLH-DSA self-checks never run during server boot,
  * while invalid/missing keys still fail closed deterministically on every request.
  */
-export function createLazyPqcKeyLoader(env: PqcEnvironment = process.env): () => PqcKeyMaterial {
+export function createLazyPqcKeyLoader(env: PqcEnvironment = process.env): LazyPqcKeyLoader {
   let cached: { ok: true; value: PqcKeyMaterial } | { ok: false; error: Error } | null = null;
-  return () => {
+  const load = () => {
     if (!cached) {
       try {
         cached = { ok: true, value: loadPqcKeyMaterial(env) };
@@ -209,6 +214,18 @@ export function createLazyPqcKeyLoader(env: PqcEnvironment = process.env): () =>
     if (!cached.ok) throw cached.error;
     return cached.value;
   };
+  return Object.assign(load, {
+    precheck(): void {
+      if (cached) {
+        load();
+        return;
+      }
+      const hex = env.BS_PQC_SLH_DSA_SECRET_KEY_HEX?.trim() ?? "";
+      const kid = env.BS_PQC_SLH_DSA_KID?.trim() ?? PQC_DEFAULT_KID;
+      if (!SECRET_HEX_PATTERN.test(hex) || !KID_PATTERN.test(kid) || /^0+$/.test(hex))
+        throw new PqcKeyError("PQC key unavailable");
+    },
+  });
 }
 
 /**

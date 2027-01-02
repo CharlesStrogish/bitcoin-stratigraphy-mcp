@@ -48,7 +48,9 @@ async function buildAll() {
     "src/services/zk/clearing-production",
   );
   const genesisDist = path.resolve(distDir, "zk/clearing-production");
-  execFileSync(
+  // Off Replit there is no uv or App Storage; production clearing stays disabled
+  // there, so a self-hosted build may skip installing the proving key.
+  if (process.env.SKIP_CLEARING_GENESIS !== "1") execFileSync(
     "uv",
     [
       "run",

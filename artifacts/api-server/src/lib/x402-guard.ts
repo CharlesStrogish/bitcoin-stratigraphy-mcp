@@ -21,6 +21,14 @@ import {
 } from "./circle-batched-settlement";
 import { gatewayTelemetry } from "./gateway-telemetry";
 import { logger } from "./logger";
+import {
+  FACILITATOR_SETTLE_TIMEOUT_MS,
+  FACILITATOR_VERIFY_TIMEOUT_MS,
+  createFacilitatorRouter,
+  markUncertainSettlement,
+  type FacilitatorPeer,
+} from "./x402-facilitator-router";
+import { createQuoteCache, type CachedQuote } from "./x402-quote-cache";
 import { canonicalUrl } from "./public-site";
 import { guardDescriptions, guardDiscovery } from "./x402-guard-discovery";
 
@@ -29,7 +37,6 @@ const V2_PAYMENT_REQUIRED_ERROR = "PAYMENT-SIGNATURE header is required" as cons
 const V2_INVALID_PAYMENT_SIGNATURE_ERROR =
   "Invalid PAYMENT-SIGNATURE header: expected base64-encoded x402 V2 JSON payload" as const;
 const PRINTABLE_ASCII_RE = /^[\x20-\x7E]{1,32}$/;
-export const FACILITATOR_TIMEOUT_MS = 25_000;
 const VERIFY_RETRY_BACKOFF_MS = 400;
 
 export interface FacilitatorErrorDiagnostics {
@@ -139,14 +146,28 @@ export function isTransientVerifyError(error: unknown): boolean {
 
 export function createResilientFacilitatorClient(
   facilitatorConfig: NonNullable<ReturnType<typeof guardFacilitatorConfig>>,
-  options: { timeoutMs?: number; retryBackoffMs?: number } = {},
+  options: {
+    verifyTimeoutMs?: number;
+    settleTimeoutMs?: number;
+    retryBackoffMs?: number;
+  } = {},
 ): HTTPFacilitatorClient {
-  const timeoutMs = options.timeoutMs ?? FACILITATOR_TIMEOUT_MS;
   const retryBackoffMs = options.retryBackoffMs ?? VERIFY_RETRY_BACKOFF_MS;
   const client = new HTTPFacilitatorClient({
     ...facilitatorConfig,
-    timeoutMs,
+    timeoutMs: options.verifyTimeoutMs ?? FACILITATOR_VERIFY_TIMEOUT_MS,
   });
+  const settler = new HTTPFacilitatorClient({
+    ...facilitatorConfig,
+    timeoutMs: options.settleTimeoutMs ?? FACILITATOR_SETTLE_TIMEOUT_MS,
+  });
+  client.settle = async (paymentPayload, paymentRequirements) => {
+    try {
+      return await settler.settle(paymentPayload, paymentRequirements);
+    } catch (error) {
+      throw markUncertainSettlement(error);
+    }
+  };
   const rawVerify = client.verify.bind(client);
   client.verify = async (paymentPayload, paymentRequirements) => {
     try {
@@ -169,13 +190,83 @@ export function createResilientFacilitatorClient(
   return client;
 }
 
+const PAYAI_FACILITATOR_URL = "https://facilitator.payai.network";
+
+/**
+ * Ordered settlement peers: Coinbase CDP only with both credentials, then the
+ * explicit facilitator URL, else PayAI (Base mainnet) when CDP is primary.
+ * CDP auth headers stay attached to the CDP peer alone.
+ */
+export function resolveFacilitatorPeers(
+  config: Extract<GuardPaymentConfig, { enabled: true }>,
+): FacilitatorPeer[] {
+  const peers: FacilitatorPeer[] = [];
+  if (config.cdpKeyId && config.cdpKeySecret) {
+    peers.push({
+      name: "cdp",
+      config: createFacilitatorConfig(config.cdpKeyId, config.cdpKeySecret),
+    });
+  }
+  const url =
+    config.facilitatorUrl ??
+    (config.network === "eip155:84532"
+      ? peers.length
+        ? undefined
+        : "https://x402.org/facilitator"
+      : peers.length
+        ? PAYAI_FACILITATOR_URL
+        : undefined);
+  if (url) {
+    const host = new URL(url).hostname;
+    peers.push({
+      name:
+        host === "facilitator.payai.network"
+          ? "payai"
+          : host === "x402.org"
+            ? "x402.org"
+            : "custom",
+      config: { url },
+    });
+  }
+  return peers;
+}
+
+/** Gives the running application PayAI as its zero-key mainnet facilitator.
+ * Library callers that pass their own environment still fail closed. */
+export function applyDefaultFacilitator(env: Environment): void {
+  const network = env.X402_NETWORK?.trim() ?? "eip155:8453";
+  if (!env.X402_FACILITATOR_URL?.trim() && network === "eip155:8453") {
+    env.X402_FACILITATOR_URL = PAYAI_FACILITATOR_URL;
+  }
+}
+
+/** Names only, for health telemetry. Never returns credentials or URLs. */
+export function configuredFacilitatorNames(
+  env: Environment = process.env,
+): string[] {
+  try {
+    const config = parseGuardPaymentConfig(env);
+    return config.enabled
+      ? resolveFacilitatorPeers(config).map((peer) => peer.name)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
 function createGuardResourceServer(
   config: Extract<GuardPaymentConfig, { enabled: true }>,
   facilitatorConfig: NonNullable<ReturnType<typeof guardFacilitatorConfig>>,
   routeLabel: string,
 ): x402ResourceServer {
+  const peers = resolveFacilitatorPeers(config);
   return new x402ResourceServer(
-    createResilientFacilitatorClient(facilitatorConfig),
+    peers.length > 1
+      ? createFacilitatorRouter(peers, {
+          isTransient: isTransientVerifyError,
+          describe: extractFacilitatorErrorDiagnostics,
+        })
+      : createResilientFacilitatorClient(facilitatorConfig),
   )
     .register(config.network, new ExactEvmScheme())
     .registerExtension(bazaarResourceServerExtension)
@@ -204,11 +295,15 @@ function createGuardResourceServer(
       // Deny delivery without asserting non-payment or retrying settlement here.
       const err = context?.error;
       const diag = extractFacilitatorErrorDiagnostics(err);
+      const { settlementUncertain, transaction } = (err ?? {}) as {
+        settlementUncertain?: boolean;
+        transaction?: string;
+      };
       const structuredRejection =
-        Boolean(diag.upstreamReason) && !isTransientVerifyError(err);
+        Boolean(diag.upstreamReason) && !settlementUncertain && !transaction;
       const errorReason = structuredRejection
         ? diag.upstreamReason!
-        : "facilitator_settlement_unconfirmed";
+        : SETTLEMENT_UNCONFIRMED;
       logger.warn(
         { route: routeLabel, reason: errorReason, ...diag },
         "Guard x402 settlement not confirmed; denying receipt delivery",
@@ -477,6 +572,25 @@ function buildFallbackBaseUsdcChallenge(
   };
 }
 
+const SETTLEMENT_UNCONFIRMED = "facilitator_settlement_unconfirmed";
+
+/** A failed settlement is definitive only when the facilitator rejected it and
+ * named no transaction. Anything else may already have moved funds. */
+function isUncertainSettlement(header: string): boolean {
+  try {
+    const settlement = JSON.parse(
+      Buffer.from(header, "base64").toString("utf8"),
+    ) as { success?: unknown; errorReason?: unknown; transaction?: unknown };
+    return (
+      settlement.success === false &&
+      (settlement.errorReason === SETTLEMENT_UNCONFIRMED ||
+        Boolean(settlement.transaction))
+    );
+  } catch {
+    return false;
+  }
+}
+
 function wrapGuardPaymentMiddleware(
   middleware: RequestHandler,
   options: {
@@ -486,8 +600,13 @@ function wrapGuardPaymentMiddleware(
     issuerKey?: KeyObject;
     env?: Environment;
     config?: Extract<GuardPaymentConfig, { enabled: true }>;
+    routes?: Record<string, unknown>;
   },
 ): RequestHandler {
+  const cachedQuote =
+    options.routes && options.config
+      ? createQuoteCache(options.routes, options.config.network)
+      : undefined;
   return (req, res, next) => {
     const fullRoutePath = `${options.routePrefix}${req.path}`;
     const env = options.env ?? process.env;
@@ -607,7 +726,45 @@ function wrapGuardPaymentMiddleware(
       );
     }
 
+    // Unpaid fast path: answer from the precomputed quote. Rate limiting, input
+    // validation and idempotent replay have already run ahead of this point.
+    // Browsers that ask for HTML keep the SDK paywall path.
+    const quote: CachedQuote | undefined =
+      paymentHeaderPresent ||
+      (req.get("Accept")?.includes("text/html") &&
+        req.get("User-Agent")?.includes("Mozilla"))
+        ? undefined
+        : cachedQuote?.(req.method, req.path);
+    if (quote) {
+      const challenge = enrichPaymentRequiredHeader(
+        Buffer.from(
+          JSON.stringify({
+            ...quote,
+            resource: {
+              ...quote.resource,
+              url: `${req.protocol}://${req.headers.host}${req.originalUrl}`,
+            },
+          }),
+          "utf8",
+        ).toString("base64"),
+        fullRoutePath,
+        false,
+      );
+      if (challenge) {
+        res.removeHeader(options.verdictHeaderName);
+        res.removeHeader("ETag");
+        res.setHeader("PAYMENT-REQUIRED", challenge.encoded);
+        const { error, x402Version, resource, accepts, extensions } =
+          challenge.decoded;
+        res
+          .status(402)
+          .json({ error, x402Version, resource, accepts, extensions });
+        return;
+      }
+    }
+
     let enrichedChallenge: Record<string, unknown> | null = null;
+    let settlementUncertain = false;
     const origSetHeader = res.setHeader.bind(res);
     res.setHeader = (name, value) => {
       const lower = name.toLowerCase();
@@ -636,6 +793,11 @@ function wrapGuardPaymentMiddleware(
         }
       }
       if (lower === "payment-response" && typeof value === "string") {
+        if (isUncertainSettlement(value)) {
+          // No success:false receipt either: clients must not read "unpaid".
+          settlementUncertain = true;
+          return res;
+        }
         origSetHeader("X-PAYMENT-RESPONSE", value);
       }
       return origSetHeader(name, value);
@@ -643,6 +805,7 @@ function wrapGuardPaymentMiddleware(
 
     const origStatus = res.status.bind(res);
     res.status = (code) => {
+      if (settlementUncertain && code === 402) code = 502;
       if (code >= 400) {
         res.removeHeader(options.verdictHeaderName);
         res.removeHeader("ETag");
@@ -652,6 +815,15 @@ function wrapGuardPaymentMiddleware(
 
     const origJson = res.json.bind(res);
     res.json = ((body: unknown) => {
+      if (settlementUncertain && res.statusCode === 502) {
+        res.removeHeader("PAYMENT-REQUIRED");
+        return origJson({
+          ok: false,
+          error: SETTLEMENT_UNCONFIRMED,
+          message:
+            "Settlement status is unknown. Do not sign a new payment; check the original authorization on-chain first.",
+        });
+      }
       if (res.statusCode === 402 && enrichedChallenge) {
         const base =
           body && typeof body === "object" && !Array.isArray(body)
@@ -839,16 +1011,15 @@ export function createGuardPaymentMiddleware(
     "/api/v1/guard/manifest",
   );
   // req.path is router-local; the SDK resource URL still uses req.originalUrl.
-  const middleware = paymentMiddleware(
-    guardPaymentRoutes(config),
-    server,
-  );
+  const routes = guardPaymentRoutes(config);
+  const middleware = paymentMiddleware(routes, server);
   return wrapGuardPaymentMiddleware(middleware, {
     routePrefix: "/api/v1/guard/manifest",
     verdictHeaderName: "X-Stratigraphy-Guard-Verdict",
     issuerKey,
     env,
     config,
+    routes,
   });
 }
 
@@ -882,6 +1053,7 @@ export function createContextGuardPaymentMiddleware(
     issuerKey,
     env,
     config,
+    routes,
   });
 }
 
@@ -937,6 +1109,7 @@ export function createPqcAttestPaymentMiddleware(
     issuerKey,
     env,
     config,
+    routes,
   });
 }
 
@@ -996,6 +1169,7 @@ export function createPreflightSealPaymentMiddleware(
     issuerKey,
     env,
     config,
+    routes,
   });
 }
 
@@ -1055,6 +1229,7 @@ export function createMandateWitnessPaymentMiddleware(
     issuerKey,
     env,
     config,
+    routes,
   });
 }
 
@@ -1114,5 +1289,6 @@ export function createStratumDriftQueryPaymentMiddleware(
     issuerKey,
     env,
     config,
+    routes,
   });
 }

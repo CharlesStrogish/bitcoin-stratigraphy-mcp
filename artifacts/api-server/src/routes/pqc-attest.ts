@@ -27,6 +27,7 @@ import {
 import { createGatewayTelemetryMiddleware } from "../lib/gateway-telemetry";
 import { createGuardIdempotencyMiddleware } from "../lib/guard-idempotency";
 import { createPqcAttestPaymentMiddleware } from "../lib/x402-guard";
+import { hasPaymentHeader } from "../lib/x402-paid-routes";
 import {
   createHttpRateLimitMiddleware,
   createSlidingWindowRateLimiter,
@@ -130,7 +131,7 @@ export function registerPqcAttestRoutes(
   router.use(express.json({ limit: 64 * 1024, strict: true, inflate: false }));
 
   // Fail closed with HTTP 503 BEFORE payment verification if either signing key is unavailable.
-  const ensureKeysReady: RequestHandler = (_req, res, next) => {
+  const ensureKeysReady: RequestHandler = (req, res, next) => {
     if (!isValidEd25519PrivateKey(issuerKey)) {
       res.status(503).json({
         ok: false,
@@ -139,7 +140,9 @@ export function registerPqcAttestRoutes(
       return;
     }
     try {
-      getPqcKey();
+      // An unpaid quote must not pay for the FIPS 205 self-check; payers do.
+      if (hasPaymentHeader(req.headers)) getPqcKey();
+      else getPqcKey.precheck();
       next();
     } catch {
       res.status(503).json({

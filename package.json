@@ -32,9 +32,13 @@
     "typecheck:libs": "tsc --build",
     "ping:genesis": "tsx scripts/src/genesis-ping.ts",
     "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./artifacts/**\" --filter \"./scripts\" --filter \"./plugins/**\" --filter \"./templates/**\" --filter \"./sdk/agent-yield\" --filter \"./sdk/verifier\" --if-present run typecheck",
-    "db:indexes": "tsx lib/db/scripts/apply-ledger-indexes.ts"
+    "db:indexes": "tsx lib/db/scripts/apply-ledger-indexes.ts",
+    "sbom:generate": "node scripts/generate-sbom.mjs"
   },
   "private": true,
+  "engines": {
+    "node": ">=24"
+  },
   "pnpm": {
     "overrides": {
       "@elizaos/core>crypto-browserify": "-",

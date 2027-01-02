@@ -44,6 +44,9 @@ Thumbs.db
 .cursor/rules/nx-rules.mdc
 .github/instructions/nx.instructions.md
 
+# Self-hosting secrets (the .example file is committed).
+.env.selfhost
+
 # Replit
 .cache/
 .local/

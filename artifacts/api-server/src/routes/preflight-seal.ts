@@ -27,6 +27,7 @@ import {
   type ValidatedPreflightSealInput,
 } from "../lib/preflight-seal";
 import { createPreflightSealPaymentMiddleware } from "../lib/x402-guard";
+import { hasPaymentHeader } from "../lib/x402-paid-routes";
 import {
   createHttpRateLimitMiddleware,
   createSlidingWindowRateLimiter,
@@ -98,7 +99,7 @@ export function registerPreflightSealRoutes(
   });
   router.use(express.json({ limit: 512 * 1024, strict: true, inflate: false }));
 
-  const ensureKeysReady: RequestHandler = (_req, res, next) => {
+  const ensureKeysReady: RequestHandler = (req, res, next) => {
     if (!isValidEd25519PrivateKey(issuerKey)) {
       res.status(503).json({
         ok: false,
@@ -108,7 +109,9 @@ export function registerPreflightSealRoutes(
       return;
     }
     try {
-      getPqcKey();
+      // An unpaid quote must not pay for the FIPS 205 self-check; payers do.
+      if (hasPaymentHeader(req.headers)) getPqcKey();
+      else getPqcKey.precheck();
       next();
     } catch {
       res.status(503).json({

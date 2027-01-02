@@ -1,0 +1,29 @@
+# docker compose --env-file .env.selfhost -f docker-compose.selfhost.yml up --build
+services:
+  api:
+    build: .
+    image: bitcoin-stratigraphy-api:selfhost
+    ports:
+      - "127.0.0.1:5000:5000"
+    env_file: .env.selfhost
+    environment:
+      DATABASE_URL: postgresql://stratigraphy:${POSTGRES_PASSWORD:?set in .env.selfhost}@db:5432/stratigraphy?sslmode=disable
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: stratigraphy
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env.selfhost}
+      POSTGRES_DB: stratigraphy
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stratigraphy"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+volumes:
+  db-data:

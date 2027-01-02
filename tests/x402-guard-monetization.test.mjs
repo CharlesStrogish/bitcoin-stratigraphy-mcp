@@ -392,12 +392,14 @@ for (const stage of ["verify", "settle"]) {
   }
 }
 for (const stage of ["verify", "settle"]) {
-  test(`facilitator ${stage} transport failure returns 402 with no receipt`, async (t) => {
+  // A failed settle may already have moved funds: 502, never a new 402 quote.
+  const status = stage === "settle" ? 502 : 402;
+  test(`facilitator ${stage} transport failure returns ${status} with no receipt`, async (t) => {
     const { url, state } = await paidFixture(t);
     state.throwAt = stage;
     const challenge = decode(await post(url, "pin"), "PAYMENT-REQUIRED");
     const response = await post(url, "pin", pinInput, payment(challenge));
-    assert.equal(response.status, 402);
+    assert.equal(response.status, status);
     assert.equal((await response.json()).receipt, undefined);
     assert.equal(
       state.calls.filter((c) => c.stage === "settle").length,

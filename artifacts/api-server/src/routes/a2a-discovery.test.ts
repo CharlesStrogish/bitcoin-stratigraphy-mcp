@@ -59,7 +59,7 @@ test("A2A v1.0 card makes only honest MCP interface and capability claims", () =
   );
   assert.equal(
     card.description,
-    "Fail-closed AI agent security and stateless NIST FIPS 205 (SLH-DSA-SHA2-128s) post-quantum verification across 20 live MCP tools and 4 settlement-verified Base USDC x402 guard endpoints ($0.005–$0.015, zero human permission, zero API keys, OWASP ASI01/ASI04/ASI06). Interfaces are MCP and documented REST, not an A2A task messaging service.",
+    "Fail-closed AI agent security and stateless NIST FIPS 205 (SLH-DSA-SHA2-128s) post-quantum verification across 20 live MCP tools and 7 paid x402 V2 routes ($0.005–$0.018 Base USDC, zero human permission, zero API keys, OWASP ASI01/ASI04/ASI06). Interfaces are MCP and documented REST, not an A2A task messaging service.",
   );
   assert.equal(card.sampleInvocationUrl, canonicalUrl("/api/v1/guard/context/verify"));
   assert.equal(card.humanPermissionRequired, false);

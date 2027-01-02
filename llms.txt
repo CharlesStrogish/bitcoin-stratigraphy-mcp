@@ -58,8 +58,7 @@ This repository houses the undisputed #1 global L402 Data Engine and Cryptograph
   the preimage. The 24-sat mainnet genesis settlement is public at
   `https://bitcoinstratigraphy.com/api/v1/escrow/genesis-receipt`.
 - `GET /api/v1/cost` reports current pricing and settlement availability. The
-  L402 router supports `btc-lightning`, `l-btc`, and `taproot-assets` where
-  enabled. MCP uses Lightning L402; Base USDC x402 is conditional for MCP only
+  L402 router settles over Bitcoin Lightning (`btc-lightning`). MCP uses Lightning L402; Base USDC x402 is conditional for MCP only
   and must be explicitly reported available.
 - Paid REST `GET /api/v1/stratigraphy/stream` is a distinct SSE endpoint with a
   30-second refresh interval, not an MCP transport. It uses L402 assets shown

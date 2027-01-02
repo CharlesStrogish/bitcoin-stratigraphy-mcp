@@ -637,7 +637,7 @@ Lightning settlement / OTS receipts
 ## Key Capabilities
 
 - L402 Micropayments & Macaroon Attenuations: Programmatic pay-per-query settlement in satoshis with zero API keys. Supports parent macaroon caveat scoping (proof.attenuate) with TTLs and rate controls.
-- Multi-Asset Settlement Router: Native payment support across Base-layer Lightning (btc-lightning), Liquid Bitcoin (l-btc), Taproot Assets (taproot-assets), and Base USDC (x402).
+- Settlement Rails: Base USDC (x402), Bitcoin Lightning (L402), the Stripe fiat bridge, and a single-use BIP-84 Trezor BTC commercial license waiver. Rails are surface- and configuration-dependent.
 - Groth16 ZK-SNARK & OTS Proof Verification: Execute cryptographic verification for supplied Groth16/Poseidon BN254 telemetry proofs, drift zk-SNARKs, and OpenTimestamps (OTS) Bitcoin block-header receipts.
 - Agent Context State Grounding: Anchor autonomous agent prompt executions, CIDs, and dataset context hashes directly into signed Bitcoin-tip receipts (proof.ground).
 - Autonomous P2P Mesh Network: Nostr-backed (NIP-01/78) peer topology broadcasting with automated quorum validation, cross-validation metrics, and node public-key provenance.
@@ -657,8 +657,7 @@ Machine-native conditional micro-settlement for autonomous agent-to-agent delega
 ### Operational boundaries
 
 - **Payment rails are surface- and configuration-dependent.** The REST L402 router
-  supports `btc-lightning`, `l-btc`, and `taproot-assets`; Liquid and Taproot Assets
-  need configured providers. Check `/api/v1/cost` for availability. MCP paid tools
+  settles over Bitcoin Lightning (`btc-lightning`). Check `/api/v1/cost` for availability. MCP paid tools
   use Lightning L402 plus Base USDC x402 only when configured; `payment.get_info`
   calls report their current terms, not all REST router assets. Lightning is Bitcoin's
   payment-channel layer; Base USDC is a separate EVM rail.

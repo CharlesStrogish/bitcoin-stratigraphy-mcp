@@ -41,7 +41,7 @@ const baseServerCard = {
       "groth16",
       "poseidon",
       "l402",
-      "multi-asset-payments",
+      "lightning-payments",
       "nostr",
       "nip-78",
     ],

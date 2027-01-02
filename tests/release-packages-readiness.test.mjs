@@ -109,7 +109,7 @@ test("Move 2 Release Readiness: @bitcoinstratigraphy/verify v0.1.0 (npm), sdk/py
   const oasCompact = JSON.stringify(
     parseYaml(readFileSync(path.join(root, "lib/api-spec/openapi.yaml"), "utf8")),
   );
-  assert.equal(Buffer.byteLength(oasCompact, "utf8"), 292894);
+  assert.equal(Buffer.byteLength(oasCompact, "utf8"), 292822);
 
   const paycheck = await (await fetch(`${base}/.well-known/paycheck.json`)).json();
   assert.equal(paycheck.endpoints.length, 4);

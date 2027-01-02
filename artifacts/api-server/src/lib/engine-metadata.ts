@@ -5,7 +5,7 @@ export const ENGINE_SUMMARY =
 
 export const ENGINE_CAPABILITIES = [
   "L402 Micropayments & Macaroon Attenuations: Programmatic pay-per-query settlement in satoshis with zero API keys. Supports parent macaroon caveat scoping (proof.attenuate) with TTLs and rate controls.",
-  "Multi-Asset Settlement Router: Native payment support across Base-layer Lightning (btc-lightning), Liquid Bitcoin (l-btc), Taproot Assets (taproot-assets), and Base USDC (x402).",
+  "Settlement Rails: Base USDC (x402), Bitcoin Lightning (L402), the Stripe fiat bridge, and a single-use BIP-84 Trezor BTC commercial license waiver. Rails are surface- and configuration-dependent.",
   "Groth16 ZK-SNARK & OTS Proof Verification: Execute cryptographic verification for supplied Groth16/Poseidon BN254 telemetry proofs, drift zk-SNARKs, and OpenTimestamps (OTS) Bitcoin block-header receipts.",
   "Agent Context State Grounding: Anchor autonomous agent prompt executions, CIDs, and dataset context hashes directly into signed Bitcoin-tip receipts (proof.ground).",
   "Autonomous P2P Mesh Network: Nostr-backed (NIP-01/78) peer topology broadcasting with automated quorum validation, cross-validation metrics, and node public-key provenance.",
@@ -14,9 +14,9 @@ export const ENGINE_CAPABILITIES = [
 ] as const;
 
 export const ENGINE_OPERATIONAL_NOTES = [
-  "The three-asset L402 router serves supported REST surfaces; Liquid and Taproot Assets require configured providers. Check /api/v1/cost for supported versus currently available assets. Lightning is Bitcoin's payment-channel layer; Base USDC is a separate EVM x402 rail.",
+  "The L402 router settles supported REST surfaces over Bitcoin Lightning. Check /api/v1/cost for current availability. Lightning is Bitcoin's payment-channel layer; Base USDC is a separate EVM x402 rail.",
   "MCP paid tools accept Lightning L402 and, only when configured, Base USDC x402. GET/POST /api/v1/cost or stratigraphy://catalog/overview provide invoice-free price discovery. payment.get_info and mesh.get_status are free; settle additionally requires authenticated payment evidence. Wallet authorization and payment proofs are still required even though no API key is needed.",
-  "MCP uses Streamable HTTP at /mcp. The paid REST SSE feed at /api/v1/stratigraphy/stream is separate, refreshes snapshots on a 30-second cadence, and supports the three configured L402 router assets, not a promised Base USDC SSE payment path. Historical strata remain indexed daily data, not native block provenance.",
+  "MCP uses Streamable HTTP at /mcp. The paid REST SSE feed at /api/v1/stratigraphy/stream is separate, refreshes snapshots on a 30-second cadence, and is paid over Lightning L402, not a promised Base USDC SSE payment path. Historical strata remain indexed daily data, not native block provenance.",
   "Grounding receipts are off-chain, Schnorr-signed Bitcoin-tip attestations, not on-chain transactions, Groth16 proofs, or Bitcoin proof-of-work validity proofs. Groth16 verifies a defined statement bound to exact evidence; OTS verification requires an actual receipt and matching target digest, with Bitcoin attestation checked separately from calendar acceptance.",
   "Mesh broadcasts and quorum checks use configured, pinned peers; agreement does not establish source truth or unrestricted inbound peer discovery. Macaroon request budgets and expiry are distinct from HTTP rate limits and wallet-enforced spending caps. Enterprise deployment still requires organizational governance and records retention.",
 ] as const;

@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Charles R. Strogish. All Rights Reserved.
 // Dual-licensed under AGPLv3 and Commercial terms.
-import { type Express, type RequestHandler } from "express";
+import { type Express, type Request, type RequestHandler, type Response } from "express";
 import { ScanArticle12PromptBody, ScanArticle12PromptResponse, MintScannerMacaroonResponse } from "@workspace/api-zod";
 import { analyzeScannerPrompt, scannerPromptHash } from "../lib/scanner";
 import { createL402Middleware, parseL402Header } from "../middleware/l402";
@@ -13,6 +13,8 @@ import { createMemoryMacaroonUsageStore } from "../lib/macaroon-usage-store";
 import { SCANNER_RETAIL_SATS, scannerDescription } from "../lib/scanner-credits";
 import { btcSpotOracle, usdToSats, type SpotOracle } from "../services/btcSpotOracle";
 import { inspectSubscriptionMacaroon } from "../lib/subscription-pass";
+import { createUnpaidInvoiceLimiter } from "../middleware/rateLimiter";
+import { SCANNER_PASS_MICRO_USD, chargeUniversalPass, presentedPass } from "../lib/universal-pass";
 
 export type ScannerRouteOptions = {
   settlementRouter?: SettlementRouter;
@@ -21,6 +23,8 @@ export type ScannerRouteOptions = {
   revocationStore?: MacaroonRevocationStore;
   ledger?: RevenueLedger;
   spotOracle?: SpotOracle;
+  /** Shared across the scanner's invoice-issuing routes. */
+  admitInvoice?: (req: Request, res: Response) => boolean;
 };
 
 function scannerPaymentOptions(options: ScannerRouteOptions) {
@@ -32,11 +36,13 @@ function scannerPaymentOptions(options: ScannerRouteOptions) {
     ledger: options.ledger,
     invoiceExpirySeconds: 900,
     enforceCurrentAmount: true,
+    admitInvoice: options.admitInvoice ?? createUnpaidInvoiceLimiter(),
   };
 }
 
 export function registerScannerRoute(app: Express, options: ScannerRouteOptions = {}): void {
-  const shared = scannerPaymentOptions(options);
+  const admitInvoice = options.admitInvoice ?? createUnpaidInvoiceLimiter();
+  const shared = scannerPaymentOptions({ ...options, admitInvoice });
   const gate = createL402Middleware({
     ...shared,
     amountSats: SCANNER_RETAIL_SATS,
@@ -68,11 +74,18 @@ export function registerScannerRoute(app: Express, options: ScannerRouteOptions 
     req.body = parsed.data;
     next();
   };
-  app.post("/api/scanner", validate, gate, (req, res): void => {
+  const passOrGate: RequestHandler = (req, res, next) => {
+    if (!presentedPass(req) || /^(?:L402|Macaroon)\s/i.test(req.get("Authorization") ?? ""))
+      return gate(req, res, next);
+    void chargeUniversalPass(req, res, SCANNER_PASS_MICRO_USD, { secret: options.sessionSecret })
+      .then((charged) => { if (charged) next(); })
+      .catch(next);
+  };
+  app.post("/api/scanner", validate, passOrGate, (req, res): void => {
     res.json(ScanArticle12PromptResponse.parse(analyzeScannerPrompt(req.body.prompt)));
   });
 
-  app.post("/api/mint-macaroon", createScannerMintHandler({ ...shared, spotOracle: options.spotOracle }));
+  app.post("/api/mint-macaroon", createScannerMintHandler({ ...shared, spotOracle: options.spotOracle, admitInvoice }));
 }
 
 /** Same product, scope, price and verifier on normal and disaster-recovery rails. */

@@ -171,7 +171,8 @@ export function registerFiatMintRoutes(
           .json({ error: "Not ready or already revealed; do not buy again" });
         return;
       }
-      res.json(ClaimFiatMintMacaroonResponse.parse(grant));
+      // A pass grant has its own shape; earlier scanner grants keep theirs.
+      res.json("pass" in grant ? grant : ClaimFiatMintMacaroonResponse.parse(grant));
     } catch {
       res.status(503).json({
         error:

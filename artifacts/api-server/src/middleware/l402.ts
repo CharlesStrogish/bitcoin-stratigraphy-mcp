@@ -62,6 +62,8 @@ export type L402MiddlewareOptions = {
   allowBatch?: boolean;
   /** MCP base tariffs remain fixed; unrelated REST admission pricing is unchanged. */
   fixedUnitPrice?: boolean;
+  /** Last check before a real invoice is created; writes its own refusal. */
+  admitInvoice?: (req: Request, res: Response) => boolean;
   /** Opt-in scanner funding/redemption only; existing gates remain unchanged. */
   scannerCredits?: "mint" | "redeem";
   scannerPack?: { credits: number; seconds: number };
@@ -268,6 +270,7 @@ export function createL402Middleware(
       const amountSats = amountMsats / 1000;
       if (!Number.isSafeInteger(amountMsats))
         throw new RangeError("Batch price exceeds safe range");
+      if (options.admitInvoice && !options.admitInvoice(req, res)) return;
       const invoice = await options.settlementRouter.createInvoice({
         amountMsats,
         description:

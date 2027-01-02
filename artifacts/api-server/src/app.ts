@@ -57,6 +57,7 @@ import { runtimePricingLoad } from "./services/orchestrator";
 import {
   createSlidingWindowRateLimiter,
   createPublicRateLimiter,
+  createUnpaidInvoiceLimiter,
   createPublicWebRateLimitMiddleware,
 } from "./middleware/rateLimiter";
 import { registerSystemHealthRoute } from "./routes/system-health";
@@ -82,6 +83,7 @@ import { createEscrowRecovery } from "./services/escrowRecovery";
 import { createPostgresNip98RevocationStore } from "./lib/nip98-revocation-store";
 import { registerComplianceRoutes } from "./routes/compliance";
 import { registerScannerRoute, createScannerMintHandler } from "./routes/scanner";
+import { registerX402SessionRoutes } from "./routes/x402-sessions";
 import { registerAgplWaiverRoutes } from "./routes/agpl-waivers";
 import { McpUrlElicitation } from "./lib/mcp-url-elicitation";
 import { registerMcpUrlElicitationRoutes } from "./routes/mcp-url-elicitation";
@@ -180,6 +182,7 @@ registerPqcAttestRoutes(app, toolIntegrityKey);
 registerPreflightSealRoutes(app, toolIntegrityKey);
 registerMandateWitnessRoutes(app, toolIntegrityKey);
 registerMcpDriftStratumRoutes(app, toolIntegrityKey);
+registerX402SessionRoutes(app, toolIntegrityKey);
 registerAwsBillingX402Routes(app, toolIntegrityKey);
 registerCircleBatchedSettlementRoutes(app, toolIntegrityKey);
 registerYieldCovenantRoute(app, toolIntegrityKey);
@@ -225,6 +228,7 @@ registerNip98RevocationAdmin(app, nip98Revocations);
 registerComplianceRoutes(app, nip98Revocations);
 
 const macaroonUsageStore = createPostgresMacaroonUsageStore();
+const admitScannerInvoice = createUnpaidInvoiceLimiter();
 const urlElicitation = new McpUrlElicitation();
 const finalityTasks=createFinalityRuntime(urlElicitation);
 registerFinalityRoutes(app,finalityTasks);
@@ -235,9 +239,11 @@ registerFiatMintRoutes(app, fiatMint, fiatPublicOrigin, {
     usageStore: macaroonUsageStore,
     revocationStore: createPostgresMacaroonRevocationStore(),
     ledger: revenueLedger,
+    admitInvoice: admitScannerInvoice,
   }, true),
 });
 registerScannerRoute(app, {
+  admitInvoice: admitScannerInvoice,
   usageStore: macaroonUsageStore,
   revocationStore: createPostgresMacaroonRevocationStore(),
   ledger: revenueLedger,

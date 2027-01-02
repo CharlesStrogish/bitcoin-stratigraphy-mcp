@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Charles R. Strogish. All Rights Reserved.
 // Dual-licensed under AGPLv3 and Commercial terms.
+import { prepaidSessionsDiscovery } from "./universal-pass";
 import { x402Version } from "@x402/core";
 import { ExactEvmScheme } from "@x402/evm/exact/server";
 import {
@@ -119,6 +120,7 @@ export async function buildX402DomainDiscovery(
     provider: { name: "Bitcoin Stratigraphy", url: CANONICAL_ORIGIN },
     paymentStatus: config.enabled ? "configured" : "disabled",
     resources,
+    prepaidSessions: prepaidSessionsDiscovery(canonicalUrl("/api/v1/sessions/x402/mint")),
     links: {
       openapi: canonicalUrl("/openapi.json"), mcp: canonicalUrl("/mcp"),
       llms: canonicalUrl("/llms.txt"), llmsFull: canonicalUrl("/llms-full.txt"),

@@ -112,6 +112,9 @@ import {
   indexEpistemicDatasetReceipt,
 } from "../services/epistemicDatasetReceipt";
 import { createL402Middleware } from "../middleware/l402";
+import { canonicalUrl } from "../lib/public-site";
+import { chargeUniversalPass, microUsdFromSats, presentedPass, prepaidSessionsDiscovery } from "../lib/universal-pass";
+import { btcSpotOracle, type SpotOracle } from "../services/btcSpotOracle";
 import { paymentEscrowAuthentication, paymentEscrowToolDefinition } from "../lib/payment-escrow-tool";
 import { clearingController } from "./clearing";
 import type { ClearingContracts } from "../services/clearingContracts";
@@ -3833,6 +3836,13 @@ const baseMcpToolDefinitions = [
           },
           required: ["authorizationHeader", "scope", "maxRequests"],
         },
+        prepaidSessions: {
+          type: "object",
+          description:
+            "One-payment $5 or $50 USDC prepaid pass, valid 365 days on paid MCP tools (debited at the BTC spot value of their sat price), guard routes and the scanner.",
+          examples: [prepaidSessionsDiscovery("https://bitcoinstratigraphy.com/api/v1/sessions/x402/mint")],
+          additionalProperties: true,
+        },
       },
       required: [
         "standardInvoiceSats",
@@ -5261,6 +5271,7 @@ function createBitcoinStratigraphyMcpServer(
       }
       const structuredContent = {
         standardInvoiceSats: 250,
+        prepaidSessions: prepaidSessionsDiscovery(canonicalUrl("/api/v1/sessions/x402/mint")),
         wholesaleSubVending,
         perToolSats: toolName
           ? {
@@ -5643,6 +5654,8 @@ export function registerMcpRoute(
     notarizeHash?: typeof notarizeHash;
     stratigraphyBackend?: PrimaryStratigraphyBackend;
     publicRateLimiter?: SlidingWindowRateLimiter;
+    /** Prices Universal Pass debits for sat-denominated tools. */
+    spotOracle?: SpotOracle;
     /** Background runner for webhook_url calls; one per process by default. */
     asyncTaskRunner?: McpAsyncTaskRunner;
     tasksExtension?: McpTasksExtension;
@@ -5896,6 +5909,21 @@ export function registerMcpRoute(
               return;
             }
           }
+          // Universal Prepaid Pass: debit the tool's sat price at spot. Explicit
+          // L402 or x402 payment credentials keep their own rails.
+          const passPresented = Boolean(presentedPass(req)) && !req.header("PAYMENT-SIGNATURE") &&
+            !/^L402\b/i.test(req.get("Authorization") ?? "");
+          const payWithPass = async () => {
+            let cost: number;
+            try {
+              cost = microUsdFromSats(amountSats, (await (options.spotOracle ?? btcSpotOracle).quote()).btcUsd);
+            } catch {
+              res.status(503).json({ jsonrpc: "2.0", id: req.body.id ?? null,
+                error: { code: -32603, message: "btc_spot_oracle_unavailable" } });
+              return;
+            }
+            if (await chargeUniversalPass(req, res, cost, { secret: options.sessionSecret })) next();
+          };
           if (name === "proof.attest_pqc") {
             try {
               pqcSigner.getKey();
@@ -5915,9 +5943,11 @@ export function registerMcpRoute(
             if (options.pqcSigningKey) {
               res.locals.pqcSigningKey = options.pqcSigningKey;
             }
+            if (passPresented) { await payWithPass(); return; }
             await l402(req, res, next);
             return;
           }
+          if (passPresented) { await payWithPass(); return; }
           if (name === "proof.notarize") {
             if (req.header("PAYMENT-SIGNATURE")) {
               res.status(400).json({
@@ -6138,7 +6168,7 @@ export function registerMcpRoute(
         call?.method === "tools/call" && typeof call.params?.name === "string" &&
         mcpToolPrices[canonicalToolName(call.params?.name ?? "") as keyof typeof mcpToolPrices] > 0);
       if (req.method !== "POST" || !paidCall ||
-          /^L402\b/i.test(req.get("Authorization") ?? "") ||
+          /^L402\b/i.test(req.get("Authorization") ?? "") || presentedPass(req) ||
           req.get("PAYMENT-SIGNATURE") || req.get("X-Payment")) {
         res.status(400).json({error: "Invoice requests require unpaid paid-tool or pipeline JSON-RPC input; redeem paid credentials at /mcp"});
         return;

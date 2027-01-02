@@ -3,10 +3,33 @@ import { BrevoClient } from "@getbrevo/brevo";
 
 export const ENTERPRISE_SENDER = "licensing@bitcoinstratigraphy.com";
 export const ENTERPRISE_SUBJECT =
-  "Enterprise Access Provisioned: Bitcoin Stratigraphy L402";
+  "Your Bitcoin Stratigraphy $500 Universal Prepaid Pass";
 
-export function enterpriseEmailBody(macaroon: string): string {
-  return `Hello,\n\nYour $500 payment for the Bitcoin Stratigraphy Enterprise API Block has cleared. Your autonomous swarms are now cleared to route through our Zero-Knowledge architecture for drop-in EU AI Act compliance.\n\nYour L402 Macaroon / API Key: ${macaroon}\n\nPlease inject this credential into your environment variables as BITCOIN_STRATIGRAPHY_API_KEY. The Flight Recorder dashboard and your L402 Interceptor will automatically detect the key and resume swarm operations.\n\nIf you have any technical issues scaling this deployment, reply directly to this email.\n\nBest,\nCharles Strogish\nArchitect, BitcoinStratigraphy.com`;
+export function enterpriseEmailBody(pass: string): string {
+  return `Hello,
+
+Your $500 payment has cleared. It bought a 365-day Universal Prepaid Pass with a $500.00 balance (500,000,000 micro-USD).
+
+Your pass: ${pass}
+
+Where it works:
+- Paid MCP tools at https://bitcoinstratigraphy.com/mcp (each call is debited at the current BTC spot value of the tool's sat price)
+- The 7 paid REST guard routes ($0.005 to $0.018 per call)
+- POST https://bitcoinstratigraphy.com/api/scanner ($4.50 per scan)
+
+How to send it, for both MCP and REST:
+Authorization: Bearer <pass>
+or
+X-BS-Pass: <pass>
+
+Every successful pass call returns X-BS-Pass-Remaining-Micro-USD and X-BS-Pass-Expires-At. Request-rate limits still apply. MCP batch and pipeline methods do not accept the pass.
+
+Treat the pass like cash: anyone who has it can spend it. If it leaks, reply to this email.
+
+The service provides cryptographic telemetry, verification receipts and technical guardrails AS-IS, with no legal or regulatory compliance warranty.
+
+Charles Strogish
+BitcoinStratigraphy.com`;
 }
 
 export type EnterpriseMailer = (

@@ -7,6 +7,8 @@ import {
   type ClientAddressSource,
 } from "../lib/client-address";
 import { isPaidX402Path } from "../lib/x402-paid-routes";
+import { presentedPass, verifyPassToken } from "../lib/universal-pass";
+import { inspectSubscriptionMacaroon } from "../lib/subscription-pass";
 
 export const PUBLIC_RATE_LIMIT = 100;
 export const PUBLIC_RATE_WINDOW_MS = 15 * 60_000;
@@ -286,14 +288,55 @@ function isPaidEscrowRoute(method: string, path: string): boolean {
   );
 }
 
+function hasIssuedScannerCredential(req: Request, secret: string | undefined): boolean {
+  if (verifyPassToken(presentedPass(req), secret)) return true;
+  const macaroon = /^(?:L402|Macaroon)\s+([A-Za-z0-9_+/=-]+)/i.exec(req.headers.authorization ?? "")?.[1];
+  return Boolean(secret && macaroon && inspectSubscriptionMacaroon(macaroon, secret));
+}
+
+/**
+ * Invoice creation has its own per-client budget: every unpaid challenge costs
+ * a real wallet invoice. Verified payments and passes never reach this.
+ */
+export function createUnpaidInvoiceLimiter(limit = 10, windowMs = 15 * 60_000) {
+  const limiter = createSlidingWindowRateLimiter({ limit, windowMs });
+  return (req: Request, res: Response): boolean => {
+    const result = limiter.check(rateLimitIpKey(req));
+    const window = windowMs / 1_000;
+    res.setHeader("RateLimit-Policy", `"unpaid-invoice";q=${limit};w=${window}`);
+    res.setHeader("RateLimit", `"unpaid-invoice";a=${result.remaining};w=${window}`);
+    res.setHeader("RateLimit-Limit", String(limit));
+    res.setHeader("RateLimit-Remaining", String(result.remaining));
+    if (result.allowed) return true;
+    res.setHeader("Retry-After", String(result.retryAfterSeconds));
+    res.setHeader("Cache-Control", "no-store");
+    res.status(429).json({
+      error: "Too many unpaid invoices requested",
+      code: "unpaid_invoice_rate_limit",
+      retry_after: result.retryAfterSeconds,
+    });
+    return false;
+  };
+}
+
 /** Apply before body parsing. MCP classification happens after its bounded parser. */
 export function createPublicWebRateLimitMiddleware(
   limiter: SlidingWindowRateLimiter,
   options: PublicRateLimitOptions = {},
 ): RequestHandler {
   const enforce = createPublicRateLimitMiddleware(limiter, options);
+  // Issuer-signed credentials leave the shared anonymous budget for their own,
+  // so unpaid probes from one address cannot starve paying callers.
+  const credentialed = createSlidingWindowRateLimiter({ limit: 300, windowMs: PUBLIC_RATE_WINDOW_MS });
   return (req, res, next) => {
     const path = req.path.toLowerCase().replace(/\/$/, "") || "/";
+    const secret = process.env.SESSION_SECRET;
+    // Guard routes keep their own 60-per-minute route limiter.
+    if (isPaidX402Path(path) && verifyPassToken(presentedPass(req), secret)) return next();
+    if (path === "/api/scanner" && hasIssuedScannerCredential(req, secret)) {
+      applyRateLimit(credentialed, rateLimitIpKey(req), res, next, "scanner-credential");
+      return;
+    }
     if (
       path === "/mcp" ||
       existingPaidRestRoutes.has(path) ||

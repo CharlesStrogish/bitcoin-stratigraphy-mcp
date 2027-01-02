@@ -28,6 +28,13 @@ import {
 } from "./x402-facilitator-router";
 import { createQuoteCache, type CachedQuote } from "./x402-quote-cache";
 import { canonicalUrl } from "./public-site";
+import {
+  PASS_TIERS,
+  chargeUniversalPass,
+  microUsdFromPrice,
+  presentedPass,
+  type PassTier,
+} from "./universal-pass";
 import { guardDescriptions, guardDiscovery } from "./x402-guard-discovery";
 
 const SERVICE_NAME = "Bitcoin Stratigraphy" as const;
@@ -559,8 +566,11 @@ function wrapGuardPaymentMiddleware(
     env?: Environment;
     config?: Extract<GuardPaymentConfig, { enabled: true }>;
     routes?: Record<string, unknown>;
+    /** False only where the payment itself buys a pass: no prepaid rail then. */
+    acceptsPrepaid?: boolean;
   },
 ): RequestHandler {
+  const prepaid = options.acceptsPrepaid !== false;
   const cachedQuote =
     options.routes && options.config
       ? createQuoteCache(options.routes, options.config.network)
@@ -569,8 +579,32 @@ function wrapGuardPaymentMiddleware(
     const fullRoutePath = `${options.routePrefix}${req.path}`;
     const env = options.env ?? process.env;
 
+    // 0. Universal Prepaid Pass: a local ledger debit, no facilitator call. An
+    // explicit per-call x402 header always wins, so nobody is charged twice.
+    if (prepaid && presentedPass(req) && !req.headers["payment-signature"] && !req.headers["x-payment"]) {
+      const route = (options.routes as Record<string, { accepts: { price: string } }> | undefined)
+        ?.[`${req.method} ${req.path}`];
+      if (route) {
+        void chargeUniversalPass(req, res, microUsdFromPrice(route.accepts.price), { secret: env.SESSION_SECRET })
+          .then((charged) => {
+            if (!charged) {
+              res.removeHeader(options.verdictHeaderName);
+              return;
+            }
+            res.locals.guardSettlement = {
+              settled: true,
+              rail: charged.tier === "enterprise_500" ? "stripe" : "x402",
+              payerRefSha256: null,
+            };
+            next();
+          })
+          .catch(next);
+        return;
+      }
+    }
+
     // 1. Dual-rail AWS_BILLING_X402 verification hook (fail-closed with Base USDC fallback).
-    const awsHeader = detectAwsBillingPaymentHeader(req.headers);
+    const awsHeader = prepaid ? detectAwsBillingPaymentHeader(req.headers) : null;
     if (awsHeader !== null) {
       const result = verifyAwsBillingX402Request({
         rawHeader: awsHeader,
@@ -615,7 +649,7 @@ function wrapGuardPaymentMiddleware(
     }
 
     // 2. Circle batched USDC voucher verification hook (fail-closed with 409 conflict & 402 fallback).
-    const circleHeader = detectCircleBatchVoucherHeader(req.headers);
+    const circleHeader = prepaid ? detectCircleBatchVoucherHeader(req.headers) : null;
     if (circleHeader !== null) {
       const result = verifyCircleBatchVoucherRequest({
         rawHeader: circleHeader,
@@ -1248,5 +1282,44 @@ export function createStratumDriftQueryPaymentMiddleware(
     env,
     config,
     routes,
+  });
+}
+
+/** x402 V2 purchase of a prepaid pass, settled through the same facilitator
+ * failover as the guard routes. `onSettled` runs before the response is sent. */
+export function createPrepaidSessionPaymentMiddleware(
+  tier: Exclude<PassTier, "enterprise_500">,
+  onSettled: (paymentPayload: unknown) => Promise<void>,
+  env: Environment = process.env,
+  issuerKey?: KeyObject,
+): RequestHandler {
+  const unavailable: RequestHandler = (_req, res) => {
+    res.status(503).json({ error: "X402_FACILITATOR_UNCONFIGURED" });
+  };
+  const config = parseGuardPaymentConfig(env);
+  if (!config.enabled) return unavailable;
+  const facilitatorConfig = guardFacilitatorConfig(config);
+  if (!facilitatorConfig) return unavailable;
+  const dollars = PASS_TIERS[tier] / 1_000_000;
+  const routes = {
+    "POST /mint": {
+      accepts: { scheme: "exact", network: config.network, payTo: config.payTo, price: `$${dollars}` },
+      description: `Prepaid pass: $${dollars} USDC balance valid 365 days on paid MCP tools, guard routes and the scanner`,
+      mimeType: "application/json",
+    },
+  };
+  const server = createGuardResourceServer(config, facilitatorConfig, "/api/v1/sessions/x402/mint")
+    .onAfterSettle(async ({ paymentPayload, result }) => {
+      if (result.success) await onSettled(paymentPayload);
+    });
+  return wrapGuardPaymentMiddleware(paymentMiddleware(routes, server), {
+    routePrefix: "/api/v1/sessions/x402",
+    verdictHeaderName: "X-Stratigraphy-Session",
+    enforceNoStore: true,
+    issuerKey,
+    env,
+    config,
+    routes,
+    acceptsPrepaid: false,
   });
 }

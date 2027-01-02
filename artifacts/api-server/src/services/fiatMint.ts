@@ -4,18 +4,17 @@ import { createHash, randomUUID } from "node:crypto";
 import type { pool as databasePool } from "@workspace/db";
 import type Stripe from "stripe";
 import {
-  createSubscriptionMacaroon,
-  attenuateSubscriptionMacaroon,
-} from "../lib/subscription-pass";
-import {
-  SCANNER_CREDIT_DESCRIPTION,
   SCANNER_CREDIT_SATS,
-  SCANNER_CREDIT_SECONDS,
   SCANNER_CREDITS,
 } from "../lib/scanner-credits";
-import { parseYieldWithdrawalInvoice } from "../lib/yield-withdrawal-invoice";
-import type { SettlementProvider } from "./settlement/types";
-import type { NwcPayout } from "../lib/nwc-payout";
+import {
+  PASS_PREFIX,
+  PASS_USAGE,
+  universalPassToken,
+  verifyPassToken,
+  universalPassStore,
+  type UniversalPassStore,
+} from "../lib/universal-pass";
 
 export type FiatOrderStatus =
   "checkout" | "paid" | "paying" | "ready" | "delivered" | "failed";
@@ -56,14 +55,13 @@ export class FiatMint {
   constructor(
     private readonly options: {
       pool: typeof databasePool;
-      merchant: SettlementProvider;
-      payer: NwcPayout;
       stripe: () => Promise<{ stripe: Stripe; livemode: boolean }>;
       priceId: () => string | undefined;
       origin: () => string;
       secret: () => string | undefined;
-      allowTreasury: (livemode: boolean) => boolean;
-      budgetSats: (livemode: boolean) => number;
+      /** Live purchases always qualify; test-mode ones need explicit operator opt-in. */
+      allowIssue: (livemode: boolean) => boolean;
+      passes?: UniversalPassStore;
     },
   ) {}
 
@@ -83,25 +81,6 @@ export class FiatMint {
       throw new Error(
         "Expected an active fixed USD 500 price in the configured Stripe mode",
       );
-    if (livemode) {
-      // Do not collect real card payments when fulfillment is known to be disabled.
-      const budget = this.options.budgetSats(true);
-      if (
-        !this.options.allowTreasury(true) ||
-        !this.options.payer.configured() ||
-        !this.options.merchant.isConfigured() ||
-        !Number.isSafeInteger(budget) ||
-        budget < SCANNER_CREDIT_SATS
-      )
-        throw new Error("Live checkout funding is not configured");
-      const {
-        rows: [reservation],
-      } = await this.options.pool.query<{ total: string }>(
-        "SELECT COALESCE(SUM(reserved_sats),0)::text AS total FROM fiat_mint_orders",
-      );
-      if (Number(reservation!.total) + SCANNER_CREDIT_SATS > budget)
-        throw new Error("Live checkout funding cap is exhausted");
-    }
     const hash = fiatOwnerHash(owner);
     await this.options.pool.query(
       "INSERT INTO fiat_mint_orders(id,owner_hash) VALUES($1,$2) ON CONFLICT(owner_hash) DO NOTHING",
@@ -216,173 +195,46 @@ export class FiatMint {
     return order?.status ?? "none";
   }
 
-  /** Durable reservation precedes every irreversible wallet operation. No automatic re-pay. */
+  /**
+   * The verified card payment is the funding evidence: issue the $500 pass
+   * directly. Idempotent per Checkout Session, so webhook retries, the worker
+   * and both webhook endpoints all converge on one pass.
+   */
   async fulfill(id: string) {
-    if (
-      !this.options.payer.configured() ||
-      !this.options.merchant.isConfigured()
-    )
-      return;
-    const { stripe, livemode } = await this.options.stripe();
-    if (!this.options.allowTreasury(livemode)) return;
     const secret = this.options.secret();
     if (!secret) return;
-    const client = await this.options.pool.connect();
-    let locked = false;
+    const { stripe, livemode } = await this.options.stripe();
+    if (!this.options.allowIssue(livemode)) return;
+    const {
+      rows: [order],
+    } = await this.options.pool.query<Order>("SELECT * FROM fiat_mint_orders WHERE id=$1", [id]);
+    // "paying" rows are earlier purchases stranded on Lightning funding.
+    if (!order?.session_id || !["paid", "paying"].includes(order.status)) return;
+    let session: Stripe.Checkout.Session;
     try {
-      locked = (
-        await client.query<{ locked: boolean }>(
-          "SELECT pg_try_advisory_lock(hashtext('fiat-mint'),hashtext($1)) AS locked",
-          [id],
-        )
-      ).rows[0]!.locked;
-      if (!locked) return;
-      let order = (
-        await client.query<Order>(
-          "SELECT * FROM fiat_mint_orders WHERE id=$1",
-          [id],
-        )
-      ).rows[0];
-      if (!order || !["paid", "paying"].includes(order.status)) return;
-      if (order.status === "paid") {
-        // Revalidate before any irreversible funding, including historical paid
-        // rows after a mode/key change. A test purchase must never spend a live budget.
-        if (!order.session_id) return;
-        let session: Stripe.Checkout.Session;
-        try {
-          session = await stripe.checkout.sessions.retrieve(order.session_id);
-        } catch (error) {
-          if ((error as { code?: string }).code === "resource_missing") return;
-          throw error;
-        }
-        if (!validFiatSession(session, order, livemode)) return;
-        const items = await stripe.checkout.sessions.listLineItems(
-          order.session_id,
-          {
-            limit: 2,
-          },
-        );
-        if (
-          items.has_more ||
-          items.data.length !== 1 ||
-          items.data[0]?.quantity !== 1 ||
-          items.data[0]?.price?.id !== this.options.priceId() ||
-          items.data[0]?.price?.livemode !== livemode
-        )
-          return;
-        // Global lifetime cap includes ambiguous and failed attempts. Never release automatically.
-        await client.query("BEGIN");
-        try {
-          await client.query(
-            "SELECT pg_advisory_xact_lock(hashtext('fiat-mint-budget'))",
-          );
-          const total = Number(
-            (
-              await client.query<{ total: string }>(
-                "SELECT COALESCE(SUM(reserved_sats),0)::text AS total FROM fiat_mint_orders",
-              )
-            ).rows[0]!.total,
-          );
-          const budget = this.options.budgetSats(livemode);
-          if (
-            !Number.isSafeInteger(budget) ||
-            total + (order.reserved_sats ? 0 : SCANNER_CREDIT_SATS) > budget
-          ) {
-            await client.query("ROLLBACK");
-            return;
-          }
-          // Repeated pre-invoice crashes retain the existing reservation.
-          if (!order.reserved_sats)
-            await client.query(
-              "UPDATE fiat_mint_orders SET reserved_sats=$1 WHERE id=$2",
-              [SCANNER_CREDIT_SATS, id],
-            );
-          await client.query("COMMIT");
-        } catch (error) {
-          await client.query("ROLLBACK");
-          throw error;
-        }
-        const invoice = await this.options.merchant.createInvoice({
-          amountMsats: SCANNER_CREDIT_SATS * 1000,
-          description: SCANNER_CREDIT_DESCRIPTION,
-          expirySeconds: 900,
-          asset: "btc-lightning",
-          signal: AbortSignal.timeout(20_000),
-        });
-        const parsed = parseYieldWithdrawalInvoice(invoice.invoice);
-        if (
-          parsed.paymentHash !== invoice.paymentHash ||
-          parsed.amountMsats !== BigInt(SCANNER_CREDIT_SATS * 1000) ||
-          invoice.provider !== "coinos"
-        )
-          throw new Error("Unexpected merchant invoice");
-        const validUntil =
-          Math.floor(Date.now() / 1000) + SCANNER_CREDIT_SECONDS;
-        const root = createSubscriptionMacaroon({
-          secret,
-          paymentHash: invoice.paymentHash,
-          tier: "1-day",
-          validUntil,
-          scannerCredits: SCANNER_CREDITS,
-          amountMsats: SCANNER_CREDIT_SATS * 1000,
-          baseAmountMsats: SCANNER_CREDIT_SATS * 1000,
-          paymentAsset: "btc-lightning",
-          paymentProvider: "coinos",
-        });
-        const macaroon = attenuateSubscriptionMacaroon(root, [
-          "allowed_path=/api/scanner",
-        ]);
-        if (!macaroon) throw new Error("Cannot scope scanner macaroon");
-        // Commit paying first. After a crash, only lookup is permitted, even if pay was never sent.
-        order = (
-          await client.query<Order>(
-            `UPDATE fiat_mint_orders SET status='paying',invoice=$1,payment_hash=$2,macaroon=$3,valid_until=$4
-           WHERE id=$5 RETURNING *`,
-            [invoice.invoice, invoice.paymentHash, macaroon, validUntil, id],
-          )
-        ).rows[0]!;
-        const outcome = await this.options.payer.pay(invoice.invoice, parsed);
-        if (outcome.status === "failed") {
-          await client.query(
-            "UPDATE fiat_mint_orders SET status='failed',macaroon=NULL WHERE id=$1",
-            [id],
-          );
-          return;
-        }
-      }
-      if (!order.invoice || !order.payment_hash) return;
-      // Parsing with epoch zero allows safe reconciliation after the invoice expires.
-      const parsed = parseYieldWithdrawalInvoice(order.invoice, 0);
-      const outgoing = await this.options.payer.lookup(parsed);
-      if (outgoing.status !== "settled") return;
-      const incoming = await this.options.merchant.verifyPayment({
-        paymentHash: order.payment_hash,
-        preimage: outgoing.preimage ?? "NWC_LOOKUP",
-        verificationMode: "merchant-lookup",
-        expectedAmountMsats: SCANNER_CREDIT_SATS * 1000,
-        expectedDescription: SCANNER_CREDIT_DESCRIPTION,
-        expectedProvider: "coinos",
-        asset: "btc-lightning",
-        signal: AbortSignal.timeout(20_000),
-      });
-      if (incoming === "invalid" || incoming.provider !== "coinos") return;
-      await client.query(
-        "UPDATE fiat_mint_orders SET status='ready' WHERE id=$1 AND status='paying'",
-        [id],
-      );
-    } finally {
-      try {
-        if (locked)
-          await client.query(
-            "SELECT pg_advisory_unlock(hashtext('fiat-mint'),hashtext($1))",
-            [id],
-          );
-        client.release();
-      } catch {
-        // A broken session must not be returned to the pool holding a financial lock.
-        client.release(true);
-      }
+      session = await stripe.checkout.sessions.retrieve(order.session_id);
+    } catch (error) {
+      if ((error as { code?: string }).code === "resource_missing") return;
+      throw error;
     }
+    if (!validFiatSession(session, order, livemode)) return;
+    const items = await stripe.checkout.sessions.listLineItems(order.session_id, { limit: 2 });
+    if (
+      items.has_more ||
+      items.data.length !== 1 ||
+      items.data[0]?.quantity !== 1 ||
+      items.data[0]?.price?.id !== this.options.priceId() ||
+      items.data[0]?.price?.livemode !== livemode
+    )
+      return;
+    const pass = await (this.options.passes ?? universalPassStore()).issue({
+      sourceKey: `stripe:${order.session_id}`,
+      tier: "enterprise_500",
+    });
+    await this.options.pool.query(
+      "UPDATE fiat_mint_orders SET status='ready',macaroon=$1,valid_until=$2 WHERE id=$3 AND status IN ('paid','paying')",
+      [universalPassToken(pass.passId, secret), Math.floor(pass.expiresAt.getTime() / 1000), id],
+    );
   }
 
   async drain() {
@@ -402,6 +254,18 @@ export class FiatMint {
       [fiatOwnerHash(owner), Math.floor(Date.now() / 1000)],
     );
     if (!order?.macaroon) return null;
+    if (order.macaroon.startsWith(PASS_PREFIX)) {
+      const passId = verifyPassToken(order.macaroon, this.options.secret());
+      const pass = passId ? await (this.options.passes ?? universalPassStore()).get(passId) : null;
+      if (!pass) return null;
+      return {
+        pass: order.macaroon,
+        balance_micro_usd: pass.remainingMicroUsd,
+        expires_at: pass.expiresAt.toISOString(),
+        usage: PASS_USAGE,
+      };
+    }
+    // Scanner credentials funded before the Universal Pass stay claimable.
     return {
       macaroon: order.macaroon,
       credits: SCANNER_CREDITS,

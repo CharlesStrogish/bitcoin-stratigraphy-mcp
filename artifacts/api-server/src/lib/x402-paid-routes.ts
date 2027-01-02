@@ -1,6 +1,9 @@
 // Copyright (c) 2026 Charles R. Strogish. All Rights Reserved.
 // Dual-licensed under AGPLv3 and Commercial terms.
 
+import type { IncomingHttpHeaders } from "node:http";
+import { presentedPass } from "./universal-pass";
+
 /** The seven paid x402 V2 routes. Wire-layer behaviour is scoped to this list. */
 export const PAID_X402_ROUTES: readonly string[] = [
   "/api/v1/guard/context/verify",
@@ -25,7 +28,8 @@ const PAYMENT_HEADERS = [
 export function hasPaymentHeader(
   headers: Record<string, unknown>,
 ): boolean {
-  return PAYMENT_HEADERS.some((name) => Boolean(headers[name]));
+  return PAYMENT_HEADERS.some((name) => Boolean(headers[name])) ||
+    Boolean(presentedPass({ headers: headers as IncomingHttpHeaders }));
 }
 
 /** Mirrors Express matching: case-insensitive, optional trailing slash. */

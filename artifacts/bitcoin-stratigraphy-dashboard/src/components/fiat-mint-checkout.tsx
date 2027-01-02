@@ -170,11 +170,13 @@ export default function FiatMintCheckout({
         Buy with Credit Card
       </h3>
       <p className="fn-hint">
-        $500 Enterprise API Block · 100 scanner calls for 30 days.
+        $500 Universal Prepaid Pass · $500.00 balance, valid 365 days on paid MCP tools, all 7 paid REST guard routes ($0.005–$0.018 per call) and /api/scanner.
       </p>
       <p className="fn-note">
-        No Lightning wallet required. Scanner credits are issued only after
-        operator-enabled treasury funding is verified.
+        No Lightning wallet required. Send the pass as{" "}
+        <code>Authorization: Bearer &lt;pass&gt;</code> or{" "}
+        <code>X-BS-Pass: &lt;pass&gt;</code>. Provided AS-IS: verification
+        receipts and technical guardrails, with no legal compliance warranty.
       </p>
       {!grant && (status === "none" || status === "checkout") && (
         <button
@@ -199,14 +201,14 @@ export default function FiatMintCheckout({
       )}
       {(status === "paid" || status === "paying") && (
         <p className="fn-status" role="status">
-          Card payment confirmed. Treasury funding is pending. Do not pay again.
+          Card payment confirmed. Your pass is being issued. Do not pay again.
         </p>
       )}
       {status === "ready" && (
         <>
           <p className="fn-msg" role="status">
-            Funding verified. Reveal only when you are ready to copy: this
-            credential is shown once.
+            Your pass is ready. Reveal only when you are ready to copy: it is
+            shown once.
           </p>
           <button
             type="button"
@@ -214,18 +216,18 @@ export default function FiatMintCheckout({
             disabled={busy || checking}
             onClick={() => void claim()}
           >
-            Reveal funded Macaroon once
+            Reveal pass once
           </button>
         </>
       )}
       {grant && (
         <>
           <p className="fn-msg" role="alert">
-            Copy immediately. This Macaroon will not be displayed again after
+            Copy immediately. This credential will not be displayed again after
             you leave.
           </p>
           <textarea
-            aria-label="Funded scanner Macaroon"
+            aria-label="Prepaid credential"
             className="fn-textarea"
             readOnly
             rows={4}

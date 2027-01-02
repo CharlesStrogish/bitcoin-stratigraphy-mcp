@@ -21,7 +21,7 @@ export const EXPLICIT_GATEWAY_ALLOW_HEADERS = [
 ].join(", ");
 
 // The gateway list plus the offline-receipt header; paid x402 routes only.
-export const PAID_ROUTE_ALLOW_HEADERS = `${EXPLICIT_GATEWAY_ALLOW_HEADERS}, X-BS-Receipt`;
+export const PAID_ROUTE_ALLOW_HEADERS = `${EXPLICIT_GATEWAY_ALLOW_HEADERS}, X-BS-Receipt, X-BS-Pass`;
 
 function usesExplicitGatewayAllowHeaders(pathname: string): boolean {
   const lower = pathname.toLowerCase();
@@ -96,7 +96,13 @@ export function registerPublicCors(
         "Access-Control-Allow-Origin": "*",
         "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
         "Access-Control-Allow-Headers": PAID_ROUTE_ALLOW_HEADERS,
-        "Access-Control-Expose-Headers": `${res.getHeader("Access-Control-Expose-Headers")}, RateLimit-Policy, RateLimit`,
+        "Access-Control-Expose-Headers": `${res.getHeader("Access-Control-Expose-Headers")}, RateLimit-Policy, RateLimit, X-BS-Pass-Remaining-Micro-USD, X-BS-Pass-Expires-At`,
+      });
+    }
+    if (req.path === "/api/v1/sessions/x402/mint") {
+      res.set({
+        "Access-Control-Allow-Origin": "*",
+        "Access-Control-Allow-Headers": "Content-Type, PAYMENT-SIGNATURE, X-PAYMENT, Idempotency-Key",
       });
     }
     // A wildcard origin cannot be combined with credentialed browser CORS.

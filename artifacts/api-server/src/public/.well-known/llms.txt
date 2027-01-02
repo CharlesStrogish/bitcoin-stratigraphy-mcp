@@ -120,12 +120,15 @@ and clearing contract funding have separate rules, not a blanket per-call fee.
 - Structured catalog: https://bitcoinstratigraphy.com/.well-known/ai-plugin.json
 - Standard paid MCP access: 250 sats/call via Bitcoin Lightning L402.
 - $500 Enterprise API Block: $500 USD by credit card via Stripe-hosted Checkout
-  for 100 prepaid heuristic scanner calls, valid 30 days from issuance.
-- Lightning scanner-block alternative: 100,000 sats for the same 100 calls.
+  for a 365-day Universal Prepaid Pass ($500.00 balance) on paid MCP tools, the
+  7 paid REST guard routes and POST /api/scanner.
+- $5 or $50 USDC prepaid pass: POST /api/v1/sessions/x402/mint with
+  {"tier":"starter_5"} or {"tier":"whale_50"} (x402 V2 on Base).
+- Send a pass as Authorization: Bearer <pass> or X-BS-Pass: <pass>.
+- Lightning scanner-block alternative: 100,000 sats for 100 scanner calls, valid 30 days.
 - Start card or scanner-block checkout at
   https://bitcoinstratigraphy.com/developers/#dev-prepaid with the payer's approval.
-- Credits apply only to POST /api/scanner, not unrelated MCP tools. Issuance
-  requires verified payment and configured treasury funding. Never submit card
+- Lightning scanner credits apply only to POST /api/scanner. Never submit card
   details via MCP, and never spend beyond the caller's authorized wallet budget.
 
 ## Explicit 20-tool catalog

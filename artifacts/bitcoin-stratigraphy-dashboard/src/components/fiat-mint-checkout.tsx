@@ -17,6 +17,12 @@ type Status =
   | "failed";
 
 /** The only persistent browser state is a server-set HttpOnly ownership cookie. */
+const credential = (grant: ScannerCreditGrant | PassGrant) =>
+  "pass" in grant ? grant.pass : grant.macaroon;
+
+/** Card purchases now reveal a pass; earlier purchases reveal scanner credits. */
+type PassGrant = { pass: string; balance_micro_usd: number; expires_at: string };
+
 export default function FiatMintCheckout({
   lightningPending = false,
   onPendingChange,
@@ -34,7 +40,7 @@ export default function FiatMintCheckout({
   const statusRequest = useRef<ReturnType<typeof getFiatMintStatus> | null>(
     null,
   );
-  const [grant, setGrant] = useState<ScannerCreditGrant | null>(null);
+  const [grant, setGrant] = useState<ScannerCreditGrant | PassGrant | null>(null);
   const [copied, setCopied] = useState(false);
   const alive = useRef(true);
   useEffect(() => {
@@ -231,16 +237,25 @@ export default function FiatMintCheckout({
             className="fn-textarea"
             readOnly
             rows={4}
-            value={grant.macaroon}
+            value={credential(grant)}
             autoComplete="off"
             spellCheck={false}
             onFocus={(e) => e.currentTarget.select()}
           />
-          <p className="fn-hint">
-            100 calls · POST /api/scanner · expires{" "}
-            {new Date(grant.valid_until * 1000).toLocaleString()}. Use{" "}
-            <code>Authorization: Macaroon &lt;token&gt;</code>.
-          </p>
+          {"pass" in grant ? (
+            <p className="fn-hint">
+              ${(grant.balance_micro_usd / 1_000_000).toFixed(2)} balance ·
+              expires {new Date(grant.expires_at).toLocaleString()}. Use{" "}
+              <code>Authorization: Bearer &lt;pass&gt;</code> or{" "}
+              <code>X-BS-Pass: &lt;pass&gt;</code>.
+            </p>
+          ) : (
+            <p className="fn-hint">
+              100 calls · POST /api/scanner · expires{" "}
+              {new Date(grant.valid_until * 1000).toLocaleString()}. Use{" "}
+              <code>Authorization: Macaroon &lt;token&gt;</code>.
+            </p>
+          )}
           <button
             type="button"
             className="fn-btn"
@@ -249,7 +264,7 @@ export default function FiatMintCheckout({
                 setError("Select and copy the credential manually.");
                 return;
               }
-              void navigator.clipboard.writeText(grant.macaroon).then(
+              void navigator.clipboard.writeText(credential(grant)).then(
                 () => setCopied(true),
                 () =>
                   setError(
@@ -258,7 +273,7 @@ export default function FiatMintCheckout({
               );
             }}
           >
-            {copied ? "Copied" : "Copy Macaroon"}
+            {copied ? "Copied" : "Copy credential"}
           </button>
           <button
             type="button"

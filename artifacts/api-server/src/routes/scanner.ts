@@ -76,7 +76,7 @@ export function registerScannerRoute(app: Express, options: ScannerRouteOptions 
   };
   const passOrGate: RequestHandler = (req, res, next) => {
     if (!presentedPass(req) || /^(?:L402|Macaroon)\s/i.test(req.get("Authorization") ?? ""))
-      return gate(req, res, next);
+      { gate(req, res, next); return; }
     void chargeUniversalPass(req, res, SCANNER_PASS_MICRO_USD, { secret: options.sessionSecret })
       .then((charged) => { if (charged) next(); })
       .catch(next);

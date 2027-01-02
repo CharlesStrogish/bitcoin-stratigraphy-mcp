@@ -1605,7 +1605,7 @@ paths:
   /fiat-mint:
     post:
       operationId: createFiatMintCheckout
-      summary: Create a Stripe-hosted Checkout for 100 scanner credits
+      summary: Create a Stripe-hosted Checkout for a $500 Universal Prepaid Pass
       description: Requires server-configured Stripe credentials and a fixed USD 500 price in the same live or test mode. Owner recovery uses an HttpOnly cookie, never credentials in URLs. Lightning funding remains separately opt-in and budget-capped. On a five-second checkout deadline or upstream Stripe timeout/5xx, offers a USD 450 spot-quoted native scanner product via HTTP 402 without sending any payment or changing fulfillment. Oracle failure returns 503, never a static fallback. Recover uncertain card purchases before paying again; redeem the native challenge at POST /api/mint-macaroon.
       requestBody:
         required: true
@@ -1670,14 +1670,22 @@ paths:
   /fiat-mint/claim:
     post:
       operationId: claimFiatMintMacaroon
-      summary: Reveal the funded scanner macaroon once to the checkout owner
+      summary: Reveal the purchased credential once to the checkout owner
       responses:
         "200":
-          description: Merchant-verified Lightning funding and 100 scanner credits
+          description: Card purchases return pass, balance_micro_usd, expires_at and usage; earlier funded purchases return scanner credits
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ScannerCreditGrant"
+                anyOf:
+                  - $ref: "#/components/schemas/ScannerCreditGrant"
+                  - type: object
+                    required: [pass, balance_micro_usd, expires_at, usage]
+                    properties:
+                      pass: { type: string }
+                      balance_micro_usd: { type: integer }
+                      expires_at: { type: string }
+                      usage: { type: string }
         "409": { description: Not ready or already disclosed }
         "503": { description: Funding evidence or purchase storage unavailable }
   /stripe/webhook:

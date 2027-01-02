@@ -165,9 +165,9 @@ npx bitcoin-stratigraphy-mcp-server --help`}</Code>
           <p className="fn-step">05</p>
           <h2 id="dev-prepaid" className="fn-h2">Prepaid API Access (B2B)</h2>
           <dl className="fn-facts fn-prepaid-scope" data-testid="text-prepaid-scope">
-            <div><dt>Grants</dt><dd>100 calls to <code>POST /api/scanner</code> ($500 card or $450 BTC spot quote), or 1,000 calls in the Bitcoin-only Heavy Swarm Pack ($4,000 BTC spot quote)</dd></div>
-            <div><dt>Validity</dt><dd>100-call credits expire 30 days after issuance; Heavy Swarm Pack credits expire after 90 days.</dd></div>
-            <div><dt>Not included</dt><dd>Does not fund unrelated MCP tools; those settle per call over L402.</dd></div>
+            <div><dt>Card</dt><dd>$500 buys a $500.00 Universal Prepaid Pass, valid 365 days on paid MCP tools, the 7 paid REST guard routes and <code>POST /api/scanner</code>.</dd></div>
+            <div><dt>Lightning</dt><dd>100 calls to <code>POST /api/scanner</code> ($450 BTC spot quote, 30 days), or 1,000 calls in the Bitcoin-only Heavy Swarm Pack ($4,000 BTC spot quote, 90 days).</dd></div>
+            <div><dt>Not included</dt><dd>Lightning scanner credits do not fund MCP tools; those settle per call over L402.</dd></div>
           </dl>
           {prepaidAccess ?? (
             <div className="fn-prepaid" data-testid="panel-prepaid-static">

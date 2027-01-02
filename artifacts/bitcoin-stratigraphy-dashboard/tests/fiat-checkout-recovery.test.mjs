@@ -143,7 +143,7 @@ function mount() {
       elements(tree).find(
         (node) =>
           node.type === "button" &&
-          node.props.children === "Reveal funded Macaroon once",
+          node.props.children === "Reveal pass once",
       ),
     status: (handler) => {
       nextStatus = handler;
@@ -209,7 +209,7 @@ test("manual recovery exposes network failures and permits another check", async
   view.status(async () => ({ status: "ready" }));
   view.button().props.onClick();
   await view.settle();
-  assert.match(view.html(), /Funding verified/);
+  assert.match(view.html(), /Your pass is ready/);
   assert.doesNotMatch(view.html(), /purchase recovery is unavailable/);
   assert.equal(
     view.calls.claim,
@@ -227,8 +227,8 @@ test("manual recovery exposes network failures and permits another check", async
 
 for (const [status, expected] of [
   ["none", /No original purchase was found in this browser/],
-  ["paid", /Card payment confirmed. Treasury funding is pending/],
-  ["paying", /Card payment confirmed. Treasury funding is pending/],
+  ["paid", /Card payment confirmed. Your pass is being issued/],
+  ["paying", /Card payment confirmed. Your pass is being issued/],
   ["failed", /Treasury funding failed. Contact the operator/],
   ["delivered", /credential has already been revealed/],
 ]) {
@@ -277,7 +277,7 @@ test("manual checks reuse an in-flight background status request", async () => {
   assert.equal(view.calls.status.length, 2);
   resolve({ status: "ready" });
   await view.settle();
-  assert.match(view.html(), /Funding verified/);
+  assert.match(view.html(), /Your pass is ready/);
   assert.equal(view.button().props.disabled, false);
   view.unmount();
 });

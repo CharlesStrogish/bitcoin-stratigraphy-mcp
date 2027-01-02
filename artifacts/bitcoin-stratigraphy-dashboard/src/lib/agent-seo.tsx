@@ -49,15 +49,16 @@ export const AGENT_STRUCTURED_DATA = {
       "@id": `${origin}/#enterprise-api-block`,
       name: block.name,
       image: `${origin}/og-image.png?v=20261218`,
-      description: `${block.scanner_calls} prepaid heuristic scanner calls, valid ${block.validity_days} days from issuance. ${block.scope} ${block.fulfillment}`,
-      category: "Digital service — prepaid scanner API access",
+      description: `$${block.balance_usd} prepaid balance, valid ${block.validity_days} days from issuance. ${block.scope} ${block.fulfillment}`,
+      category: "Digital service — prepaid API access",
       brand: { "@type": "Brand", name: "Bitcoin Stratigraphy" },
       url: block.checkout_url,
       additionalProperty: [
         {
           "@type": "PropertyValue",
-          name: "Scanner calls",
-          value: block.scanner_calls,
+          name: "Prepaid balance",
+          value: block.balance_usd,
+          unitText: "USD",
         },
         {
           "@type": "PropertyValue",
@@ -68,7 +69,7 @@ export const AGENT_STRUCTURED_DATA = {
         {
           "@type": "PropertyValue",
           name: "API scope",
-          value: "POST /api/scanner",
+          value: "Paid MCP tools, paid REST guard routes and POST /api/scanner",
         },
       ],
       offers: [
@@ -127,7 +128,7 @@ export function AgentDiscoveryContent() {
       <p>
         {block.name}: $500 USD by credit card via Stripe-hosted Checkout, or{" "}
         {block.lightning_alternative_sats.toLocaleString("en-US")} sats via
-        Lightning. {block.scanner_calls} prepaid heuristic scanner calls,{" "}
+        Lightning. The card purchase is a ${block.balance_usd} balance valid{" "}
         {block.validity_days} days from issuance. {block.scope}
       </p>
       <p>{block.fulfillment}</p>

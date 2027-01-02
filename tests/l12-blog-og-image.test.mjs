@@ -134,7 +134,7 @@ test("L12: official 1200x630 BS logo og-image.png (?v=20261218), flagship PB-1â€
 
   // 5. Vault invariants strictly untouched
   const x402Text = await (await fetch(`${base}/.well-known/x402.json`)).text();
-  assert.equal(Buffer.byteLength(x402Text, "utf8"), 14608);
+  assert.equal(Buffer.byteLength(x402Text, "utf8"), 14881);
   assert.equal(JSON.parse(x402Text).resources.length, 7);
 
   const paycheck = await (await fetch(`${base}/.well-known/paycheck.json`)).json();

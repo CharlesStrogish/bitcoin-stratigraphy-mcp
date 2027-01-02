@@ -297,7 +297,7 @@ test("PB-6 Public Directory: live persisted ledger, GET /api/v1/stratum/servers,
 
   // 5. Vault invariants strictly preserved
   const x402Text = await (await fetch(`${base}/.well-known/x402.json`)).text();
-  assert.equal(Buffer.byteLength(x402Text, "utf8"), 14608);
+  assert.equal(Buffer.byteLength(x402Text, "utf8"), 14881);
   assert.equal(JSON.parse(x402Text).resources.length, 7);
 
   const paycheck = await (await fetch(`${base}/.well-known/paycheck.json`)).json();

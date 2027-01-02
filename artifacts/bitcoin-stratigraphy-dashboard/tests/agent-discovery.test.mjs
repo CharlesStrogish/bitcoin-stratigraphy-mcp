@@ -73,9 +73,9 @@ test("SoftwareApplication and Product JSON-LD separate MCP access from scanner c
   assert.match(product.offers[0].acceptedPaymentMethod, /Credit card.*Stripe/);
   assert.equal(product.offers.length, 1);
   for (const offer of product.offers) assert.equal(offer.priceCurrency, "USD");
-  assert.match(product.description, /100 prepaid heuristic scanner calls/);
-  assert.match(product.description, /30 days/);
-  assert.match(product.description, /do not authorize unrelated MCP tools/);
+  assert.match(product.description, /\$500\.00 prepaid balance/);
+  assert.match(product.description, /365 days/);
+  assert.match(product.description, /7 paid REST guard routes/);
 });
 
 test("Product declares a real image and digital service without invented reviews or shipping", async () => {
@@ -105,7 +105,7 @@ test("all tools and prices are plain initial HTML, accessible without changing l
   assert.match(html, /250 sats\/call/);
   assert.match(html, /\$500 USD/);
   assert.match(html, /100,000 sats/);
-  assert.match(html, /100 prepaid heuristic scanner calls, 30 days/);
+  assert.match(html, /\$500\.00 balance valid\s+(<!-- -->)?\s*365/);
   assert.match(html, /aria-label="Agent API catalog and payment options"/);
   assert.match(html, /position:absolute/);
   assert.doesNotMatch(html, /display:none|aria-hidden|<script|<iframe/);
@@ -131,7 +131,7 @@ test("both llms documents enumerate the catalog and preserve funding guardrails"
       assert.ok(guide.includes(`\`${name}\``), `${relative}: ${name}`);
     assert.match(guide, /250 sats\/call/);
     assert.match(guide, /\$500 Enterprise API Block/);
-    assert.match(guide, /100 prepaid heuristic scanner calls/);
+    assert.match(guide, /100 (prepaid heuristic )?scanner calls/);
     assert.match(guide, /30 days/);
     assert.match(guide, /https:\/\/bitcoinstratigraphy\.com\/api/);
   }

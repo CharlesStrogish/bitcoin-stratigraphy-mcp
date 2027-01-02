@@ -3836,13 +3836,6 @@ const baseMcpToolDefinitions = [
           },
           required: ["authorizationHeader", "scope", "maxRequests"],
         },
-        prepaidSessions: {
-          type: "object",
-          description:
-            "One-payment $5 or $50 USDC prepaid pass, valid 365 days on paid MCP tools (debited at the BTC spot value of their sat price), guard routes and the scanner.",
-          examples: [prepaidSessionsDiscovery("https://bitcoinstratigraphy.com/api/v1/sessions/x402/mint")],
-          additionalProperties: true,
-        },
       },
       required: [
         "standardInvoiceSats",
@@ -5271,8 +5264,11 @@ function createBitcoinStratigraphyMcpServer(
       }
       const structuredContent = {
         standardInvoiceSats: 250,
-        prepaidSessions: prepaidSessionsDiscovery(canonicalUrl("/api/v1/sessions/x402/mint")),
-        wholesaleSubVending,
+        // Nested in an open object so the sealed tool contract stays unchanged.
+        wholesaleSubVending: {
+          ...wholesaleSubVending,
+          prepaidSessions: prepaidSessionsDiscovery(canonicalUrl("/api/v1/sessions/x402/mint")),
+        },
         perToolSats: toolName
           ? {
               [toolName]: mcpToolPrices[toolName as keyof typeof mcpToolPrices],

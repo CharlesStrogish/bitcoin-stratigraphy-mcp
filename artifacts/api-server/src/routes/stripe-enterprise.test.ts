@@ -1,14 +1,13 @@
 // Copyright (c) 2026 Charles R. Strogish. All Rights Reserved.
 // Dual-licensed under AGPLv3 and Commercial terms.
 import assert from "node:assert/strict";
-import { createHash, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { once } from "node:events";
 import type { AddressInfo } from "node:net";
 import { test } from "node:test";
 import express from "express";
 import pg from "pg";
 import Stripe from "stripe";
-import { bech32 } from "@scure/base";
 import { pinVerifiedSslMode } from "@workspace/db/connection-string";
 import { registerFiatWebhook } from "./fiat-mint";
 import { verifyEnterpriseWebhook } from "../services/enterpriseWebhook";
@@ -23,9 +22,7 @@ import {
   ENTERPRISE_PAYMENT_LINK,
 } from "../services/enterpriseFulfillment";
 import { FiatMint } from "../services/fiatMint";
-import { inspectSubscriptionMacaroon } from "../lib/subscription-pass";
-import type { SettlementProvider } from "../services/settlement/types";
-import type { NwcPayout } from "../lib/nwc-payout";
+import { createPostgresUniversalPassStore, verifyPassToken } from "../lib/universal-pass";
 
 const signingSecret = "whsec_synthetic_local_webhook_tests_only";
 const issuerSecret = "synthetic-local-macaroon-signing-secret";
@@ -109,10 +106,13 @@ test("Brevo official SDK sends the exact requested sender, subject, body and rep
   assert.deepEqual(captured!.replyTo, { email: ENTERPRISE_SENDER });
   assert.deepEqual(captured!.to, [{ email: "buyer@example.test" }]);
   assert.equal(captured!.subject, ENTERPRISE_SUBJECT);
-  assert.equal(
-    captured!.textContent,
-    "Hello,\n\nYour $500 payment for the Bitcoin Stratigraphy Enterprise API Block has cleared. Your autonomous swarms are now cleared to route through our Zero-Knowledge architecture for drop-in EU AI Act compliance.\n\nYour L402 Macaroon / API Key: unique-test-macaroon\n\nPlease inject this credential into your environment variables as BITCOIN_STRATIGRAPHY_API_KEY. The Flight Recorder dashboard and your L402 Interceptor will automatically detect the key and resume swarm operations.\n\nIf you have any technical issues scaling this deployment, reply directly to this email.\n\nBest,\nCharles Strogish\nArchitect, BitcoinStratigraphy.com",
-  );
+  assert.equal(captured!.textContent, enterpriseEmailBody("unique-test-macaroon"));
+  const text = String(captured!.textContent);
+  for (const required of [
+    "unique-test-macaroon", "365-day Universal Prepaid Pass", "$500.00", "Authorization: Bearer <pass>",
+    "X-BS-Pass: <pass>", "/api/scanner", "$0.005 to $0.018", "AS-IS",
+  ]) assert.ok(text.includes(required), required);
+  assert.doesNotMatch(text, /drop-in|EU AI Act|100 scanner calls/i);
 });
 
 test("connected Brevo uses the authenticated proxy without raw API keys or duplicate /v3", async () => {
@@ -227,13 +227,11 @@ async function fixture() {
     recipient text NOT NULL,event_id text NOT NULL,state text NOT NULL DEFAULT 'pending',
     message_id text,send_started_at timestamptz,delivered_at timestamptz,
     created_at timestamptz NOT NULL DEFAULT now())`);
-  const state = {
-    pays: 0,
-    invoices: 0,
-    updates: 0,
-    settled: true,
-    emailFailure: false,
-  };
+  const passes = createPostgresUniversalPassStore(async () => pool);
+  await passes.get("0".repeat(32));
+  const state = { updates: 0, allowIssue: true, emailFailure: false };
+  const passCount = async () =>
+    Number((await pool.query("SELECT count(*) FROM universal_prepaid_passes")).rows[0].count);
   const emails: Array<{ recipient: string; key: string }> = [];
   const session = {
     id: `cs_test_${randomBytes(8).toString("hex")}`,
@@ -275,60 +273,14 @@ async function fixture() {
     },
     paymentLinks: { retrieve: async () => link },
   } as unknown as Stripe;
-  let preimage = "";
-  const merchant: SettlementProvider = {
-    name: "coinos",
-    isConfigured: () => true,
-    createInvoice: async () => {
-      state.invoices++;
-      preimage = randomBytes(32).toString("hex");
-      const hash = createHash("sha256")
-        .update(Buffer.from(preimage, "hex"))
-        .digest("hex");
-      let timestamp = Math.floor(Date.now() / 1000);
-      const words = Array<number>(7).fill(0);
-      for (let i = 6; i >= 0; i--) {
-        words[i] = timestamp % 32;
-        timestamp = Math.floor(timestamp / 32);
-      }
-      return {
-        invoice: bech32.encode(
-          "lnbc1m",
-          [
-            ...words,
-            1,
-            1,
-            20,
-            ...bech32.toWords(Buffer.from(hash, "hex")),
-            ...Array<number>(104).fill(0),
-          ],
-          4096,
-        ),
-        paymentHash: hash,
-        provider: "coinos",
-      };
-    },
-    verifyPayment: async () => ({ settledAt: 1, provider: "coinos" }),
-  };
-  const payer: NwcPayout = {
-    configured: () => true,
-    pay: async () => {
-      state.pays++;
-      return { status: "settled", preimage };
-    },
-    lookup: async () =>
-      state.settled ? { status: "settled", preimage } : { status: "pending" },
-  };
   const mint = new FiatMint({
     pool,
-    merchant,
-    payer,
     stripe: async () => ({ stripe, livemode: false }),
     priceId: () => price.id,
     origin: () => "https://example.test",
     secret: () => issuerSecret,
-    allowTreasury: () => true,
-    budgetSats: () => 200_000,
+    allowIssue: () => state.allowIssue,
+    passes,
   });
   const fulfillment = new EnterpriseFulfillment({
     pool,
@@ -369,6 +321,8 @@ async function fixture() {
     price,
     link,
     emails,
+    passes,
+    passCount,
     fulfillment,
     invoke: () =>
       fulfillment.fulfill(session.id, "evt_test_existing", {
@@ -382,7 +336,7 @@ async function fixture() {
   };
 }
 
-test("signed HTTP checkout triggers PostgreSQL + unchanged mint + mock Brevo exactly once", async () => {
+test("signed HTTP checkout triggers PostgreSQL + Universal Pass issuance + mock Brevo exactly once", async () => {
   const f = await fixture();
   const app = express();
   registerFiatWebhook(
@@ -417,12 +371,12 @@ test("signed HTTP checkout triggers PostgreSQL + unchanged mint + mock Brevo exa
       assert.equal(response.status, 200);
       assert.deepEqual(await response.json(), { received: true });
     }
-    assert.equal(f.state.pays, 1);
-    assert.equal(f.state.invoices, 1);
+    assert.equal(await f.passCount(), 1);
     assert.equal(f.emails.length, 1);
-    const grant = inspectSubscriptionMacaroon(f.emails[0]!.key, issuerSecret)!;
-    assert.equal(grant.scannerCredits, 100);
-    assert.deepEqual(grant.allowedPaths, ["/api/scanner"]);
+    const passId = verifyPassToken(f.emails[0]!.key, issuerSecret)!;
+    const grant = (await f.passes.get(passId))!;
+    assert.equal(grant.remainingMicroUsd, 500_000_000);
+    assert.equal(grant.tier, "enterprise_500");
     assert.equal(f.emails[0]!.recipient, "buyer@example.test");
     const delivery = (
       await f.pool.query("SELECT * FROM stripe_enterprise_deliveries")
@@ -458,23 +412,22 @@ test("unpaid, wrong amount/currency/mode/price/product never fund or email", asy
     f.link.url = ENTERPRISE_PAYMENT_LINK;
     f.price.unit_amount = 100;
     await f.invoke();
-    assert.equal(f.state.pays, 0);
+    assert.equal(await f.passCount(), 0);
     assert.equal(f.emails.length, 0);
   } finally {
     await f.cleanup();
   }
 });
 
-test("pending funding retries reconcile without another payment or premature email", async () => {
+test("a withheld issuance retries without a duplicate pass or premature email", async () => {
   const f = await fixture();
   try {
-    f.state.settled = false;
+    f.state.allowIssue = false;
     await assert.rejects(f.invoke(), /not ready/);
     assert.equal(f.emails.length, 0);
-    f.state.settled = true;
+    f.state.allowIssue = true;
     await f.invoke();
-    assert.equal(f.state.pays, 1);
-    assert.equal(f.state.invoices, 1);
+    assert.equal(await f.passCount(), 1);
     assert.equal(f.emails.length, 1);
   } finally {
     await f.cleanup();
@@ -488,18 +441,18 @@ test("ambiguous email outcomes persist sending state and never resend or remint"
     await assert.rejects(f.invoke(), /ambiguous/);
     await assert.rejects(f.invoke(), /reconciliation/);
     assert.equal(f.emails.length, 1);
-    assert.equal(f.state.pays, 1);
+    assert.equal(await f.passCount(), 1);
   } finally {
     await f.cleanup();
   }
 });
 
-test("parallel Stripe deliveries share durable locking and one funded credential", async () => {
+test("parallel Stripe deliveries share durable locking and one pass", async () => {
   const f = await fixture();
   try {
     await Promise.allSettled([f.invoke(), f.invoke()]);
     await f.invoke();
-    assert.equal(f.state.pays, 1);
+    assert.equal(await f.passCount(), 1);
     assert.equal(f.emails.length, 1);
   } finally {
     await f.cleanup();

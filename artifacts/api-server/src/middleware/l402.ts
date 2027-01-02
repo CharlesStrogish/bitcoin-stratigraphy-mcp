@@ -207,6 +207,8 @@ export function createL402Middleware(
       ])).digest("hex");
       if (!await options.invoicePow.admit(req, res, binding, secret)) return;
     }
+    // Runs before the shorter per-minute window so the 429 carries this policy.
+    if (options.admitInvoice && !options.admitInvoice(req, res)) return;
     const caller = clientKey(req);
     const currentTime = now();
     if (
@@ -270,7 +272,6 @@ export function createL402Middleware(
       const amountSats = amountMsats / 1000;
       if (!Number.isSafeInteger(amountMsats))
         throw new RangeError("Batch price exceeds safe range");
-      if (options.admitInvoice && !options.admitInvoice(req, res)) return;
       const invoice = await options.settlementRouter.createInvoice({
         amountMsats,
         description:

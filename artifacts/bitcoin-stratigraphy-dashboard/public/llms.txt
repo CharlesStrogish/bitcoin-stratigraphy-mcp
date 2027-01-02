@@ -57,7 +57,7 @@ All 7 routes settle in Base Mainnet USDC (`eip155:8453`, x402 V2/V1), with `Idem
 
 - MCP Streamable HTTP endpoint: `https://bitcoinstratigraphy.com/mcp` (20-tool capacity: 18 active live + 2 host-enabled clearing; `stratigraphy.list` and `proof.list` free; standard paid core tools `250 sats/call` via Lightning L402; `proof.attest_pqc` `750 sats` L402; free quotes via `GET`/`POST https://bitcoinstratigraphy.com/api/v1/cost`).
 - Core 20-tool catalog: `stratigraphy.list`, `stratigraphy.get`, `stratigraphy.get_digest`, `stratigraphy.get_diff`, `stratigraphy.get_range`, `proof.list`, `proof.attenuate`, `proof.verify`, `proof.get_by_hash`, `proof.submit`, `proof.notarize`, `proof.ground`, `proof.attest_pqc`, `mesh.get_status`, `mesh.broadcast`, `payment.get_info`, `payment.get_escrow`, `workflow.audit_trajectory`, `clearing.create_contract`, `clearing.settle_contract`.
-- $500 Enterprise API Block (100 prepaid heuristic scanner calls, 30 days via Stripe Checkout or $450 BTC spot quote via Lightning) and self-serve AGPLv3 Section 13 Commercial Copyright Waivers (from `$2,500/30 days` in BTC via `POST /api/v1/waivers/quote` and `POST /api/v1/waivers/claim`, provided STRICTLY AS-IS, WITH ALL FAULTS).
+- $500 Enterprise API Block (Stripe Checkout: $500.00 Universal Prepaid Pass, 365 days, for paid MCP tools, paid REST guard routes and /api/scanner; Lightning alternative: 100 scanner calls, 30 days, at a $450 BTC spot quote), $5 or $50 USDC prepaid passes via `POST /api/v1/sessions/x402/mint`, and self-serve AGPLv3 Section 13 Commercial Copyright Waivers (from `$2,500/30 days` in BTC via `POST /api/v1/waivers/quote` and `POST /api/v1/waivers/claim`, provided STRICTLY AS-IS, WITH ALL FAULTS).
 
 ## Optional / Protocol Reference
 

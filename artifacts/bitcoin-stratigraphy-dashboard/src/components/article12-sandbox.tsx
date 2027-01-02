@@ -237,6 +237,14 @@ export function Article12Sandbox() {
         <span>Deploy to Production: Secure $500 Enterprise API Block</span>
         <ArrowRight size={16} aria-hidden="true" />
       </a>
+      <p className="fn-hint">
+        Unlocks a 365-day $500 Universal Prepaid Balance for all paid MCP tools,
+        all 7 paid REST guard routes ($0.005–$0.018 per call) and /api/scanner.
+        Send it as <code>Authorization: Bearer &lt;pass&gt;</code> or{" "}
+        <code>X-BS-Pass: &lt;pass&gt;</code>. Cryptographic telemetry,
+        verification receipts and technical guardrails provided AS-IS, with zero
+        legal compliance warranty.
+      </p>
     </section>
   );
 }

@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Charles R. Strogish. All Rights Reserved.
 // Dual-licensed under AGPLv3 and Commercial terms.
 import assert from "node:assert/strict";
-import { generateKeyPairSync, randomBytes } from "node:crypto";
+import { createHash, generateKeyPairSync, randomBytes } from "node:crypto";
 import { once } from "node:events";
 import type { AddressInfo } from "node:net";
 import { after, before, test } from "node:test";
@@ -29,7 +29,12 @@ import { registerContextPoisoningGuardRoutes } from "./context-poisoning-guard";
 import { registerPreflightSealRoutes } from "./preflight-seal";
 import { registerX402SessionRoutes, SESSION_MINT_PATH } from "./x402-sessions";
 import { registerScannerRoute } from "./scanner";
-import { indexedContractTestFixture, registerMcpRoute } from "./mcp";
+import { indexedContractTestFixture, mcpToolDefinitions, registerMcpRoute } from "./mcp";
+import { createEnterpriseEconomicsMiddleware } from "../middleware/enterprise-economics";
+import { EnterpriseEconomics } from "../lib/enterprise-economics";
+import { createMemoryEnterpriseEconomicsStore } from "../lib/enterprise-economics-store";
+import { registerSwarmProtocolRoutes, SwarmProtocol } from "../lib/swarm-protocol";
+import { wholesaleSubVending } from "../lib/wholesale-sub-vending";
 import { registerPassStatusRoute, PASS_STATUS_PATH } from "./pass-status";
 import { registerCoordinagentRoute, COORDINAGENT_PATH } from "./coordinagent";
 // @ts-expect-error The viewer server is plain JavaScript.
@@ -161,6 +166,67 @@ test("payment.get_info advertises the prepaid mint without changing its contract
   assert.equal(response.status, 200, text);
   assert.match(text, /api\/v1\/sessions\/x402\/mint/);
   assert.match(text, /starter_5/);
+});
+
+test("payment.get_info keeps the prepaid mint through the production swarm-protocol wrapper", async () => {
+  // Same middleware, wrapper and MCP route, in the order app.ts installs them.
+  const key = generateKeyPairSync("ed25519").privateKey;
+  const economics = new EnterpriseEconomics(createMemoryEnterpriseEconomicsStore(), async () => 10_000_000, () => key);
+  const protocol = new SwarmProtocol(economics, () => key);
+  const app = express();
+  app.use(express.json({ verify(req, _res, bytes) {
+    (req as express.Request & { rawBody: Buffer }).rawBody = Buffer.from(bytes);
+  } }));
+  app.use(createEnterpriseEconomicsMiddleware(economics, protocol));
+  registerSwarmProtocolRoutes(app, protocol);
+  app.locals.signMcpToolResponse = (_name: string, result: unknown) => result;
+  registerMcpRoute(app, {
+    sessionSecret: secret,
+    settlementRouter: router,
+    x402ResourceServer: null,
+    revocationStore: createMemoryMacaroonRevocationStore(),
+    stratigraphyBackend: indexedContractTestFixture,
+    spotOracle: { quote: async () => ({ btcUsd: 100_000, observedAt: Date.now() }) },
+  });
+  const wrapped = await serve(app);
+  const meta = { "io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {} };
+  const invoicesBefore = invoices;
+  const rpc = async (method: string, params: Record<string, unknown>, stateless: boolean) => {
+    const response = await fetch(`${wrapped}/mcp`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream",
+        ...(stateless ? { "MCP-Protocol-Version": "2026-07-28", "Mcp-Method": method,
+          ...(params.name ? { "Mcp-Name": String(params.name) } : {}) } : {}) },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params: stateless ? { ...params, _meta: meta } : params }),
+    });
+    const text = await response.text();
+    assert.equal(response.status, 200, text);
+    assert.equal(response.headers.get("www-authenticate"), null);
+    assert.equal(response.headers.get("payment-required"), null);
+    const json = JSON.parse(text.startsWith("{") ? text : /^data: (.*)$/m.exec(text)![1]!);
+    assert.equal(json.error, undefined, text);
+    return json.result;
+  };
+  for (const stateless of [true, false]) {
+    const result = await rpc("tools/call", { name: "payment.get_info", arguments: {} }, stateless);
+    const content = result.structuredContent;
+    // Added only by the wrapper, so this proves the response went through it.
+    assert.ok(content.upstreamVerificationAllocations);
+    const { prepaidSessions, ...original } = content.wholesaleSubVending;
+    assert.deepEqual(original, wholesaleSubVending);
+    assert.deepEqual(Object.keys(original), ["supported", "batchHeader", "batchSize", "purchase",
+      "attenuationTool", "childCaveats", "redemption", "accounting"]);
+    assert.ok(prepaidSessions, "prepaidSessions was dropped");
+    assert.equal(prepaidSessions.method, "POST");
+    assert.ok(prepaidSessions.mint.endsWith(SESSION_MINT_PATH));
+    assert.deepEqual(prepaidSessions.tiers, { starter_5: "$5.00", whale_50: "$50.00" });
+    assert.deepEqual(JSON.parse(result.content[0].text), content);
+  }
+  assert.equal(invoices, invoicesBefore);
+  const sealed = mcpToolDefinitions.find((tool) => tool.name === "payment.get_info");
+  assert.equal(createHash("sha256").update(JSON.stringify(sealed)).digest("hex"), "5cccba0a3a5059e3c7675bbba4fa7993c75d095b5ca0c124b5514fbab6c91622");
+  const listed = await rpc("tools/list", {}, true);
+  assert.ok(listed.tools.some((tool: { name: string }) => tool.name === "payment.get_info"));
 });
 
 test("coordinagent.txt is served as the exact ownership line, for GET and HEAD", async () => {

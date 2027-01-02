@@ -156,7 +156,8 @@ export class SwarmProtocol {
     }
     if (name !== "payment.get_info" || !body) return result;
     const target = optionalProtocolKey(req.body?.params?._meta?.targetPubkey, req.get("X-Target-Pubkey")) ?? caller;
-    const content = {...body, wholesaleSubVending,
+    // Merge: the tool handler may already have added fields (prepaidSessions) to this block.
+    const content = {...body, wholesaleSubVending: {...(body.wholesaleSubVending as object | undefined), ...wholesaleSubVending},
       upstreamVerificationAllocations: await this.service.store.transaction("verification-summary", tx => tx.upstreamMetrics()),
       ...(target ? {agentSolvencyAttestation: await this.solvency(target)} : {})};
     return {...result, structuredContent: content, content: [{type: "text", text: JSON.stringify(content)}]};

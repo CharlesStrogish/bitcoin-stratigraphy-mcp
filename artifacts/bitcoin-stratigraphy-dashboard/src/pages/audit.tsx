@@ -1,7 +1,7 @@
 import { type FormEvent, useEffect, useId, useState } from "react";
 import { useAuditScanner } from "../lib/use-audit-scanner";
 import InvoiceQr from "../components/invoice-qr";
-import { AuditIntro } from "./audit-content";
+import { AuditIntro, AuditVerification } from "./audit-content";
 
 function join(base: string, path: string) {
   return `${base.replace(/\/+$/, "")}/${path.replace(/^\/+/, "")}`;
@@ -237,6 +237,8 @@ export default function AuditPage({ base = import.meta.env.BASE_URL }: { base?: 
             <p>Legal certification, a conformity assessment or a cryptographic proof. Review results with counsel.</p>
           </div>
         </section>
+
+        <AuditVerification />
 
         <aside className="fn-switch fn-rise">
           <span>Building an agent integration?</span>

@@ -84,6 +84,8 @@ import { createPostgresNip98RevocationStore } from "./lib/nip98-revocation-store
 import { registerComplianceRoutes } from "./routes/compliance";
 import { registerScannerRoute, createScannerMintHandler } from "./routes/scanner";
 import { registerX402SessionRoutes } from "./routes/x402-sessions";
+import { registerPassStatusRoute } from "./routes/pass-status";
+import { registerCoordinagentRoute } from "./routes/coordinagent";
 import { registerAgplWaiverRoutes } from "./routes/agpl-waivers";
 import { McpUrlElicitation } from "./lib/mcp-url-elicitation";
 import { registerMcpUrlElicitationRoutes } from "./routes/mcp-url-elicitation";
@@ -183,6 +185,8 @@ registerPreflightSealRoutes(app, toolIntegrityKey);
 registerMandateWitnessRoutes(app, toolIntegrityKey);
 registerMcpDriftStratumRoutes(app, toolIntegrityKey);
 registerX402SessionRoutes(app, toolIntegrityKey);
+registerPassStatusRoute(app);
+registerCoordinagentRoute(app);
 registerAwsBillingX402Routes(app, toolIntegrityKey);
 registerCircleBatchedSettlementRoutes(app, toolIntegrityKey);
 registerYieldCovenantRoute(app, toolIntegrityKey);

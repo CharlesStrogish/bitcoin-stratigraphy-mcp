@@ -1,5 +1,8 @@
 // Copyright (c) 2026 Charles R. Strogish. AGPL-3.0-only.
 export const VERIFICATION_URL = "https://bitcoinstratigraphy.com/api/mint-macaroon";
+export const PASS_STATUS_URL = "https://bitcoinstratigraphy.com/api/v1/pass/status";
+/** A Universal Prepaid Pass, bare or written as either header it travels in. */
+const PASS = /^(?:(?:Authorization:\s*)?Bearer\s+|X-BS-Pass:\s*)?(bsup_[0-9a-f]{32}\.[A-Za-z0-9_-]{43})$/i;
 
 /** No keys, credentials, upstream bodies or wallet data ever leave this boundary. */
 export function createConnectionService({ key = () => process.env.BITCOIN_STRATIGRAPHY_API_KEY, fetcher = fetch, now = Date.now } = {}) {
@@ -23,15 +26,16 @@ export function createConnectionService({ key = () => process.env.BITCOIN_STRATI
       }
       return checked;
     }
-    return snapshot("unverified", "Credential configured. Verify your funded Enterprise API Block to connect.");
+    return snapshot("unverified", "Credential configured. Verify your Universal Prepaid Pass or scanner key to connect.");
   }
   async function verify() {
     const credential = key()?.trim();
     if (!credential) return status();
     if (inflight) return inflight;
     if (checked && checkedKey === credential && now() - lastAttempt < 10_000) return status();
-    if (!/^(?:Macaroon )?[A-Za-z0-9_-]{1,8192}$/.test(credential)) {
-      return snapshot("invalid", "Expected a prepaid scanner macaroon, optionally prefixed with Macaroon.");
+    const pass = PASS.exec(credential)?.[1];
+    if (!pass && !/^(?:Macaroon )?[A-Za-z0-9_-]{1,8192}$/.test(credential)) {
+      return snapshot("invalid", "Expected a Universal Prepaid Pass or a prepaid scanner macaroon.");
     }
     checkedKey = credential;
     lastAttempt = now();
@@ -39,12 +43,13 @@ export function createConnectionService({ key = () => process.env.BITCOIN_STRATI
       try {
         // The issuer's idempotent funded-credit check consumes no scan credit.
         // Never request a new invoice, call a paid tool or initiate a payment.
-        const response = await fetcher(VERIFICATION_URL, {
-          method: "POST",
+        const response = await fetcher(pass ? PASS_STATUS_URL : VERIFICATION_URL, {
+          method: pass ? "GET" : "POST",
           redirect: "error",
           signal: AbortSignal.timeout(8_000),
           headers: {
-            Authorization: credential.startsWith("Macaroon ") ? credential : `Macaroon ${credential}`,
+            Authorization: pass ? `Bearer ${pass}`
+              : credential.startsWith("Macaroon ") ? credential : `Macaroon ${credential}`,
             Accept: "application/json",
           },
         });
@@ -73,6 +78,15 @@ export function createConnectionService({ key = () => process.env.BITCOIN_STRATI
           await reader.cancel().catch(() => {});
         }
         const grant = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+        if (pass) {
+          const until = typeof grant.expires_at === "string" ? Date.parse(grant.expires_at) : NaN;
+          if (grant.ok !== true || !Number.isSafeInteger(grant.balance_micro_usd) ||
+              grant.balance_micro_usd <= 0 || !Number.isFinite(until) || until <= now()) {
+            return snapshot("invalid", "No usable Universal Prepaid Pass was confirmed.");
+          }
+          entitlementExpires = until;
+          return snapshot("verified", "Universal Prepaid Pass verified without a debit. Viewer telemetry remains a demonstration.");
+        }
         const expected = credential.replace(/^Macaroon /, "");
         const expiry = Number.isSafeInteger(grant.valid_until) ? grant.valid_until * 1_000 : NaN;
         if (grant.macaroon !== expected || grant.scope !== "/api/scanner" ||

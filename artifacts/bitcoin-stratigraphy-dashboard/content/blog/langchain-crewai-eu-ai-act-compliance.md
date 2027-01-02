@@ -51,9 +51,9 @@ Autonomous agents cannot hold corporate credit cards, and traditional corporate 
 
 Bitcoin Stratigraphy bridges this protocol gap seamlessly. 
 
-Engineering managers can purchase a **$500 Enterprise API Block** through Stripe-hosted Checkout for 100 heuristic scanner calls valid for 30 days. The native Scanner Pack is **$450 in BTC**; the Heavy Swarm Pack is **$4,000 in BTC** for 1,000 calls over 90 days. After the required payment checks, fulfillment issues a scoped scanner macaroon, not an isolated customer treasury wallet or universal MCP credential.
+Engineering managers can purchase a **$500 Enterprise API Block** through Stripe-hosted Checkout. It is the **$500 Universal Prepaid Pass**: a 365-day, $500.00 balance for individual paid MCP tool calls, all 7 paid x402 V2 REST guard routes ($0.005–$0.018 Base USDC) and `POST /api/scanner` (MCP batch and pipeline calls do not accept it). Previously issued scanner keys remain supported. The native Lightning Scanner Pack is separate: **$450 in BTC** for 100 scanner calls over 30 days, and the Heavy Swarm Pack is **$4,000 in BTC** for 1,000 calls over 90 days.
 
-The purchaser must deliver and store the credential securely; the service does not inject secrets into an unrelated agent's environment. Scanner credits do not grant an AGPLv3 waiver. Native Lightning L402 calls use separate payment challenges, with configured SDK spend limits and wallet policies controlling the covered payment paths.
+The purchaser must deliver and store the credential securely; the service does not inject secrets into an unrelated agent's environment. Neither passes nor scanner credits grant an AGPLv3 waiver. Native Lightning L402 calls use separate payment challenges, with configured SDK spend limits and wallet policies controlling the covered payment paths.
 
 ## Drop-In Integration for LangChain & CrewAI
 

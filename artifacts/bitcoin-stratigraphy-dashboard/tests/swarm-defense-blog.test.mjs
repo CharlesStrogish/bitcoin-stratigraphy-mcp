@@ -26,7 +26,7 @@ const schemaKeywords = [
 test("swarm defense article preserves the approved body with URL and heading corrections", () => {
   const body = source.split("\n---\n")[1];
   assert.equal(createHash("sha256").update(body).digest("hex"),
-    "20672855c6f388875f238ba610318f1d4902be85006477cd354bd77c477136d8");
+    "7329fadbd2b4c5010bfad29e46c3e0229cb4c58eadd33df75795343c6329e0b9");
   assert.doesNotMatch(body, /Automated Compliance SLAs|100,000-sat Lightning invoice|Tier II Commercial Enterprise Exemption/);
   assert.match(body, /STRICTLY AS-IS, WITH ALL FAULTS/);
   assert.equal(post.title, "Defending Autonomous AI Swarms Against Hijacking, MCP Tool Poisoning, and Drain Attacks");

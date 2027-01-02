@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createConnectionService, connectionMiddleware, VERIFICATION_URL } from "../server/connection.mjs";
+import { createConnectionService, connectionMiddleware, VERIFICATION_URL, PASS_STATUS_URL } from "../server/connection.mjs";
 
 const KEY = "test_only_capability";
 const NOW = 1_800_000_000_000;
@@ -78,4 +78,39 @@ test("connection middleware rejects cross-site verification and never accepts cl
   await middleware({url: "/viewer/local-api/status", method: "GET", headers: {}}, res, () => assert.fail("must handle"));
   assert.equal(JSON.parse(body).status, "missing");
   assert.equal(headers["Cache-Control"], "no-store");
+});
+
+const PASS = `bsup_${"a".repeat(32)}.${"B".repeat(43)}`;
+const passStatus = () => ({ ok: true, tier: "enterprise_500", balance_micro_usd: 500_000_000,
+  expires_at: new Date(NOW + 86_400_000).toISOString() });
+
+test("a $500 Universal Prepaid Pass connects in every accepted spelling without a debit", async () => {
+  for (const key of [PASS, `Bearer ${PASS}`, `Authorization: Bearer ${PASS}`, `X-BS-Pass: ${PASS}`]) {
+    const connection = createConnectionService({ key: () => key, now: () => NOW, fetcher: async (url, init) => {
+      assert.equal(url, PASS_STATUS_URL);
+      assert.equal(init.method, "GET");
+      assert.equal(init.redirect, "error");
+      assert.equal(init.headers.Authorization, `Bearer ${PASS}`);
+      return Response.json(passStatus());
+    } });
+    const result = await connection.verify();
+    assert.equal(result.status, "verified");
+    assert.ok(!JSON.stringify(result).includes(PASS));
+  }
+});
+
+test("refused, expired, exhausted and malformed passes fail closed", async () => {
+  const responses = [
+    () => Response.json({ ok: false, error: "universal_pass_revoked" }, { status: 401 }),
+    () => Response.json({ ...passStatus(), expires_at: new Date(NOW - 1000).toISOString() }),
+    () => Response.json({ ...passStatus(), balance_micro_usd: 0 }),
+    () => Response.json({ ...passStatus(), ok: false }),
+    () => Response.json({}),
+  ];
+  for (const respond of responses) {
+    const connection = createConnectionService({ key: () => PASS, now: () => NOW, fetcher: async () => respond() });
+    assert.equal((await connection.verify()).status, "invalid");
+  }
+  const truncated = createConnectionService({ key: () => "bsup_short.x", fetcher: () => assert.fail("never sent") });
+  assert.equal((await truncated.verify()).status, "invalid");
 });

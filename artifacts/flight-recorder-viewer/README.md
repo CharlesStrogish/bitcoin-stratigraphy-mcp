@@ -48,19 +48,23 @@ Replit supplies `BASE_PATH=/flight-recorder-viewer/` and a managed port.
 
 ## Credentials and verification
 
-`BITCOIN_STRATIGRAPHY_API_KEY` is a **server-only configuration name** for a
-funded prepaid **scanner macaroon**, optionally prefixed with `Macaroon `.
-It is not a new universal API-key authentication scheme, Stripe secret, wallet
-pairing key, or an unrestricted token for every MCP tool.
+`BITCOIN_STRATIGRAPHY_API_KEY` is a **server-only configuration name**. It takes
+either a **Universal Prepaid Pass** (`bsup_…`, also written `Bearer <pass>` or
+`X-BS-Pass: <pass>`) or a legacy funded **scanner macaroon**, optionally prefixed
+with `Macaroon `. It is never a Stripe secret or wallet pairing key.
+
+The $500 card purchase issues a 365-day, $500.00 balance for individual paid MCP
+tool calls, the 7 paid x402 V2 REST guard routes ($0.005–$0.018 Base USDC) and
+`POST /api/scanner`. MCP batch and pipeline calls do not accept it.
 
 After configuring `.env`, restart the viewer and select **Verify connection**.
-The server contacts only `https://bitcoinstratigraphy.com/api/mint-macaroon`
-with the supplied capability to confirm the issuer's existing funded scanner
-grant. It consumes no scanner credit, creates no viewer-initiated invoice,
-and never initiates payment. Verification may record the existing settlement
-at the issuer. Invalid, expired, unpaid or revoked credentials remain locked.
-A green state means that this entitlement check succeeded, not that mock
-telemetry became real or that remaining credits were independently measured.
+A pass is checked with a read-only request to
+`https://bitcoinstratigraphy.com/api/v1/pass/status`, which never debits it.
+A scanner macaroon is checked at `https://bitcoinstratigraphy.com/api/mint-macaroon`,
+consuming no credit; that check may record the existing settlement at the issuer.
+Neither check creates an invoice or initiates payment. Invalid, expired,
+exhausted or revoked credentials remain locked. A green state means this check
+succeeded, not that mock telemetry became real.
 
 The credential is never returned to the browser, embedded in a build,
 stored in localStorage, accepted from a client form or logged.

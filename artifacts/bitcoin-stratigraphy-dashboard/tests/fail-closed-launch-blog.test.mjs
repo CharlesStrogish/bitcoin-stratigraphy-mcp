@@ -66,7 +66,7 @@ function checkArticle(html) {
 test("L08 preserves supplied body bytes and exact SEO and BlogPosting JSON-LD", () => {
   const body = source.replace(/^---\n[\s\S]*?\n---\n/, "").trim();
   assert.equal(createHash("sha256").update(body).digest("hex"),
-    "b3e6e7feca011a3d7de1913209f4c7be31c1d2108c4371620ef7750ca03d8333");
+    "a4ace7ae8e52e808868a679d664b4578beaff22ce4618b03c3f22e2516b1401e");
   checkArticle(renderBlogDocument(posts, post));
   assert.equal(posts[4].slug, slug);
   assert.equal(posts.length, 12);

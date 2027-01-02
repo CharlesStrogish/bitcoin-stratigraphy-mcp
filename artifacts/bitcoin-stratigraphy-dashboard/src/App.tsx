@@ -100,7 +100,7 @@ function Header() {
                 rel="noopener noreferrer"
                 data-testid="link-payapi-market"
               >
-                PayAPI Market · 4/4 x402 Settlement-Verified
+                PayAPI Market listing · 7 paid x402 V2 routes ($0.005–$0.018 Base USDC)
               </a>
               <a
                 className="trust-listing-chip"

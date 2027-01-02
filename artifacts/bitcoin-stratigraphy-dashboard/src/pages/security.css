@@ -161,3 +161,15 @@
     transition: none;
   }
 }
+
+.sec-matrix-row {
+  min-width: 0;
+}
+.sec-matrix-row ul {
+  list-style: none;
+  padding: 0;
+}
+.sec-matrix-row code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

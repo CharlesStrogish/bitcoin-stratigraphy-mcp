@@ -30,6 +30,10 @@ import { registerPreflightSealRoutes } from "./preflight-seal";
 import { registerX402SessionRoutes, SESSION_MINT_PATH } from "./x402-sessions";
 import { registerScannerRoute } from "./scanner";
 import { indexedContractTestFixture, registerMcpRoute } from "./mcp";
+import { registerPassStatusRoute, PASS_STATUS_PATH } from "./pass-status";
+import { registerCoordinagentRoute, COORDINAGENT_PATH } from "./coordinagent";
+// @ts-expect-error The viewer server is plain JavaScript.
+import { createConnectionService } from "../../../flight-recorder-viewer/server/connection.mjs";
 
 const secret = "synthetic-universal-pass-test-secret";
 const PAY_TO = "0x50eb4c189b24fdcd9fe9aed1aaef205e047d79db";
@@ -100,6 +104,9 @@ before(async () => {
   registerContextPoisoningGuardRoutes(app, key, env);
   registerPreflightSealRoutes(app, key, env, pqc);
   registerX402SessionRoutes(app, key, env);
+  registerPassStatusRoute(app);
+  registerCoordinagentRoute(app);
+  app.use((_req, res, next) => { if (_req.path === "/spa-fallback-probe") res.type("html").send("<!doctype html>"); else next(); });
   app.use(express.json({ verify(req, _res, bytes) {
     (req as express.Request & { rawBody: Buffer }).rawBody = Buffer.from(bytes);
   } }));
@@ -154,6 +161,36 @@ test("payment.get_info advertises the prepaid mint without changing its contract
   assert.equal(response.status, 200, text);
   assert.match(text, /api\/v1\/sessions\/x402\/mint/);
   assert.match(text, /starter_5/);
+});
+
+test("coordinagent.txt is served as the exact ownership line, for GET and HEAD", async () => {
+  const response = await fetch(base + COORDINAGENT_PATH);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("content-type"), "text/plain; charset=utf-8");
+  assert.equal(await response.text(), "coordinagent-owner: bitcoin-stratigraphy-fail-closed-ai-agent-securi-cd5a82\n");
+  const head = await fetch(base + COORDINAGENT_PATH, { method: "HEAD" });
+  assert.equal(head.status, 200);
+  assert.equal(head.headers.get("content-type"), "text/plain; charset=utf-8");
+});
+
+test("the Flight Recorder connects with a real $500 pass and refuses unusable ones", async () => {
+  const connect = (key: string) => createConnectionService({
+    key: () => key,
+    // Same path and headers the viewer sends to production, pointed at this server.
+    fetcher: (url: string, init: RequestInit) => fetch(base + new URL(url).pathname, init),
+  }).verify() as Promise<{ status: string }>;
+  const pass = await issue("enterprise_500");
+  assert.equal((await connect(pass.token)).status, "verified");
+  assert.equal(await balance(pass.id), 500_000_000);
+  const viaHeader = await fetch(base + PASS_STATUS_PATH, { headers: { "X-BS-Pass": pass.token } });
+  assert.equal(viaHeader.status, 200);
+  await store.revoke(pass.id);
+  assert.equal((await connect(pass.token)).status, "invalid");
+  const expired = await issue("enterprise_500");
+  await pool.query("UPDATE universal_prepaid_passes SET expires_at=NOW()-interval '1 second' WHERE pass_id=$1", [expired.id]);
+  assert.equal((await connect(expired.token)).status, "invalid");
+  assert.equal((await connect(universalPassToken(expired.id, "wrong-secret"))).status, "invalid");
+  assert.equal((await connect((await issue("starter_5", 0)).token)).status, "invalid");
 });
 
 test("money is integer micro-dollars", () => {

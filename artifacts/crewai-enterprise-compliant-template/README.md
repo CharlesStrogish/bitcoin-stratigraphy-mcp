@@ -89,7 +89,7 @@ paste keys into browser code, or add a `VITE_` prefix to credentials.**
 | `SWARM_WEBHOOK_URL` | Your private HTTPS Slack incoming-webhook URL |
 | `MCP_URL` | Defaults to `https://bitcoinstratigraphy.com/mcp` |
 | `MCP_AUTHORIZATION` | Full, server-issued authorization header for the selected MCP tool |
-| `BITCOIN_STRATIGRAPHY_API_KEY` | Optional funded scanner macaroon for viewer-server entitlement checks |
+| `BITCOIN_STRATIGRAPHY_API_KEY` | Optional Universal Prepaid Pass or legacy scanner macaroon for viewer-server checks |
 | `VIEWER_PORT` | Local dashboard port, default `4173` |
 
 Run `npm start`. With no valid MCP authorization, the real backend's 401/402
@@ -102,12 +102,13 @@ process and configure the appropriate credential. Stop and restart the starter
 with a fresh interceptor. This template does not implement Stripe fulfillment,
 invoice payment, automatic retry, payment confirmation, or automatic resumption.
 
-**Important credential distinction:** the viewer's key is an alias for a funded
-`/api/scanner` macaroon. It is **not a universal MCP API key**. For an L402-protected
-MCP call the server may require `Authorization: L402 <macaroon>:<preimage>` or
-another explicitly supported, tool-scoped capability. A NIP-98 identity signature
-is not a paid entitlement. Buying the advertised block does not guarantee every
-MCP tool is included; confirm product scope with the issuer before purchasing.
+**Which credential goes where:** the $500 card purchase issues a 365-day
+Universal Prepaid Pass covering individual paid MCP tool calls, the 7 paid x402
+V2 REST guard routes ($0.005–$0.018 Base USDC) and `/api/scanner`. The viewer
+accepts it in `BITCOIN_STRATIGRAPHY_API_KEY`, and MCP calls accept it as
+`MCP_AUTHORIZATION=Bearer <pass>`. MCP batch and pipeline calls do not. Legacy
+scanner macaroons still work for the viewer and scanner only. A NIP-98 identity
+signature is not a paid entitlement.
 
 ## Extend the agent
 

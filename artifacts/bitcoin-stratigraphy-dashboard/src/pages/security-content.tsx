@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Charles R. Strogish. Licensed under AGPLv3 (Commercial Licenses Available).
 import React from "react";
 import { CopyValueBox } from "../components/code-block";
+import { OfflineVerify, PaycheckLink } from "../components/offline-verify";
+import { OwaspMatrix } from "../components/owasp-matrix";
 import auditArtifact from "../lib/security-audit-artifact.json";
 import SecurityVerificationLedger, { RegressionArtifactReference } from "./security-verification-ledger";
 
@@ -17,6 +19,8 @@ const SECTIONS = [
   ["live-verification-surfaces", "01", "Live Verification Surfaces"],
   ["current-regression-snapshot", "02", "Current Regression Snapshot"],
   ["threat-model", "03", "Public Threat Model"],
+  ["offline-verify", "04", "Verify Offline"],
+  ["owasp-matrix", "05", "OWASP Control Matrix"],
   ["executive-summary", "A", "Executive Summary"],
   ["audit-results", "B", "Audit Results: Zero Vulnerabilities"],
   ["fiduciary-armor", "1", "Fiduciary Armor"],
@@ -120,6 +124,9 @@ export default function SecurityContent({ base = "/" }: { base?: string }) {
                   </ul>
                 </div>
               </section>
+              <OfflineVerify />
+              <p>Third-party scoring of the paid endpoints (not a code audit): <PaycheckLink /></p>
+              <OwaspMatrix />
               <section id="executive-summary" className="sec-first">
                 <h2>Executive Summary</h2>
                 <p>

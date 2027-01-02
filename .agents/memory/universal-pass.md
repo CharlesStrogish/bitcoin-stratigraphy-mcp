@@ -8,5 +8,5 @@ description: Trust rules for the micro-USD prepaid pass bought by card or x402
 - **Why:** anyone could otherwise copy the payment from the chain and claim the buyer's balance.
 - The $500 card purchase no longer funds any Lightning payment. This supersedes the earlier rule that card purchases only issue scanner credits.
 - Per-call x402 or L402 credentials take precedence over a pass, so a caller is never charged twice.
-- Known gap: the flight-recorder viewers verify only scanner macaroons, not passes.
+- Viewers check a pass with the read-only pass status route; never verify by spending it.
 - The x402.json and compact OpenAPI byte sizes are pinned in several root tests.

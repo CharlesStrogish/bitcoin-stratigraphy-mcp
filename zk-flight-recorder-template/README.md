@@ -194,14 +194,14 @@ billing. This recorder uses an already-funded, scanner-scoped Macaroon and
 sends it in an authorization header. It does not expose a wallet to your agent.
 
 For enterprise procurement, the developer portal offers **Stripe to Lightning
-B2B** funding through Stripe-hosted Checkout, with scanner credits issued only
-after the configured, operator-authorized treasury funding is verified.
-The template consumes the resulting credential; it does not implement the
-card bridge or initiate treasury spending.
+B2B** funding through Stripe-hosted Checkout, which issues a Universal
+Prepaid Pass once Stripe confirms payment. Previously issued scanner keys remain
+supported. The template does not implement the card bridge.
 
 | Access product | Published terms | Scope |
 | --- | --- | --- |
-| Enterprise API Block | **$500 USD** by card, or a **$450 BTC/USD spot quote** via Lightning | 100 prepaid scanner calls, valid 30 days from issuance |
+| Universal Prepaid Pass | **$500 USD** by card | $500.00 balance, valid 365 days, for individual paid MCP tool calls, 7 paid x402 V2 REST guard routes ($0.005–$0.018 Base USDC) and `/api/scanner` |
+| Scanner Pack | **$450 BTC/USD spot quote** via Lightning | 100 prepaid scanner calls, valid 30 days from issuance |
 | Heavy Swarm Pack | **$4,000 BTC/USD spot quote** via Lightning only | 1,000 prepaid scanner calls, valid 90 days from issuance |
 | Standard paid core MCP calls | **250 sats/call** at the standard tier; consult current quotes | Separate tool access; scanner credits do not authorize these calls |
 

@@ -22,7 +22,7 @@ Signed receipts and retained Merkle commitments bind captured bytes to an issuer
 ## Bridging Fiat to Machine Micropayments
 Engineering teams can purchase prepaid heuristic scanner access through Stripe-hosted Checkout. This is distinct from native Lightning L402 pay-per-call access and is not a general-purpose fiat-to-Lightning wallet or subscription.
 
-The **$500 Enterprise API Block** purchases **100 prepaid heuristic scanner calls valid for 30 days** through Stripe. The corresponding BTC Scanner Pack is quoted at **$450 in BTC**; the Heavy Swarm Pack is **$4,000 in BTC** for 1,000 calls over 90 days. Fulfillment issues a scoped scanner credential after the required payment checks; it does not create a general-purpose customer treasury wallet.
+The **$500 Enterprise API Block**, bought through Stripe, is the **$500 Universal Prepaid Pass**: a 365-day, $500.00 balance for individual paid MCP tool calls, all 7 paid x402 V2 REST guard routes ($0.005–$0.018 Base USDC) and `POST /api/scanner` (MCP batch and pipeline calls do not accept it). Previously issued scanner keys remain supported. The separate BTC Scanner Pack is quoted at **$450 in BTC** for 100 scanner calls; the Heavy Swarm Pack is **$4,000 in BTC** for 1,000 calls over 90 days. Neither creates a general-purpose customer treasury wallet.
 
 The scanner credential authorizes the heuristic scanner, not blanket access to all MCP tools or an AGPLv3 waiver. The separate platform has 19-tool capacity across 6 namespaces: 16 frozen core contracts, one additional payment utility, and two host-enabled clearing tools. Discover the enabled catalog on the connected host. Scanner results and their hashes are not Groth16 proofs or regulatory certification.
 

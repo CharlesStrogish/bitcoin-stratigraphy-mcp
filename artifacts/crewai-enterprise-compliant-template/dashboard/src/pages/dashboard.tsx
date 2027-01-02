@@ -181,7 +181,7 @@ function DashboardInner() {
           <section aria-label="Production access locked" className="flex flex-col gap-3 rounded-lg border border-primary/40 bg-primary/[0.07] p-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
               <Lock className="h-5 w-5 shrink-0 text-primary" />
-              <div><div className="font-semibold">Production access locked</div><p className="text-xs text-muted-foreground">Connect your Enterprise API Block. Explore sample records below.</p></div>
+              <div><div className="font-semibold">Production access locked</div><p className="text-xs text-muted-foreground">Connect your Universal Prepaid Pass or scanner key. Explore sample records below.</p></div>
             </div>
             <a href={STRIPE_URL} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground hover:brightness-110">
               Procure $500 API Block <ExternalLink className="h-3.5 w-3.5" />
@@ -384,7 +384,7 @@ function ApiStatusPanel({ conn, loading, error, refreshing, onRefresh, onRetry }
               <div className="rounded border border-border px-2 py-1.5"><dt className="text-muted-foreground">Checked</dt><dd>{conn.checkedAt ? new Date(conn.checkedAt).toLocaleTimeString() : "never"}</dd></div>
             </dl>
             <p className="text-[11px] leading-relaxed text-muted-foreground/80" data-testid="text-verify-scope">
-              Verified = the issuer confirmed your existing funded scanner macaroon via its idempotent mint-macaroon entitlement route. Not a universal API key, live telemetry, or remaining-credit check.
+              Verified = the issuer confirmed your Universal Prepaid Pass (read-only status check, no debit) or your legacy scanner macaroon. Not live telemetry or a balance display.
             </p>
             {conn.status === "verified" && (
               <p className="rounded-md border border-dashed border-primary/40 p-2 text-xs text-primary/90">Connection verified. The feed on this screen remains sample data and is labelled demo.</p>
@@ -406,11 +406,11 @@ function ProcurePanel({ conn }: { conn?: ConnectionState }) {
           <div className="grid h-9 w-9 place-items-center rounded-md border border-primary/50 bg-primary/15"><Lock className="h-4 w-4 text-primary" /></div>
           <div>
             <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-primary">Live functionality locked</div>
-            <div className="font-semibold tracking-tight">{verified ? "Key verified on server" : "Enterprise API Block required"}</div>
+            <div className="font-semibold tracking-tight">{verified ? "Key verified on server" : "Universal Prepaid Pass required"}</div>
           </div>
         </div>
         <p className="text-sm text-muted-foreground">
-          Production access requires a funded scanner macaroon installed server-side as the Bitcoin Stratigraphy API key. This Phase 1 viewer displays demo telemetry even after verification. Purchase is not verified from this browser.
+          Production access requires a Universal Prepaid Pass (or a legacy funded scanner macaroon) installed server-side as the Bitcoin Stratigraphy API key. This Phase 1 viewer displays demo telemetry even after verification. Purchase is not verified from this browser.
         </p>
         <a href={STRIPE_URL} target="_blank" rel="noopener noreferrer" data-testid="link-procure"
           className="flex w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-3 text-sm font-bold text-primary-foreground transition-transform duration-150 hover:-translate-y-px active:translate-y-0">
@@ -424,7 +424,7 @@ function ProcurePanel({ conn }: { conn?: ConnectionState }) {
 
 function EnvInstructions() {
   const { toast } = useToast();
-  const line = "BITCOIN_STRATIGRAPHY_API_KEY=<your key>";
+  const line = "BITCOIN_STRATIGRAPHY_API_KEY=<pass or scanner key>";
   return (
     <div className="rounded-md border border-border bg-background/70 p-3">
       <div className="mb-2 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground"><Terminal className="h-3 w-3" />Server setup</div>

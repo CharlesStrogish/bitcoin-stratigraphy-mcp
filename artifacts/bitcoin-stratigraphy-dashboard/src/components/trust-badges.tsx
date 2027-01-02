@@ -36,6 +36,15 @@ export function TrustBadges({ extra }: { extra?: ReactNode }) {
         >
           mcpservers.org · Official listing
         </a>
+        <a
+          href="https://lumierepaycheck.org"
+          className="trust-listing-chip"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-testid="link-lumiere-paycheck"
+        >
+          Lumière PayCheck · independent x402 endpoint scoring
+        </a>
         {extra}
       </div>
     </aside>

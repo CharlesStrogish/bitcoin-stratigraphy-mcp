@@ -312,3 +312,6 @@
 .fn-pack-select legend { padding: 0 6px; }
 .fn-pack-option { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.5; cursor: pointer; }
 .fn-pack-option input { margin-top: 4px; accent-color: hsl(var(--fn-amber, var(--primary))); }
+
+.fn-terms.fn-verify { display: block; min-width: 0; }
+.fn-verify > section, .fn-verify p { min-width: 0; overflow-wrap: anywhere; }

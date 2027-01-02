@@ -1,4 +1,15 @@
 import React from "react";
+import { OfflineVerify, PaycheckLink } from "../components/offline-verify";
+/** Independent checks, separate from the heuristic scanner above. */
+export function AuditVerification() {
+  return (
+    <section className="fn-terms fn-verify" aria-label="Independent verification">
+      <OfflineVerify />
+      <p>Third-party scoring of the paid endpoints (not a code audit): <PaycheckLink /></p>
+    </section>
+  );
+}
+
 /** Shared public copy, safe to render at build time without payment clients. */
 export function AuditIntro() {
   return (
@@ -24,6 +35,7 @@ export default function AuditCrawlerContent() {
           <p>The backend verifies settlement before releasing your risk report. The report includes an overall Low, Medium or High risk level, flagged categories and a SHA-256 Compliance Hash.</p>
           <p>This keyword heuristic supports evidence review, not legal certification. The simulated receipt is not a zero-knowledge proof or Bitcoin timestamp. Enable JavaScript to use the secure payment kiosk.</p>
         </section>
+        <AuditVerification />
         <nav aria-label="Primary">
           <a href="/developers/">Developers</a>{" / "}
           <a href="/audit/" aria-current="page">Enterprise Audit</a>

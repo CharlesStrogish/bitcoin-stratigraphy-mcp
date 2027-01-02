@@ -37,14 +37,14 @@ function assertAllPreWrapped(html, label) {
   );
 }
 
-test("homepage renders 4/4 PayAPI Market badge and 20-Tool Capacity link", () => {
+test("homepage renders the 7-route PayAPI Market listing and 20-Tool Capacity link", () => {
   const appSource = readFileSync(
     path.join(root, "artifacts/bitcoin-stratigraphy-dashboard/src/App.tsx"),
     "utf8",
   );
   assert.ok(
-    appSource.includes("PayAPI Market · 4/4 x402 Settlement-Verified"),
-    "App.tsx must display PayAPI Market · 4/4 x402 Settlement-Verified",
+    appSource.includes("PayAPI Market listing · 7 paid x402 V2 routes ($0.005–$0.018 Base USDC)"),
+    "App.tsx must display the 7-route PayAPI Market listing",
   );
   assert.ok(
     appSource.includes("20-Tool Capacity"),
@@ -54,6 +54,7 @@ test("homepage renders 4/4 PayAPI Market badge and 20-Tool Capacity link", () =>
     !appSource.includes("3/3 x402 Settlement-Verified"),
     "App.tsx must not retain stale 3/3 PayAPI badge",
   );
+  assert.ok(!appSource.includes("4/4 x402"), "App.tsx must not retain the stale 4/4 badge");
   assert.ok(
     !appSource.includes("19-Tool Capacity"),
     "App.tsx must not retain stale 19-Tool Capacity label",

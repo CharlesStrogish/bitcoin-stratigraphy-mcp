@@ -156,7 +156,7 @@ test("PB-6 Public Directory: live persisted ledger, GET /api/v1/stratum/servers,
     "artifacts/bitcoin-stratigraphy-dashboard/public/static/bs-verify.mjs",
   );
   const bundleCode = readFileSync(staticBundlePath, "utf8");
-  assert.equal(Buffer.byteLength(bundleCode, "utf8"), 49252);
+  assert.equal(Buffer.byteLength(bundleCode, "utf8"), 49440);
   assert.ok(!bundleCode.includes("fetch("), "bs-verify.mjs must contain zero fetch( calls");
   const verifier = await import(pathToFileURL(staticBundlePath).href);
 

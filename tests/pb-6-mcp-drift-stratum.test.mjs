@@ -369,8 +369,9 @@ test("PB-6: Global Public MCP Drift Stratum — firewall, RFC 6962 tree head, Ca
   assert.equal(paycheck.endpoints.length, 4);
 
   const card = await (await fetch(`${base}/.well-known/agent-card.json`)).json();
-  assert.equal(card.drift_stratum_head_url, "https://bitcoinstratigraphy.com/api/v1/stratum/head");
-  assert.equal(card.drift_stratum_query_url, "https://bitcoinstratigraphy.com/api/v1/stratum/drift/query");
+  const trust = card.capabilities.extensions.find((entry) => entry.uri.endsWith("/extensions/trust/v1")).params;
+  assert.equal(trust.drift_stratum_head_url, "https://bitcoinstratigraphy.com/api/v1/stratum/head");
+  assert.equal(trust.drift_stratum_query_url, "https://bitcoinstratigraphy.com/api/v1/stratum/drift/query");
 
   const telem = await (await fetch(`${base}/api/v1/telemetry/gateway`)).json();
   assert.equal(telem.pii_collected, false);

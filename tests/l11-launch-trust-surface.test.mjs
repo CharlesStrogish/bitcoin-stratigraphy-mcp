@@ -121,13 +121,14 @@ test("/.well-known/agent-card.json reflects 20 tools, a2a-x402 extension, sample
   assert.match(card.description, /20 live MCP tools/);
   assert.doesNotMatch(card.description, /\b19\b/);
   assert.doesNotMatch(card.name, /Data Engine/);
+  const trust = card.capabilities.extensions.find((entry) => entry.uri.endsWith("/extensions/trust/v1")).params;
   assert.equal(
-    card.sampleInvocationUrl,
+    trust.sampleInvocationUrl,
     "https://bitcoinstratigraphy.com/api/v1/guard/context/verify",
   );
-  assert.equal(card.humanPermissionRequired, false);
-  assert.equal(card.kycRequired, false);
-  assert.equal(card.selfServeX402, true);
+  assert.equal(trust.humanPermissionRequired, false);
+  assert.equal(trust.kycRequired, false);
+  assert.equal(trust.selfServeX402, true);
   assert.ok(Array.isArray(card.capabilities?.extensions));
   const x402Ext = card.capabilities.extensions.find(
     (e) => e.params?.extension === "a2a-x402",
@@ -136,13 +137,13 @@ test("/.well-known/agent-card.json reflects 20 tools, a2a-x402 extension, sample
   assert.equal(x402Ext.params.payTo, TEST_PAY_TO);
   assert.equal(x402Ext.params.network, "base");
   assert.equal(x402Ext.params.asset, "USDC");
-  assert.equal(card.links.covenant, "https://bitcoinstratigraphy.com/.well-known/covenant.json");
-  assert.equal(card.links.integrity, "https://bitcoinstratigraphy.com/.well-known/integrity.json");
-  assert.equal(card.links.jwks, "https://bitcoinstratigraphy.com/.well-known/jwks.json");
-  assert.equal(card.links.x402, "https://bitcoinstratigraphy.com/.well-known/x402.json");
-  assert.equal(card.links.paycheck, "https://bitcoinstratigraphy.com/.well-known/paycheck.json");
-  assert.equal(card.links.threatModel, "https://bitcoinstratigraphy.com/security#threat-model");
-  assert.equal(card.links.pqcVerifier, "https://bitcoinstratigraphy.com/static/verify.html#pqc-verifier");
+  assert.equal(trust.links.covenant, "https://bitcoinstratigraphy.com/.well-known/covenant.json");
+  assert.equal(trust.links.integrity, "https://bitcoinstratigraphy.com/.well-known/integrity.json");
+  assert.equal(trust.links.jwks, "https://bitcoinstratigraphy.com/.well-known/jwks.json");
+  assert.equal(trust.links.x402, "https://bitcoinstratigraphy.com/.well-known/x402.json");
+  assert.equal(trust.links.paycheck, "https://bitcoinstratigraphy.com/.well-known/paycheck.json");
+  assert.equal(trust.links.threatModel, "https://bitcoinstratigraphy.com/security#threat-model");
+  assert.equal(trust.links.pqcVerifier, "https://bitcoinstratigraphy.com/static/verify.html#pqc-verifier");
 });
 
 test("/.well-known/paycheck.json maintains 4/4 x402.json parity and every testRequest.body passes live endpoint validation (402 unpaid, 200 when unpaid-bypass disabled)", async (t) => {

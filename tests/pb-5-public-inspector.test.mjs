@@ -257,7 +257,7 @@ test("PB-5: offline purity, inspector engine parity, bs-verify inspect CLI, and 
 
   const liveCard = await (await fetch(`${apiBase}/.well-known/agent-card.json`)).json();
   assert.equal(
-    liveCard.public_inspector_url,
+    liveCard.capabilities.extensions.find((entry) => entry.uri.endsWith("/extensions/trust/v1")).params.public_inspector_url,
     "https://bitcoinstratigraphy.com/static/verify.html#inspector",
   );
   const cardRes = await mod.inspectA2aAgentCard(liveCard);

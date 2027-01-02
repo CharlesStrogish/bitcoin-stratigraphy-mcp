@@ -84,4 +84,19 @@ test("core canonicalization, SHA-256, JWKS kid lookup, and covenant pin fail-clo
     skills: [{ id: "s1", name: "Skill 1" }],
   });
   assert.equal(a2aOk.pass, true);
+
+  // A2A v1.0 has no root url; endpoints and custom links live elsewhere.
+  const v1Card = {
+    name: "Test Agent",
+    version: "1.0.0",
+    supportedInterfaces: [{ url: "https://example.com/mcp", protocolBinding: "x", protocolVersion: "1.0" }],
+    capabilities: { extensions: [{ uri: "https://github.com/google-agentic-commerce/a2a-x402",
+      params: { mandate_schema_url: "https://example.com/schema.json" } }] },
+    skills: [{ id: "s1", name: "Skill 1" }],
+  };
+  const v1 = await inspectA2aAgentCard(v1Card);
+  assert.equal(v1.pass, true);
+  assert.equal(v1.checks.find((check) => check.id === "info_mandate_schema_url").pass, true);
+  const insecure = { ...v1Card, supportedInterfaces: [{ url: "http://example.com/mcp" }] };
+  assert.equal((await inspectA2aAgentCard(insecure)).pass, false);
 });

@@ -11,7 +11,13 @@ import { once } from "node:events";
 import type { AddressInfo } from "node:net";
 import test, { type TestContext } from "node:test";
 import express from "express";
-import { A2A_DISCOVERY_PATHS, buildA2aDiscovery } from "../lib/a2a-agent-card";
+import {
+  A2A_DISCOVERY_PATHS,
+  A2A_REGISTRY_EXTENSION_URI,
+  A2A_TRUST_EXTENSION_URI,
+  buildA2aDiscovery,
+} from "../lib/a2a-agent-card";
+import { NEUTRALITY_SHA256, NEUTRALITY_URL } from "../lib/neutrality";
 import { issuerKeyId } from "../lib/article12-signature";
 import { jcs } from "../lib/jcs";
 import {
@@ -61,10 +67,35 @@ test("A2A v1.0 card makes only honest MCP interface and capability claims", () =
     card.description,
     "Fail-closed AI agent security and stateless NIST FIPS 205 (SLH-DSA-SHA2-128s) post-quantum verification across 20 live MCP tools and 7 paid x402 V2 routes ($0.005–$0.018 Base USDC, zero human permission, zero API keys, OWASP ASI01/ASI04/ASI06). Interfaces are MCP and documented REST, not an A2A task messaging service.",
   );
-  assert.equal(card.sampleInvocationUrl, canonicalUrl("/api/v1/guard/context/verify"));
-  assert.equal(card.humanPermissionRequired, false);
-  assert.equal(card.kycRequired, false);
-  assert.equal(card.selfServeX402, true);
+  // Only A2A v1.0 AgentCard fields at the root.
+  assert.deepEqual(Object.keys(card).sort(), [
+    "capabilities", "defaultInputModes", "defaultOutputModes", "description", "documentationUrl",
+    "name", "provider", "securitySchemes", "signatures", "skills", "supportedInterfaces", "version",
+  ]);
+  const extension = (uri: string) => {
+    const found = card.capabilities.extensions.find((entry) => entry.uri === uri);
+    assert.ok(found, uri);
+    assert.equal(found.required, false);
+    return found.params as Record<string, any>;
+  };
+  const trust = extension(A2A_TRUST_EXTENSION_URI);
+  assert.equal(trust.url, CANONICAL_ORIGIN);
+  assert.equal(trust.sampleInvocationUrl, canonicalUrl("/api/v1/guard/context/verify"));
+  assert.equal(trust.neutrality_url, NEUTRALITY_URL);
+  assert.equal(trust.neutrality_canonical_sha256, NEUTRALITY_SHA256);
+  assert.equal(trust.links.neutrality, NEUTRALITY_URL);
+  const registry = extension(A2A_REGISTRY_EXTENSION_URI);
+  assert.deepEqual(registry.identity, {
+    provider: "domain", domain: "bitcoinstratigraphy.com", packageName: "com.bitcoinstratigraphy.mcp",
+  });
+  assert.equal(registry.payment.model, "freemium");
+  assert.deepEqual(registry.payment.protocols, ["x402", "stripe", "lightning-invoice"]);
+  assert.deepEqual(registry.payment.rails.map((rail: { network: string; token: string }) =>
+    [rail.network, rail.token]), [["base", "USDC"], ["stripe", "USD"], ["lightning", "BTC"]]);
+  for (const priced of registry.payment.skills)
+    assert.ok(card.skills.some((skill) => skill.id === priced.skillId), priced.skillId);
+  assert.deepEqual(Object.keys(trust.skillEndpoints), card.skills.map((skill) => skill.id));
+  assert.doesNotMatch(JSON.stringify(card), /liquid|taproot|aws[-_ ]|circle/i);
   assert.equal(card.version, RELEASE_VERSION);
   assert.match(
     card.version,
@@ -93,7 +124,7 @@ test("A2A v1.0 card makes only honest MCP interface and capability claims", () =
   // Not an A2A v1.0 capability field.
   assert.equal("stateTransitionHistory" in card.capabilities, false);
   assert.equal(card.capabilities.extendedAgentCard, false);
-  assert.equal(card.capabilities.extensions.length, 1);
+  assert.equal(card.capabilities.extensions.length, 3);
   assert.equal(
     card.capabilities.extensions[0]!.uri,
     "https://github.com/google-agentic-commerce/a2a-x402/blob/main/spec/v0.1",
@@ -110,7 +141,6 @@ test("A2A v1.0 card makes only honest MCP interface and capability claims", () =
     card.securitySchemes.l402.httpAuthSecurityScheme.description,
     "Bitcoin Lightning L402 capability macaroon and payment preimage (Authorization: L402 <macaroon>:<preimage>).",
   );
-  assert.equal(card.url, CANONICAL_ORIGIN);
   assert.equal("preferredTransport" in card, false);
   assert.deepEqual(
     card.skills.map((skill) => skill.id),
@@ -130,7 +160,6 @@ test("A2A v1.0 card makes only honest MCP interface and capability claims", () =
       "id",
       "name",
       "tags",
-      "x-endpoints",
     ]);
     for (const value of [
       skill.id,
@@ -140,7 +169,8 @@ test("A2A v1.0 card makes only honest MCP interface and capability claims", () =
       ...skill.examples,
     ])
       assert.ok(typeof value === "string" && value.length > 0);
-    assert.ok(skill.tags.length && skill.examples.length);
+    assert.ok(skill.tags.length);
+    assert.equal(new Set(skill.examples).size, 3);
     assert.equal("inputSchema" in skill || "outputSchema" in skill, false);
   }
   const jwk = jwks.keys[0]!;
@@ -339,7 +369,7 @@ for (const [index, path] of A2A_DISCOVERY_PATHS.entries()) {
       common(normal);
       assert.equal(
         normal.headers.get("content-type"),
-        `${index !== 1 ? "application/json" : "application/jwk-set+json"}; charset=utf-8`,
+        `${["application/a2a+json", "application/jwk-set+json", "application/json"][index]}; charset=utf-8`,
       );
       assert.equal(
         normal.headers.get("content-length"),

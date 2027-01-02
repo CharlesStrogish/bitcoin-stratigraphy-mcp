@@ -134,7 +134,7 @@ test("Step 2: /docs, /.well-known/agent-card.json, sitemap.xml, llms.txt, llms-f
   // /.well-known/agent-card.json includes enterprise_routing_url
   const card = await (await fetch(`${base}/.well-known/agent-card.json`)).json();
   assert.equal(
-    card.enterprise_routing_url,
+    card.capabilities.extensions.find((entry) => entry.uri.endsWith("/extensions/trust/v1")).params.enterprise_routing_url,
     "https://bitcoinstratigraphy.com/enterprise-routing",
   );
 

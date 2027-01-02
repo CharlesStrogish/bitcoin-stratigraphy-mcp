@@ -19,6 +19,10 @@ export function isA2aDiscoveryPath(path: string): boolean {
   );
 }
 
+/** Bitcoin Stratigraphy links that A2A v1.0 has no AgentCard field for. */
+export const A2A_TRUST_EXTENSION_URI = canonicalUrl("/extensions/trust/v1");
+export const A2A_REGISTRY_EXTENSION_URI = "https://a2a-registry.org/extensions/registry/v1";
+
 /** Receive the SAME loaded key as integrity.json; never load/generate a new key.
  * The existing loader prefers dedicated PEM configuration, then persistent
  * session-secret derivation, then an owner-only local standalone/dev key.
@@ -57,26 +61,9 @@ export function buildA2aDiscovery(privateKey: KeyObject) {
     name: "Bitcoin Stratigraphy — Fail-Closed AI Agent Security & Post-Quantum Verification",
     description:
       "Fail-closed AI agent security and stateless NIST FIPS 205 (SLH-DSA-SHA2-128s) post-quantum verification across 20 live MCP tools and 7 paid x402 V2 routes ($0.005–$0.018 Base USDC, zero human permission, zero API keys, OWASP ASI01/ASI04/ASI06). Interfaces are MCP and documented REST, not an A2A task messaging service.",
-    url: CANONICAL_ORIGIN,
-    sampleInvocationUrl: canonicalUrl("/api/v1/guard/context/verify"),
-    sample_url: canonicalUrl("/api/v1/guard/context/sample"),
-    sampleUrl: canonicalUrl("/api/v1/guard/context/sample"),
     version: MCP_SERVER_INFO.version,
     provider: { organization: "Bitcoin Stratigraphy", url: CANONICAL_ORIGIN },
     documentationUrl: canonicalUrl("/docs"),
-    neutrality_url: NEUTRALITY_URL,
-    neutrality_canonical_sha256: NEUTRALITY_SHA256,
-    enterprise_routing_url: canonicalUrl("/enterprise-routing"),
-    mandate_schema_url: canonicalUrl("/schemas/bs.mandate.v1.json"),
-    mandate_witness_url: canonicalUrl("/api/v1/witness/mandate/seal"),
-    offline_verifier_bundle_url: canonicalUrl("/static/bs-verify.mjs"),
-    offline_verifier_package: "@bitcoinstratigraphy/verify",
-    public_inspector_url: canonicalUrl("/static/verify.html#inspector"),
-    drift_stratum_head_url: canonicalUrl("/api/v1/stratum/head"),
-    drift_stratum_query_url: canonicalUrl("/api/v1/stratum/drift/query"),
-    humanPermissionRequired: false,
-    kycRequired: false,
-    selfServeX402: true,
     supportedInterfaces: [
       {
         url: canonicalUrl("/mcp"),
@@ -116,6 +103,90 @@ export function buildA2aDiscovery(privateKey: KeyObject) {
             },
           },
         },
+        {
+          uri: A2A_REGISTRY_EXTENSION_URI,
+          description: "Registry domain identity hint and multi-rail inbound payment capabilities",
+          required: false,
+          params: {
+            identity: {
+              provider: "domain",
+              domain: "bitcoinstratigraphy.com",
+              packageName: "com.bitcoinstratigraphy.mcp",
+            },
+            payment: {
+              model: "freemium",
+              protocols: ["x402", "stripe", "lightning-invoice"],
+              direction: "inbound",
+              rails: [
+                { network: "base", token: "USDC", type: "stablecoin", protocol: "x402", caip2: "eip155:8453" },
+                { network: "stripe", token: "USD", type: "fiat", protocol: "stripe" },
+                { network: "lightning", token: "BTC", type: "crypto", protocol: "lightning-invoice" },
+              ],
+              // Only skills with one fixed-price route; MCP tools quote their own price.
+              skills: [
+                { skillId: "context-rag-injection-guard", price: "0.005", currency: "USDC", unit: "request" },
+                { skillId: "mcp-manifest-pin-guard", price: "0.005", currency: "USDC", unit: "request" },
+                { skillId: "anti-rug-pull-manifest-verify", price: "0.005", currency: "USDC", unit: "request" },
+              ],
+            },
+          },
+        },
+        {
+          uri: A2A_TRUST_EXTENSION_URI,
+          description: "Bitcoin Stratigraphy verifiable neutrality, covenant, and offline proof links",
+          required: false,
+          params: {
+            url: CANONICAL_ORIGIN,
+            sampleInvocationUrl: canonicalUrl("/api/v1/guard/context/verify"),
+            sample_url: canonicalUrl("/api/v1/guard/context/sample"),
+            sampleUrl: canonicalUrl("/api/v1/guard/context/sample"),
+            neutrality_url: NEUTRALITY_URL,
+            neutrality_canonical_sha256: NEUTRALITY_SHA256,
+            enterprise_routing_url: canonicalUrl("/enterprise-routing"),
+            mandate_schema_url: canonicalUrl("/schemas/bs.mandate.v1.json"),
+            mandate_witness_url: canonicalUrl("/api/v1/witness/mandate/seal"),
+            offline_verifier_bundle_url: canonicalUrl("/static/bs-verify.mjs"),
+            offline_verifier_package: "@bitcoinstratigraphy/verify",
+            public_inspector_url: canonicalUrl("/static/verify.html#inspector"),
+            drift_stratum_head_url: canonicalUrl("/api/v1/stratum/head"),
+            drift_stratum_query_url: canonicalUrl("/api/v1/stratum/drift/query"),
+            humanPermissionRequired: false,
+            kycRequired: false,
+            selfServeX402: true,
+            links: {
+              neutrality: NEUTRALITY_URL,
+              covenant: canonicalUrl("/.well-known/covenant.json"),
+              covenantRules: canonicalUrl("/.well-known/covenant-rules.json"),
+              integrity: canonicalUrl("/.well-known/integrity.json"),
+              jwks: canonicalUrl("/.well-known/jwks.json"),
+              jwksPqc: canonicalUrl("/.well-known/jwks-pqc.json"),
+              x402: canonicalUrl("/.well-known/x402.json"),
+              paycheck: canonicalUrl("/.well-known/paycheck.json"),
+              threatModel: canonicalUrl("/security#threat-model"),
+              pqcVerifier: canonicalUrl("/static/verify.html#pqc-verifier"),
+              llms: canonicalUrl("/llms.txt"),
+              llmsFull: canonicalUrl("/llms-full.txt"),
+            },
+            clientPackages: [
+              { name: "bitcoin-stratigraphy-enterprise", version: "0.3.0",
+                url: "https://pypi.org/project/bitcoin-stratigraphy-enterprise/" },
+              { name: "bitcoin-stratigraphy-mcp-client", version: "0.1.0",
+                url: "https://pypi.org/project/bitcoin-stratigraphy-mcp-client/" },
+              { name: "@bitcoin-stratigraphy/sdk", version: "0.1.0",
+                url: "https://www.npmjs.com/package/@bitcoin-stratigraphy/sdk" },
+              { name: "@bitcoinstratigraphy/agent-yield", version: "0.4.0",
+                url: "https://www.npmjs.com/package/@bitcoinstratigraphy/agent-yield" },
+            ],
+            skillEndpoints: {
+              "bitcoin-state-grounding": [canonicalUrl("/mcp"), canonicalUrl("/grounding")],
+              "opentimestamps-notarization": [canonicalUrl("/mcp")],
+              "l402-capability-delegation": [canonicalUrl("/mcp")],
+              "context-rag-injection-guard": [canonicalUrl("/api/v1/guard/context/verify")],
+              "mcp-manifest-pin-guard": [canonicalUrl("/api/v1/guard/manifest/pin")],
+              "anti-rug-pull-manifest-verify": [canonicalUrl("/api/v1/guard/manifest/verify")],
+            },
+          },
+        },
       ],
     },
     defaultInputModes: ["application/json"],
@@ -142,30 +213,6 @@ export function buildA2aDiscovery(privateKey: KeyObject) {
         },
       },
     },
-    links: {
-      neutrality: NEUTRALITY_URL,
-      covenant: canonicalUrl("/.well-known/covenant.json"),
-      covenantRules: canonicalUrl("/.well-known/covenant-rules.json"),
-      integrity: canonicalUrl("/.well-known/integrity.json"),
-      jwks: canonicalUrl("/.well-known/jwks.json"),
-      jwksPqc: canonicalUrl("/.well-known/jwks-pqc.json"),
-      x402: canonicalUrl("/.well-known/x402.json"),
-      paycheck: canonicalUrl("/.well-known/paycheck.json"),
-      threatModel: canonicalUrl("/security#threat-model"),
-      pqcVerifier: canonicalUrl("/static/verify.html#pqc-verifier"),
-      llms: canonicalUrl("/llms.txt"),
-      llmsFull: canonicalUrl("/llms-full.txt"),
-    },
-    clientPackages: [
-      { name: "bitcoin-stratigraphy-enterprise", version: "0.3.0",
-        url: "https://pypi.org/project/bitcoin-stratigraphy-enterprise/" },
-      { name: "bitcoin-stratigraphy-mcp-client", version: "0.1.0",
-        url: "https://pypi.org/project/bitcoin-stratigraphy-mcp-client/" },
-      { name: "@bitcoin-stratigraphy/sdk", version: "0.1.0",
-        url: "https://www.npmjs.com/package/@bitcoin-stratigraphy/sdk" },
-      { name: "@bitcoinstratigraphy/agent-yield", version: "0.4.0",
-        url: "https://www.npmjs.com/package/@bitcoinstratigraphy/agent-yield" },
-    ],
     skills: [
       {
         id: "bitcoin-state-grounding",
@@ -175,8 +222,9 @@ export function buildA2aDiscovery(privateKey: KeyObject) {
         tags: ["bitcoin", "telemetry", "grounding"],
         examples: [
           "Ground the current Bitcoin chain state using proof.ground.",
+          "Get the compact digest of an indexed Bitcoin day with stratigraphy.get_digest.",
+          "Compare two indexed Bitcoin days with stratigraphy.get_diff and report what changed.",
         ],
-        "x-endpoints": [canonicalUrl("/mcp"), canonicalUrl("/grounding")],
       },
       {
         id: "opentimestamps-notarization",
@@ -186,8 +234,9 @@ export function buildA2aDiscovery(privateKey: KeyObject) {
         tags: ["bitcoin", "opentimestamps", "receipts"],
         examples: [
           "Notarize an audit digest with proof.notarize, then check its receipt with proof.verify.",
+          "Create a hybrid Ed25519 and SLH-DSA-SHA2-128s attestation for a SHA-256 digest with proof.attest_pqc.",
+          "Verify an OpenTimestamps (.ots) receipt against its document digest with proof.verify.",
         ],
-        "x-endpoints": [canonicalUrl("/mcp")],
       },
       {
         id: "l402-capability-delegation",
@@ -197,32 +246,42 @@ export function buildA2aDiscovery(privateKey: KeyObject) {
         tags: ["l402", "macaroons", "revocation"],
         examples: [
           "Delegate a narrower L402 capability using proof.attenuate and audit the revocation snapshot.",
+          "Use proof.attenuate to restrict a macaroon to stratigraphy.get before handing it to a sub-agent.",
+          "Use proof.attenuate to add an expiry time so a sub-agent's delegated access lapses in one hour.",
         ],
-        "x-endpoints": [canonicalUrl("/mcp")],
       },
       {
         id: "context-rag-injection-guard",
         name: "Context & RAG Injection Guard",
         description: "Scan untrusted context for injection, memory poisoning and exfiltration triggers; return a signed, zero-echo receipt.",
         tags: ["security", "rag", "context"],
-        examples: ["Verify untrusted retrieval context before ingestion."],
-        "x-endpoints": [canonicalUrl("/api/v1/guard/context/verify")],
+        examples: [
+          "Verify untrusted retrieval context before ingestion.",
+          "Scan a fetched web page for hidden instructions and invisible Unicode smuggling before adding it to agent memory.",
+          "Check an inbound email body for exfiltration triggers before the agent acts on it.",
+        ],
       },
       {
         id: "mcp-manifest-pin-guard",
         name: "MCP Manifest Pin Guard",
         description: "Pin an MCP tool manifest into a deterministic SHA-256 baseline with an Ed25519-signed receipt.",
         tags: ["security", "mcp", "manifest"],
-        examples: ["Pin a tools/list response before approving execution."],
-        "x-endpoints": [canonicalUrl("/api/v1/guard/manifest/pin")],
+        examples: [
+          "Pin a tools/list response before approving execution.",
+          "Create a signed SHA-256 baseline of a newly added MCP server's tool manifest.",
+          "Record the approved tool manifest as a pinned baseline before a CI agent run.",
+        ],
       },
       {
         id: "anti-rug-pull-manifest-verify",
         name: "Anti-Rug-Pull Manifest Verify",
         description: "Compare observed tools to a pinned baseline to detect schema tampering and privilege drift.",
         tags: ["security", "mcp", "verification"],
-        examples: ["Verify the observed manifest against the previously pinned digest."],
-        "x-endpoints": [canonicalUrl("/api/v1/guard/manifest/verify")],
+        examples: [
+          "Verify the observed manifest against the previously pinned digest.",
+          "Check whether any tool description or input schema changed since the pinned baseline.",
+          "Detect newly added tools or widened permissions before reconnecting to an MCP server.",
+        ],
       },
     ],
   };

@@ -102,7 +102,8 @@ test("all four discovery paths are direct public JSON in API, /api aliases and d
       });
       assert.equal(response.status, 200);
       assert.equal(response.headers.get("location"), null);
-      assert.equal(response.headers.get("content-type"), "application/json; charset=utf-8");
+      assert.equal(response.headers.get("content-type"),
+        `application/${route === "/.well-known/agent-card.json" ? "a2a+json" : "json"}; charset=utf-8`);
       assert.equal(response.headers.get("access-control-allow-origin"), "*");
       assert.equal(response.headers.get("access-control-allow-credentials"), null);
       assert.match(response.headers.get("cache-control"), /^public, max-age=3600$/);
@@ -193,7 +194,8 @@ test("signed card mirrors advertise only real interfaces, four live SDKs and tru
     card.name,
     "Bitcoin Stratigraphy — Fail-Closed AI Agent Security & Post-Quantum Verification",
   );
-  assert.equal(card.url, canonical);
+  const trust = card.capabilities.extensions.find((entry) => entry.uri.endsWith("/extensions/trust/v1")).params;
+  assert.equal(trust.url, canonical);
   assert.deepEqual(card.supportedInterfaces.map(({ url }) => url), [canonical + "/mcp", canonical + "/openapi.json"]);
   for (const flag of ["streaming", "pushNotifications"])
     assert.equal(card.capabilities[flag], false);
@@ -203,10 +205,10 @@ test("signed card mirrors advertise only real interfaces, four live SDKs and tru
   assert.equal(card.securitySchemes.l402.httpAuthSecurityScheme.scheme, "L402");
   assert.equal(card.securitySchemes.nip98.httpAuthSecurityScheme.scheme, "Nostr");
   assert.equal(card.signatures.length, 1, "retain the existing signed discovery contract");
-  const endpoints = new Set(card.skills.flatMap((skill) => skill["x-endpoints"]));
+  const endpoints = new Set(Object.values(trust.skillEndpoints).flat());
   assert.deepEqual([...endpoints].sort(), [...cardGuardPaths, "/mcp", "/grounding"].map((route) => canonical + route).sort());
   assert.doesNotMatch(JSON.stringify(card), /https:\/\/bitcoinstratigraphy\.com\/a2a/);
-  assert.deepEqual(card.clientPackages.map(({ name, version }) => [name, version]), [
+  assert.deepEqual(trust.clientPackages.map(({ name, version }) => [name, version]), [
     ["bitcoin-stratigraphy-enterprise", "0.3.0"], ["bitcoin-stratigraphy-mcp-client", "0.1.0"],
     ["@bitcoin-stratigraphy/sdk", "0.1.0"], ["@bitcoinstratigraphy/agent-yield", "0.4.0"],
   ]);
@@ -234,7 +236,8 @@ test("all direct discovery paths have frontend JSON headers, shared API routing 
     agentDiscoveryHeaders({ url: route }, {
       setHeader: (key, value) => headers.set(key, value), removeHeader: (key) => headers.delete(key),
     }, () => {});
-    assert.equal(headers.get("Content-Type"), "application/json; charset=utf-8");
+    assert.equal(headers.get("Content-Type"),
+      `application/${route === "/.well-known/agent-card.json" ? "a2a+json" : "json"}; charset=utf-8`);
     assert.equal(headers.get("Access-Control-Allow-Origin"), "*");
   }
   for (const guide of ["llms.txt", "llms-full.txt"]) {

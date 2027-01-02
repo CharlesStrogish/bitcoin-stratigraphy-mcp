@@ -487,12 +487,13 @@ test("PB-3 Step 1 & Step 2: MIT schema, pre-payment fail-closed 400s, x402 402 c
   const agentCard = await (
     await fetch(`${paidBase}/.well-known/agent-card.json`)
   ).json();
+  const trust = agentCard.capabilities.extensions.find((entry) => entry.uri.endsWith("/extensions/trust/v1")).params;
   assert.equal(
-    agentCard.mandate_schema_url,
+    trust.mandate_schema_url,
     "https://bitcoinstratigraphy.com/schemas/bs.mandate.v1.json",
   );
   assert.equal(
-    agentCard.mandate_witness_url,
+    trust.mandate_witness_url,
     "https://bitcoinstratigraphy.com/api/v1/witness/mandate/seal",
   );
 

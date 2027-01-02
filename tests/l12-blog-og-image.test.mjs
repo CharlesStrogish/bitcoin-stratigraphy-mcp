@@ -144,6 +144,6 @@ test("L12: official 1200x630 BS logo og-image.png (?v=20261218), flagship PB-1â€
     path.join(root, "artifacts/bitcoin-stratigraphy-dashboard/public/static/bs-verify.mjs"),
     "utf8",
   );
-  assert.equal(Buffer.byteLength(bundleText, "utf8"), 49252);
+  assert.equal(Buffer.byteLength(bundleText, "utf8"), 49440);
   assert.ok(!bundleText.includes("fetch("));
 });

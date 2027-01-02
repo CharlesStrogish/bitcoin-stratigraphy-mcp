@@ -908,26 +908,27 @@ paths:
     servers: [{ url: / }]
     get:
       operationId: getA2aAgentCard
-      summary: Signed A2A discovery card with MCP/REST interfaces, a2a-x402 extension, and free sample_url
+      summary: Signed A2A v1.0 discovery card with MCP/REST interfaces and x402, registry and trust extensions
       tags: [health]
       security: []
       responses:
         "200":
           description: Detached Ed25519 JWS-signed agent discovery card
           content:
-            application/json:
+            application/a2a+json:
               schema:
                 type: object
-                required: [name, description, url, sample_url, sampleUrl, version, links, signatures]
+                required: [name, description, version, supportedInterfaces, capabilities, defaultInputModes, defaultOutputModes, skills, signatures]
                 properties:
                   name: { type: string }
                   description: { type: string }
-                  url: { type: string }
-                  sampleInvocationUrl: { type: string }
-                  sample_url: { type: string }
-                  sampleUrl: { type: string }
                   version: { type: string }
-                  links: { type: object }
+                  documentationUrl: { type: string }
+                  supportedInterfaces: { type: array, items: { type: object } }
+                  capabilities: { type: object }
+                  defaultInputModes: { type: array, items: { type: string } }
+                  defaultOutputModes: { type: array, items: { type: string } }
+                  skills: { type: array, items: { type: object } }
                   signatures: { type: array, items: { type: object } }
   /.well-known/covenant-rules.json:
     servers: [{ url: / }]

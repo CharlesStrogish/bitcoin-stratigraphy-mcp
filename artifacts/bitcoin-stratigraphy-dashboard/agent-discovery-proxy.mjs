@@ -1,4 +1,4 @@
-import { JSON_DISCOVERY_PATHS } from "./agent-discovery-headers.mjs";
+import { JSON_DISCOVERY_PATHS, jsonDiscoveryType } from "./agent-discovery-headers.mjs";
 
 const FORWARDED_API_REQUEST_HEADERS = [
   "accept",
@@ -45,7 +45,7 @@ export function agentDiscoveryProxy({ upstream = "http://127.0.0.1:5000" } = {})
   return async (req, res, next) => {
     const pathname = req.url?.split("?")[0];
     if (!JSON_DISCOVERY_PATHS.includes(pathname)) return next();
-    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.setHeader("Content-Type", jsonDiscoveryType(pathname));
     res.setHeader("Access-Control-Allow-Origin", "*");
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.removeHeader("Access-Control-Allow-Credentials");
@@ -69,7 +69,7 @@ export function agentDiscoveryProxy({ upstream = "http://127.0.0.1:5000" } = {})
         throw new Error("Discovery upstream did not return a direct document");
       const body = response.status === 304 ? "" : await response.text();
       if (response.status === 200) {
-        if (!/^application\/json\b/i.test(response.headers.get("content-type") ?? "") ||
+        if (!/^application\/(?:a2a\+)?json\b/i.test(response.headers.get("content-type") ?? "") ||
             Buffer.byteLength(body) > 64 * 1024)
           throw new Error("Invalid discovery document");
         JSON.parse(body);
@@ -83,6 +83,7 @@ export function agentDiscoveryProxy({ upstream = "http://127.0.0.1:5000" } = {})
       res.end(req.method === "HEAD" ? "" : body);
     } catch {
       res.statusCode = 503;
+      res.setHeader("Content-Type", "application/json; charset=utf-8");
       res.setHeader("Cache-Control", "no-store");
       res.end(JSON.stringify({ error: "DISCOVERY_UNAVAILABLE" }));
     }

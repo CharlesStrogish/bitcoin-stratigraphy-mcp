@@ -128,6 +128,6 @@ test("Move 3A: daily-stratum-snapshot.yml contract, fail-closed verify-stratum-l
     path.join(root, "artifacts/bitcoin-stratigraphy-dashboard/public/static/bs-verify.mjs"),
     "utf8",
   );
-  assert.equal(Buffer.byteLength(bundle, "utf8"), 49252);
+  assert.equal(Buffer.byteLength(bundle, "utf8"), 49440);
   assert.ok(!bundle.includes("fetch("));
 });

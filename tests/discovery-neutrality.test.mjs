@@ -96,9 +96,10 @@ test("neutrality.json is signed, carries both principles and is cross-linked", a
   const covenant = await json("covenant.json");
   assert.equal(document.invariants.economic_covenant.covenant_sha256, covenant.canonical_sha256);
   const card = await json("agent-card.json");
-  for (const link of [card.links.neutrality, card.neutrality_url, MCP_SERVER_INFO.neutrality_url])
+  const trust = card.capabilities.extensions.find((entry) => entry.uri.endsWith("/extensions/trust/v1")).params;
+  for (const link of [trust.links.neutrality, trust.neutrality_url, MCP_SERVER_INFO.neutrality_url])
     assert.equal(link, "https://bitcoinstratigraphy.com/.well-known/neutrality.json");
-  assert.equal(card.neutrality_canonical_sha256, document.canonical_sha256);
+  assert.equal(trust.neutrality_canonical_sha256, document.canonical_sha256);
   assert.equal(MCP_SERVER_INFO.neutrality_canonical_sha256, document.canonical_sha256);
 });
 

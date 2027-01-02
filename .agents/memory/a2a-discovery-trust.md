@@ -26,3 +26,7 @@ would invalidate historical verification.
 **How to apply:** Reuse the already-loaded integrity key without new key or
 secret creation. Compare public key identifiers and preserve independent client
 pins; publishing a JWKS or a `jku` does not establish trust by itself.
+
+The card is strict A2A v1.0: custom metadata goes in an advisory
+`capabilities.extensions[]` entry, never on the root or a skill. The dashboard
+discovery proxy checks the upstream media type, so change both together.

@@ -332,10 +332,11 @@ test("Step 3: free GET/HEAD /api/v1/guard/context/sample returns real determinis
   assert.equal(facilitatorState.settleCalls, 0);
 
   const card = await (await fetch(`${base}/.well-known/agent-card.json`)).json();
-  assert.equal(card.sample_url, "https://bitcoinstratigraphy.com/api/v1/guard/context/sample");
-  assert.equal(card.sampleUrl, "https://bitcoinstratigraphy.com/api/v1/guard/context/sample");
-  assert.equal(card.sampleInvocationUrl, "https://bitcoinstratigraphy.com/api/v1/guard/context/verify");
-  assert.equal(card.links.covenantRules, "https://bitcoinstratigraphy.com/.well-known/covenant-rules.json");
+  const trust = card.capabilities.extensions.find((entry) => entry.uri.endsWith("/extensions/trust/v1")).params;
+  assert.equal(trust.sample_url, "https://bitcoinstratigraphy.com/api/v1/guard/context/sample");
+  assert.equal(trust.sampleUrl, "https://bitcoinstratigraphy.com/api/v1/guard/context/sample");
+  assert.equal(trust.sampleInvocationUrl, "https://bitcoinstratigraphy.com/api/v1/guard/context/verify");
+  assert.equal(trust.links.covenantRules, "https://bitcoinstratigraphy.com/.well-known/covenant-rules.json");
 });
 
 test("Step 4: Idempotency-Key replays settled 200 without re-charging, fails closed 409 on payload mutation, rejects malformed keys 400, and never caches 402", async (t) => {

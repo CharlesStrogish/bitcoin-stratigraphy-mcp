@@ -109,7 +109,7 @@ test("Move 2 Release Readiness: @bitcoinstratigraphy/verify v0.1.0 (npm), sdk/py
   const oasCompact = JSON.stringify(
     parseYaml(readFileSync(path.join(root, "lib/api-spec/openapi.yaml"), "utf8")),
   );
-  assert.equal(Buffer.byteLength(oasCompact, "utf8"), 293113);
+  assert.equal(Buffer.byteLength(oasCompact, "utf8"), 293332);
 
   const paycheck = await (await fetch(`${base}/.well-known/paycheck.json`)).json();
   assert.equal(paycheck.endpoints.length, 4);
@@ -118,7 +118,7 @@ test("Move 2 Release Readiness: @bitcoinstratigraphy/verify v0.1.0 (npm), sdk/py
     path.join(root, "artifacts/bitcoin-stratigraphy-dashboard/public/static/bs-verify.mjs"),
     "utf8",
   );
-  assert.equal(Buffer.byteLength(bundle, "utf8"), 49252);
+  assert.equal(Buffer.byteLength(bundle, "utf8"), 49440);
   assert.ok(!bundle.includes("fetch("));
 
   const head = await (await fetch(`${base}/api/v1/stratum/head`)).json();

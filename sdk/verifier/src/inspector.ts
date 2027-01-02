@@ -570,10 +570,15 @@ export async function inspectA2aAgentCard(
     typeof cardJson.name === "string" && cardJson.name.trim().length > 0;
   if (!hasName) errors.push("missing_name");
 
+  const isSecureUrl = (value: unknown) =>
+    typeof value === "string" &&
+    value.startsWith(SECURE_SCHEME_PREFIX) &&
+    value.length > SECURE_SCHEME_PREFIX.length;
+  // A2A v1.0 lists endpoints in supportedInterfaces; v0.3 used a root url.
   const hasValidUrl =
-    typeof cardJson.url === "string" &&
-    cardJson.url.startsWith(SECURE_SCHEME_PREFIX) &&
-    cardJson.url.length > SECURE_SCHEME_PREFIX.length;
+    isSecureUrl(cardJson.url) ||
+    (Array.isArray(cardJson.supportedInterfaces) &&
+      cardJson.supportedInterfaces.some((entry) => isPlainRecord(entry) && isSecureUrl(entry.url)));
   if (!hasValidUrl) errors.push("invalid_or_missing_url");
 
   const hasVersion =
@@ -634,10 +639,13 @@ export async function inspectA2aAgentCard(
     ["mandate_schema_url", "mandate_schema_url declared"],
     ["offline_verifier_bundle_url", "offline_verifier_bundle_url declared"],
   ] as const;
+  // Strict v1.0 cards carry these inside an extension's params.
+  const extensions = isPlainRecord(cardJson.capabilities) ? cardJson.capabilities.extensions : undefined;
+  const sources = [cardJson, ...(Array.isArray(extensions) ? extensions : [])
+    .map((entry) => (isPlainRecord(entry) ? entry.params : undefined))
+    .filter(isPlainRecord)];
   for (const [key, label] of infoFields) {
-    const present =
-      typeof cardJson[key] === "string" &&
-      (cardJson[key] as string).startsWith(SECURE_SCHEME_PREFIX);
+    const present = sources.some((source) => isSecureUrl(source[key]));
     checks.push({
       id: `info_${key}`,
       label,

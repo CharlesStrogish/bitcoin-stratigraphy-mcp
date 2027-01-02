@@ -220,7 +220,7 @@ test("proof JSON links use real allowlisted navigation handlers rather than a su
     assert.equal(response.status, 200, path);
     assert.match(
       response.headers.get("content-type"),
-      /application\/json/,
+      path.endsWith("agent-card.json") ? /application\/a2a\+json/ : /application\/json/,
       path,
     );
     const body = await response.json();

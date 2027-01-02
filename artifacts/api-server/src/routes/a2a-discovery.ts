@@ -12,7 +12,7 @@ export function registerA2aDiscoveryRoutes(
 ): void {
   const { agentCard, jwks } = buildA2aDiscovery(integrityKey);
   for (const [path, document, mediaType] of [
-    [A2A_DISCOVERY_PATHS[0], agentCard, "application/json"],
+    [A2A_DISCOVERY_PATHS[0], agentCard, "application/a2a+json"],
     [A2A_DISCOVERY_PATHS[2], agentCard, "application/json"],
     [A2A_DISCOVERY_PATHS[1], jwks, "application/jwk-set+json"],
   ] as const) {

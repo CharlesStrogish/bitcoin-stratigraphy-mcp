@@ -245,6 +245,6 @@ test("SEO & AI-Agent Discovery Dominance Sync (PB-1–PB-6 Parity)", async (t) =
     path.join(root, "artifacts/bitcoin-stratigraphy-dashboard/public/static/bs-verify.mjs"),
     "utf8",
   );
-  assert.equal(Buffer.byteLength(bundleText, "utf8"), 49252);
+  assert.equal(Buffer.byteLength(bundleText, "utf8"), 49440);
   assert.ok(!bundleText.includes("fetch("), "bs-verify.mjs must have zero fetch( calls");
 });

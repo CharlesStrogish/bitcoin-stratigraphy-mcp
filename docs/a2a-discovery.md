@@ -5,6 +5,18 @@ custom protocol-binding URI. It does **not** advertise a native A2A JSON-RPC,
 gRPC or HTTP+JSON message endpoint, streaming, push notifications, or an extended
 card. The AI Catalog links both the minimal MCP card and this signed card.
 
+## Card shape
+
+The card uses only A2A v1.0 `AgentCard` and `AgentSkill` fields, and
+`/.well-known/agent-card.json` is served as `application/a2a+json`. Anything
+else lives in `capabilities.extensions[]`, all advisory (`required: false`):
+
+- `.../a2a-x402/...`: x402 price terms.
+- `https://a2a-registry.org/extensions/registry/v1`: domain identity and the
+  live inbound payment rails.
+- `https://bitcoinstratigraphy.com/extensions/trust/v1`: neutrality, covenant
+  and offline-proof links, client packages and `skillEndpoints`.
+
 ## Signing identity and fallback
 
 The application passes the **same loaded Ed25519 KeyObject** used by

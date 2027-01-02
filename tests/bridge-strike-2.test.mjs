@@ -450,20 +450,13 @@ test("Step 4: Discovery, 402 extensions, covenant rules, telemetry, OpenAPI (< 1
   const x402Text = await (await fetch(`${base}/.well-known/x402.json`)).text();
   assert.ok(Buffer.byteLength(x402Text, "utf8") < 16 * 1024);
   const x402Doc = JSON.parse(x402Text);
-  assert.equal(
-    x402Doc.enterprise_settlement_rails.aws_billing_x402.quote_url,
-    "https://bitcoinstratigraphy.com/api/v1/billing/aws-x402/quote",
-  );
-  assert.equal(
-    x402Doc.enterprise_settlement_rails.circle_batched_usdc.status_url,
-    "https://bitcoinstratigraphy.com/api/v1/settlement/circle-batch/status",
-  );
+  assert.doesNotMatch(x402Text, /aws[-_]|circle|enterprise_settlement_rails/i);
 
   // agent-card.json advertises no rail that covenant.json does not list.
   const cardText = await (await fetch(`${base}/.well-known/agent-card.json`)).text();
   assert.doesNotMatch(cardText, /aws_billing_x402|circle_batched_usdc|enterprise_settlement_rails/);
 
-  // 402 challenge advertises extensions.settlement_rails alongside extensions.bazaar
+  // 402 challenge carries extensions.bazaar and no unshipped rail
   const unpaid = await fetch(`${base}/api/v1/guard/context/verify`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -477,19 +470,8 @@ test("Step 4: Discovery, 402 extensions, covenant rules, telemetry, OpenAPI (< 1
     Buffer.from(unpaid.headers.get("payment-required"), "base64").toString("utf8"),
   );
   assert.ok(challenge.extensions.bazaar);
-  assert.equal(
-    challenge.extensions.settlement_rails.info.aws_billing_x402_quote_url,
-    "https://bitcoinstratigraphy.com/api/v1/billing/aws-x402/quote",
-  );
-  assert.equal(
-    challenge.extensions.settlement_rails.info.circle_batch_quote_url,
-    "https://bitcoinstratigraphy.com/api/v1/settlement/circle-batch/quote",
-  );
-  assert.equal(
-    challenge.extensions.settlement_rails.schema.$schema,
-    "https://json-schema.org/draft/2020-12/schema",
-  );
-  assert.equal(challenge.extensions.settlement_rails.schema.additionalProperties, false);
+  assert.equal(challenge.extensions?.settlement_rails, undefined);
+  assert.doesNotMatch(JSON.stringify(challenge), /aws[-_]|circle/i);
 
   // covenant-rules.json lists no unprovisioned rail and preserves 2100 bps floor
   const rulesDoc = await (await fetch(`${base}/.well-known/covenant-rules.json`)).json();
@@ -524,9 +506,9 @@ test("Step 4: Discovery, 402 extensions, covenant rules, telemetry, OpenAPI (< 1
   // OpenAPI documents all 3 new paths and stays < 1 MB
   const oas = parseYaml(readFileSync(path.join(root, "lib/api-spec/openapi.yaml"), "utf8"));
   assert.ok(Buffer.byteLength(JSON.stringify(oas), "utf8") < 1024 * 1024);
-  assert.ok(oas.paths["/v1/billing/aws-x402/quote"]?.post?.responses?.["200"]);
-  assert.ok(oas.paths["/v1/settlement/circle-batch/quote"]?.post?.responses?.["200"]);
-  assert.ok(oas.paths["/v1/settlement/circle-batch/status"]?.get?.responses?.["200"]);
+  assert.equal(oas.paths["/v1/billing/aws-x402/quote"], undefined);
+  assert.equal(oas.paths["/v1/settlement/circle-batch/quote"], undefined);
+  assert.equal(oas.paths["/v1/settlement/circle-batch/status"], undefined);
 
   // README.md includes 1-line copy-ready docs link right above ## 1-Line Installation
   const readme = readFileSync(path.join(root, "README.md"), "utf8");

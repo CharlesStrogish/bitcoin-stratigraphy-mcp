@@ -38,7 +38,7 @@ import { verifyAnyArtifact } from "@bitcoinstratigraphy/verify";
 const jwks = await (await fetch("https://bitcoinstratigraphy.com/.well-known/jwks.json")).json();
 const pqcJwks = await (await fetch("https://bitcoinstratigraphy.com/.well-known/jwks-pqc.json")).json();
 
-// 1. Call-0 Global Public MCP Drift Stratum query ($0.005 via x402 V2 / L402 / AWS Billing USD)
+// 1. Call-0 Global Public MCP Drift Stratum query ($0.005 via x402 V2)
 const stratumRes = await fetch("https://bitcoinstratigraphy.com/api/v1/stratum/drift/query", {
   method: "POST",
   headers: { "Content-Type": "application/json", "PAYMENT-SIGNATURE": x402PaymentHeader },
@@ -86,6 +86,6 @@ if (!verified.valid) {
 
 - **Browser Offline Inspector (`connect-src 'none'`):** [https://bitcoinstratigraphy.com/static/verify.html#inspector](https://bitcoinstratigraphy.com/static/verify.html#inspector)
 - **Live 51-Server Public MCP Stratum Directory:** `https://bitcoinstratigraphy.com/api/v1/stratum/servers`
-- **Enterprise Routing & 5 Settlement Rails:** [https://bitcoinstratigraphy.com/enterprise-routing](https://bitcoinstratigraphy.com/enterprise-routing)
+- **Enterprise Routing & 4 Settlement Rails:** [https://bitcoinstratigraphy.com/enterprise-routing](https://bitcoinstratigraphy.com/enterprise-routing)
 - **Architecture Audit Guide (PB-1–PB-6):** [https://bitcoinstratigraphy.com/blog/zero-custody-ai-agent-security-six-layer-moat-pb1-pb6/](https://bitcoinstratigraphy.com/blog/zero-custody-ai-agent-security-six-layer-moat-pb1-pb6/)
 - **Developer Documentation:** [https://bitcoinstratigraphy.com/docs](https://bitcoinstratigraphy.com/docs)

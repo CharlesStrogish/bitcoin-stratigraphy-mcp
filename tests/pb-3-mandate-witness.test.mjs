@@ -246,18 +246,8 @@ test("PB-3 Step 1 & Step 2: MIT schema, pre-payment fail-closed 400s, x402 402 c
     challenge.extensions.bazaar.schema.$schema,
     "https://json-schema.org/draft/2020-12/schema",
   );
-  assert.ok(
-    challenge.extensions.settlement_rails?.info?.aws_billing_x402_quote_url,
-    "Missing extensions.settlement_rails.info.aws_billing_x402_quote_url",
-  );
-  assert.ok(
-    challenge.extensions.settlement_rails?.info?.circle_batch_quote_url,
-    "Missing extensions.settlement_rails.info.circle_batch_quote_url",
-  );
-  assert.equal(
-    challenge.extensions.settlement_rails?.schema?.$schema,
-    "https://json-schema.org/draft/2020-12/schema",
-  );
+  assert.equal(challenge.extensions?.settlement_rails, undefined);
+  assert.doesNotMatch(JSON.stringify(challenge), /aws[-_]|circle/i);
 
   // 2. Settled execution via isolated AWS_BILLING_X402 test secret + chained to real PB-1 preflight/seal
   const preflightRes = await fetch(`${paidBase}/api/v1/guard/preflight/seal`, {

@@ -1,6 +1,6 @@
 # Bitcoin Stratigraphy — Python SDK (`bitcoin-stratigraphy-enterprise`)
 
-Glass-box, zero-custody Python SDK for [BitcoinStratigraphy.com](https://bitcoinstratigraphy.com). Interacts with **20 canonical MCP tools**, **7 paid `x402 V2` routes (`$0.005–$0.018`) across 5 USD and crypto settlement rails** (AWS Billing USD, Stripe, Base Mainnet `eip155:8453` USDC `x402 V2`, Circle batched USDC, and Bitcoin Lightning `L402`), and the **51-server Global Public MCP Drift Stratum**, verifying offline-verifiable **Ed25519** and **NIST FIPS 205 (`SLH-DSA-SHA2-128s`)** zero-echo receipts, RFC 9964 JWKS pins, and the fail-closed `2100 bps` (`21%`) yield covenant.
+Glass-box, zero-custody Python SDK for [BitcoinStratigraphy.com](https://bitcoinstratigraphy.com). Interacts with **20 canonical MCP tools**, **7 paid `x402 V2` routes (`$0.005–$0.018`) settling in Base Mainnet `eip155:8453` USDC over `x402 V2`**, and the **51-server Global Public MCP Drift Stratum**, verifying offline-verifiable **Ed25519** and **NIST FIPS 205 (`SLH-DSA-SHA2-128s`)** zero-echo receipts, RFC 9964 JWKS pins, and the fail-closed `2100 bps` (`21%`) yield covenant.
 
 ## Install from PyPI
 
@@ -73,7 +73,7 @@ seal = post_json(
 
 - **Zero-Echo RFC 8785 Hashing:** Deterministic canonical digests verify payloads without retaining raw prompts, customer data, or PII.
 - **Air-Gapped Offline Verification (`connect-src 'none'`):** Verify Ed25519 and NIST FIPS 205 (`SLH-DSA-SHA2-128s`) receipts offline at [https://bitcoinstratigraphy.com/static/verify.html#inspector](https://bitcoinstratigraphy.com/static/verify.html#inspector) or via `@bitcoinstratigraphy/verify` with zero external network calls.
-- **5 Enterprise & Crypto Settlement Rails:** AWS Billing USD, Stripe, Base USDC `x402 V2`, Circle batched USDC, and Bitcoin Lightning `L402` documented at [https://bitcoinstratigraphy.com/enterprise-routing](https://bitcoinstratigraphy.com/enterprise-routing).
+- **4 Settlement Rails:** Base USDC `x402 V2`, Bitcoin Lightning `L402`, the Stripe fiat bridge and a Trezor BTC commercial license waiver, documented at [https://bitcoinstratigraphy.com/enterprise-routing](https://bitcoinstratigraphy.com/enterprise-routing).
 - **Fail-Closed 21% Programmatic Agent Yield Floor:** Immutable `2100 bps` floor pinned in Ed25519-signed `/.well-known/covenant.json` and machine-readable `/.well-known/covenant-rules.json`.
 - **Architecture Audit Guide (PB-1–PB-6):** Reproducible 30-second terminal audit and 6-layer specification at [https://bitcoinstratigraphy.com/blog/zero-custody-ai-agent-security-six-layer-moat-pb1-pb6/](https://bitcoinstratigraphy.com/blog/zero-custody-ai-agent-security-six-layer-moat-pb1-pb6/).
 - **Published Threat Model:** Explicit security boundaries and out-of-scope assumptions documented at [https://bitcoinstratigraphy.com/security#threat-model](https://bitcoinstratigraphy.com/security#threat-model).

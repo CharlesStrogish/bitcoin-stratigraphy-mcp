@@ -93,7 +93,7 @@ test("enterprise liability copy is concise and high-contrast without changing th
     "artifacts/bitcoin-stratigraphy-dashboard/src/pages/enterprise.tsx",
   ).replace(/\s+/g, " ");
   assert.match(source, /<p className="subtitle"> <strong className="text-foreground font-semibold"> Shared, mutable cloud logs create evidentiary blind spots during cross-vendor AI incidents\./);
-  assert.match(source, /<span className="text-foreground"> Deploy zero-custody AI agent security behind your own firewall—delivering tamper-evident Ed25519 \+ NIST FIPS 205 receipts, RFC 6962 Article 12 Flight Recorders, and MIT-licensed offline verification, alongside enterprise AWS Billing USD and Stripe wholesale routing\./);
+  assert.match(source, /<span className="text-foreground"> Deploy zero-custody AI agent security behind your own firewall—delivering tamper-evident Ed25519 \+ NIST FIPS 205 receipts, RFC 6962 Article 12 Flight Recorders, and MIT-licensed offline verification, alongside Stripe prepaid access and Base USDC x402 routing\./);
   assert.match(source, /className="ent-hero"/);
   assert.match(source, /className="ent-cta-row"/);
 });

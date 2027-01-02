@@ -5,12 +5,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Enterprise AI Agent Wholesale Routing (AWS, Azure, Google A2A) | Bitcoin Stratigraphy</title>
-<meta name="description" content="Copy-ready AWS Bedrock AgentCore, Azure APIM &amp; Google A2A/AP2 routing for 7 zero-custody security endpoints ($0.005–$0.018), 5 settlement rails &amp; 2100 bps signed yield.">
+<meta name="description" content="Copy-ready AWS Bedrock AgentCore, Azure APIM &amp; Google A2A/AP2 routing for 7 zero-custody security endpoints ($0.005–$0.018), 4 settlement rails &amp; 2100 bps signed yield.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://bitcoinstratigraphy.com/enterprise-routing">
 <link rel="alternate" type="application/json" title="MCP discovery manifest" href="https://bitcoinstratigraphy.com/.well-known/mcp.json">
 <meta property="og:title" content="Enterprise AI Agent Wholesale Routing (AWS, Azure, Google A2A) | Bitcoin Stratigraphy">
-<meta property="og:description" content="Copy-ready AWS Bedrock AgentCore, Azure APIM &amp; Google A2A/AP2 routing for 7 zero-custody security endpoints ($0.005–$0.018), 5 settlement rails &amp; 2100 bps signed yield.">
+<meta property="og:description" content="Copy-ready AWS Bedrock AgentCore, Azure APIM &amp; Google A2A/AP2 routing for 7 zero-custody security endpoints ($0.005–$0.018), 4 settlement rails &amp; 2100 bps signed yield.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://bitcoinstratigraphy.com/enterprise-routing">
 <meta property="og:image" content="https://bitcoinstratigraphy.com/og-image.png?v=20261218">
@@ -21,7 +21,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:url" content="https://bitcoinstratigraphy.com/enterprise-routing">
 <meta name="twitter:title" content="Enterprise AI Agent Wholesale Routing (AWS, Azure, Google A2A) | Bitcoin Stratigraphy">
-<meta name="twitter:description" content="Copy-ready AWS Bedrock AgentCore, Azure APIM &amp; Google A2A/AP2 routing for 7 zero-custody security endpoints ($0.005–$0.018), 5 settlement rails &amp; 2100 bps signed yield.">
+<meta name="twitter:description" content="Copy-ready AWS Bedrock AgentCore, Azure APIM &amp; Google A2A/AP2 routing for 7 zero-custody security endpoints ($0.005–$0.018), 4 settlement rails &amp; 2100 bps signed yield.">
 <meta name="twitter:image" content="https://bitcoinstratigraphy.com/og-image.png?v=20261218">
 <meta name="twitter:image:alt" content="Bitcoin Stratigraphy — Zero-Custody AI Agent Security">
 <meta name="color-scheme" content="dark light">
@@ -105,7 +105,7 @@
   "@context": "https://schema.org",
   "@type": "TechArticle",
   "headline": "Enterprise AI Agent Wholesale Routing (AWS, Azure, Google A2A)",
-  "description": "Copy-ready AWS Bedrock AgentCore, Azure APIM & Google A2A/AP2 routing for 7 zero-custody security endpoints ($0.005–$0.018), 5 settlement rails & 2100 bps signed yield.",
+  "description": "Copy-ready AWS Bedrock AgentCore, Azure APIM & Google A2A/AP2 routing for 7 zero-custody security endpoints ($0.005–$0.018), 4 settlement rails & 2100 bps signed yield.",
   "url": "https://bitcoinstratigraphy.com/enterprise-routing",
   "mainEntityOfPage": "https://bitcoinstratigraphy.com/enterprise-routing",
   "author": {
@@ -225,7 +225,7 @@
     <section class="panel pad" aria-labelledby="sec-matrix">
       <div class="kicker">Section 02 / Settlement Architecture</div>
       <h2 id="sec-matrix">Fail-Closed Multi-Rail Settlement Matrix</h2>
-      <p class="er-note">All five live rails enforce strict fail-closed verification before executing paid guards and map to the immutable <code>2100 bps</code> Programmatic Agent Yield covenant.</p>
+      <p class="er-note">Four settlement rails are live. The 7 guard, witness and stratum routes settle per call in Base USDC over x402; Lightning L402 and Stripe cover MCP and prepaid access, and the Bitcoin waiver covers commercial licensing. Only the first three count toward the <code>2100 bps</code> Programmatic Agent Yield covenant.</p>
       <div class="table-scroll">
         <table>
           <thead>
@@ -246,20 +246,6 @@
               <td>Eligible</td>
             </tr>
             <tr>
-              <td><strong>Circle Batched USDC</strong></td>
-              <td><code>circle_batched_usdc</code> (<code>eip155:8453</code>)</td>
-              <td>Off-chain zero-echo voucher batching (<code>$1.00</code> default threshold, 3600s window; fail-closed until provisioned)</td>
-              <td><code>X-Circle-Batch-Voucher</code> or <code>PAYMENT-SIGNATURE</code></td>
-              <td>Eligible</td>
-            </tr>
-            <tr>
-              <td><strong>AWS Cloud Billing</strong></td>
-              <td><code>AWS_BILLING_X402</code> (<code>USD</code>)</td>
-              <td>JWKS-signed integer micro-USD quotes (<code>15m</code> TTL, fail-closed with Base USDC <code>402</code> fallback)</td>
-              <td><code>X-AWS-Billing-X402-Token</code> or <code>PAYMENT-SIGNATURE</code></td>
-              <td>Eligible</td>
-            </tr>
-            <tr>
               <td><strong>Bitcoin Lightning</strong></td>
               <td><code>L402</code> (Macaroon + Preimage)</td>
               <td>Native Lightning Network settlement &amp; disaster-recovery failover</td>
@@ -273,6 +259,13 @@
               <td><code>POST /api/fiat-mint</code> / Bearer session</td>
               <td>Eligible</td>
             </tr>
+            <tr>
+              <td><strong>Bitcoin License Waiver</strong></td>
+              <td><code>Trezor BIP-84</code> (single-use address)</td>
+              <td>On-chain BTC payment for a time-limited commercial license waiver; not a per-call rail</td>
+              <td><code>POST /api/v1/waivers/*</code></td>
+              <td>Not eligible</td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -282,7 +275,7 @@
     <section class="panel pad" aria-labelledby="sec-aws">
       <div class="kicker">Section 03 / AWS Bedrock AgentCore Gateway</div>
       <h2 id="sec-aws">AWS Bedrock AgentCore Gateway (Target + JWKS Quote Verification)</h2>
-      <p class="er-note">AWS AgentCore ingests the flat <code>&lt; 450 KB</code> <code>/openapi.json</code> schema directly without circular <code>$ref</code> failures, requests Ed25519-signed USD quotes from <code>POST /api/v1/billing/aws-x402/quote</code>, verifies quotes offline against <code>/.well-known/jwks.json</code>, and falls back deterministically to Base USDC <code>PAYMENT-REQUIRED</code> if <code>AWS_BILLING_X402</code> metering credentials are not yet provisioned.</p>
+      <p class="er-note">AWS AgentCore ingests the flat <code>&lt; 450 KB</code> <code>/openapi.json</code> schema directly without circular <code>$ref</code> failures, and pays each call with Base USDC from the <code>PAYMENT-REQUIRED</code> challenge.</p>
 
       <h3 class="er-config-title">Config 3A — AWS AgentCore Gateway OpenAPI Target Manifest (JSON)</h3>
       <div class="bs-code-block" data-bs-code-block>
@@ -306,7 +299,6 @@
   "outboundHeaders": {
     "propagate": [
       "Idempotency-Key",
-      "X-AWS-Billing-X402-Token",
       "PAYMENT-SIGNATURE"
     ],
     "exposeResponseHeaders": [
@@ -324,36 +316,15 @@
         <span class="bs-code-sr-status" role="status" aria-live="polite"></span>
       </div>
 
-      <h3 class="er-config-title">Config 3B — Request &amp; Verify JWKS-Signed <code>AWS_BILLING_X402</code> USD Quote (Bash / cURL)</h3>
-      <div class="bs-code-block" data-bs-code-block>
-        <div class="bs-code-header">
-          <span class="bs-code-lang">BASH</span>
-          <div class="bs-code-actions">
-            <button type="button" class="bs-code-btn bs-code-wrap-btn" data-bs-wrap aria-pressed="false" aria-label="Toggle line wrapping">Wrap</button>
-            <button type="button" class="bs-code-btn bs-code-copy-btn" data-bs-copy aria-label="Copy AWS_BILLING_X402 cURL commands">Copy</button>
-          </div>
-        </div>
-        <pre class="code" tabindex="0" aria-label="AWS_BILLING_X402 USD quote cURL commands"><code class="language-bash"># 1. Request a JWKS-signed integer micro-USD quote (100x FIPS 205 post-quantum attestations = $1.500 USD)
-curl -s -X POST https://bitcoinstratigraphy.com/api/v1/billing/aws-x402/quote \
-  -H "Content-Type: application/json" \
-  -d '{
-    "route": "/api/v1/guard/pqc/attest",
-    "quantity": 100
-  }' | jq '{ok, quote_id: .quote.quote_id, total_usd: .quote.total_price_usd, kid: .signature.kid, mode: .quote.settlement_mode, jws_compact}'
-
-# 2. Fetch RFC 9964 JWKS public key for offline Ed25519 signature verification
-curl -s https://bitcoinstratigraphy.com/.well-known/jwks.json | jq '.keys[] | {kid, kty, crv, use}'</code></pre>
-        <span class="bs-code-sr-status" role="status" aria-live="polite"></span>
-      </div>
     </section>
 
     <!-- SECTION 4: MICROSOFT AZURE AI GATEWAY / APIM -->
     <section class="panel pad" aria-labelledby="sec-azure">
       <div class="kicker">Section 04 / Microsoft Azure AI Gateway (APIM)</div>
       <h2 id="sec-azure">Microsoft Azure AI Gateway / APIM (Fail-Closed Policy XML)</h2>
-      <p class="er-note">Azure API Management (AI Gateway) imports <code>https://bitcoinstratigraphy.com/openapi.json</code> as an API backend and attaches the fail-closed XML policy below to enforce deterministic <code>Idempotency-Key</code> headers, preserve x402 V2 / Circle Batched USDC settlement headers, and prevent silent payload caching or retries on <code>409 Conflict</code>.</p>
+      <p class="er-note">Azure API Management (AI Gateway) imports <code>https://bitcoinstratigraphy.com/openapi.json</code> as an API backend and attaches the fail-closed XML policy below to enforce deterministic <code>Idempotency-Key</code> headers, preserve x402 V2 settlement headers, and prevent silent payload caching or retries on <code>409 Conflict</code>.</p>
 
-      <h3 class="er-config-title">Config 4A — Azure APIM Fail-Closed x402 V2 &amp; Circle Batched Policy (XML)</h3>
+      <h3 class="er-config-title">Config 4A — Azure APIM Fail-Closed x402 V2 Policy (XML)</h3>
       <div class="bs-code-block" data-bs-code-block>
         <div class="bs-code-header">
           <span class="bs-code-lang">XML</span>
@@ -362,7 +333,7 @@ curl -s https://bitcoinstratigraphy.com/.well-known/jwks.json | jq '.keys[] | {k
             <button type="button" class="bs-code-btn bs-code-copy-btn" data-bs-copy aria-label="Copy Azure APIM policy XML">Copy</button>
           </div>
         </div>
-        <pre class="code" tabindex="0" aria-label="Azure APIM Fail-Closed x402 V2 and Circle Batched Policy XML"><code class="language-xml">&lt;policies&gt;
+        <pre class="code" tabindex="0" aria-label="Azure APIM Fail-Closed x402 V2 Policy XML"><code class="language-xml">&lt;policies&gt;
   &lt;inbound&gt;
     &lt;base /&gt;
     &lt;set-backend-service base-url="https://bitcoinstratigraphy.com" /&gt;
@@ -384,8 +355,6 @@ curl -s https://bitcoinstratigraphy.com/.well-known/jwks.json | jq '.keys[] | {k
         &lt;header&gt;PAYMENT-SIGNATURE&lt;/header&gt;
         &lt;header&gt;X-PAYMENT&lt;/header&gt;
         &lt;header&gt;Idempotency-Key&lt;/header&gt;
-        &lt;header&gt;X-AWS-Billing-X402-Token&lt;/header&gt;
-        &lt;header&gt;X-Circle-Batch-Voucher&lt;/header&gt;
         &lt;header&gt;Authorization&lt;/header&gt;
       &lt;/allowed-headers&gt;
       &lt;expose-headers&gt;
@@ -414,34 +383,13 @@ curl -s https://bitcoinstratigraphy.com/.well-known/jwks.json | jq '.keys[] | {k
         <span class="bs-code-sr-status" role="status" aria-live="polite"></span>
       </div>
 
-      <h3 class="er-config-title">Config 4B — Inspect Circle Batched USDC Rail &amp; Request Batched Quote (Bash / cURL)</h3>
-      <div class="bs-code-block" data-bs-code-block>
-        <div class="bs-code-header">
-          <span class="bs-code-lang">BASH</span>
-          <div class="bs-code-actions">
-            <button type="button" class="bs-code-btn bs-code-wrap-btn" data-bs-wrap aria-pressed="false" aria-label="Toggle line wrapping">Wrap</button>
-            <button type="button" class="bs-code-btn bs-code-copy-btn" data-bs-copy aria-label="Copy Circle batched USDC cURL commands">Copy</button>
-          </div>
-        </div>
-        <pre class="code" tabindex="0" aria-label="Circle batched USDC status and quote cURL commands"><code class="language-bash"># Check fail-closed Circle batched settlement status (Base Mainnet eip155:8453, zero PII)
-curl -s https://bitcoinstratigraphy.com/api/v1/settlement/circle-batch/status | jq .
-
-# Request an Ed25519-signed batched USDC quote for 200 context/verify calls ($1.000 USDC)
-curl -s -X POST https://bitcoinstratigraphy.com/api/v1/settlement/circle-batch/quote \
-  -H "Content-Type: application/json" \
-  -d '{
-    "route": "/api/v1/guard/context/verify",
-    "estimated_calls": 200
-  }' | jq '{ok, network: .quote.network, total_usdc: .quote.estimated_total_usdc, kid: .signature.kid}'</code></pre>
-        <span class="bs-code-sr-status" role="status" aria-live="polite"></span>
-      </div>
     </section>
 
     <!-- SECTION 5: GOOGLE CLOUD A2A / AP2 -->
     <section class="panel pad" aria-labelledby="sec-google">
       <div class="kicker">Section 05 / Google Cloud A2A &amp; AP2</div>
       <h2 id="sec-google">Google Cloud A2A / AP2 (Agent2Agent Discovery + x402 V2 Client)</h2>
-      <p class="er-note">Google A2A orchestrators and AP2 payment agents auto-discover all capabilities from <code>/.well-known/agent-card.json</code> (carrying the <code>a2a-x402</code> extension, free <code>sample_url</code>, and <code>enterprise_settlement_rails</code>), verify the immutable <code>2100 bps</code> covenant via <code>/.well-known/covenant.json</code>, and execute idempotent guard calls with Base USDC or Circle Batched settlement.</p>
+      <p class="er-note">Google A2A orchestrators and AP2 payment agents auto-discover all capabilities from <code>/.well-known/agent-card.json</code> (carrying the <code>a2a-x402</code> extension, and free <code>sample_url</code>), verify the immutable <code>2100 bps</code> covenant via <code>/.well-known/covenant.json</code>, and execute idempotent guard calls with Base USDC settlement.</p>
 
       <h3 class="er-config-title">Config 5A — Zero-Dependency A2A Discovery + Idempotent Guard Call (TypeScript)</h3>
       <div class="bs-code-block" data-bs-code-block>
@@ -454,7 +402,7 @@ curl -s -X POST https://bitcoinstratigraphy.com/api/v1/settlement/circle-batch/q
         </div>
         <pre class="code" tabindex="0" aria-label="Google A2A Discovery and Idempotent Guard Call TypeScript"><code class="language-typescript">const BASE_URL = "https://bitcoinstratigraphy.com";
 
-// 1. Discover A2A Agent Card (a2a-x402 extension + sample_url + enterprise rails)
+// 1. Discover A2A Agent Card (a2a-x402 extension + sample_url)
 const agentCard = await fetch(`${BASE_URL}/.well-known/agent-card.json`).then((r) =&gt; r.json());
 
 // 2. Verify live guard schema via zero-payment HTTP 200 sample probe
@@ -478,7 +426,7 @@ const challengeRes = await fetch(`${BASE_URL}/api/v1/guard/context/verify`, {
 if (challengeRes.status === 402) {
   const paymentRequiredB64 = challengeRes.headers.get("PAYMENT-REQUIRED");
   const challenge = JSON.parse(atob(paymentRequiredB64!));
-  // Sign Base Mainnet (eip155:8453) USDC payload or attach enterprise rail token,
+  // Sign Base Mainnet (eip155:8453) USDC payload or then retry,
   // then retry with the EXACT SAME Idempotency-Key header + PAYMENT-SIGNATURE.
   console.log("x402 V2 challenge verified:", challenge.x402Version, challenge.accepts[0].network);
 }</code></pre>
@@ -528,7 +476,7 @@ if (challengeRes.status === 402) {
         </li>
         <li>
           <strong>Signed Yield Covenant (<code>2100 bps</code> Floor) &amp; Qualification Rules</strong>
-          <p>Verify the Ed25519-signed yield floor and five eligible rails at <a href="/.well-known/covenant.json">/.well-known/covenant.json</a> and <a href="/.well-known/covenant-rules.json">/.well-known/covenant-rules.json</a>.</p>
+          <p>Verify the Ed25519-signed yield floor and three yield-eligible rails at <a href="/.well-known/covenant.json">/.well-known/covenant.json</a> and <a href="/.well-known/covenant-rules.json">/.well-known/covenant-rules.json</a>.</p>
         </li>
         <li>
           <strong>Causal Receipt Chaining &amp; Per-Call <code>2100 bps</code> <code>yield_receipt</code></strong>

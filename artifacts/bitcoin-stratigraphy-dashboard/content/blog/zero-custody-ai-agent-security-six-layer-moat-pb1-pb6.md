@@ -145,16 +145,17 @@ Cross-cloud agent commerce mandates commit solely SHA-256 hashes (never raw PII,
   "seller_agent_sha256": "0f9e8d7c6b5a4938271605f4e3d2c1b00f9e8d7c6b5a4938271605f4e3d2c1b0",
   "intent_sha256": "9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b",
   "max_amount_micro_usd": 18000,
-  "settlement_rail": "aws_billing_x402",
+  "settlement_rail": "x402",
   "expires_at": "2026-12-19T00:00:00.000Z"
 }
 ```
 
-## 5. Five Enterprise Settlement Rails (Zero Custody, USD or Crypto)
+## 5. Four Settlement Rails (Zero Custody, USD or Crypto)
 
-Both enterprise procurement teams and autonomous agents settle the exact same 7 paid routes (`$0.005`–`$0.018`) across five rails, all protected by `Idempotency-Key` (`200` cached replay / `409` payload mismatch) and pre-payment fail-closed `HTTP 400` validation:
+The 7 paid routes (`$0.005`–`$0.018`) settle per call in Base Mainnet USDC (`x402 V2`, `eip155:8453`), protected by `Idempotency-Key` (`200` cached replay / `409` payload mismatch) and pre-payment fail-closed `HTTP 400` validation. The platform's other live rails are:
 
-- **Enterprise USD Rails:** `AWS_BILLING_X402` JWKS-signed micro-USD quotes (`POST /api/v1/billing/aws-x402/quote`) and Stripe fiat checkout (including the prepaid `$500` Enterprise API Block for corporate finance teams requiring credit-card billing without crypto custody).
-- **Autonomous Machine Rails:** Base Mainnet USDC (`x402 V2`, `eip155:8453`), Circle batched USDC settlement (`POST /api/v1/settlement/circle-batch/quote`), and Bitcoin Lightning (`L402` Macaroons).
+- **Bitcoin Lightning (`L402` Macaroons)** for MCP and metered REST access.
+- **Stripe fiat checkout**, including the prepaid `$500` Enterprise API Block for finance teams that need card billing without crypto custody.
+- **Trezor BIP-84 BTC waiver**, a single-use address payment for a commercial license waiver.
 
 Inspect the copy-ready AWS Bedrock AgentCore, Azure APIM, and Google A2A/AP2 configurations at [`/enterprise-routing`](/enterprise-routing), test any MCP manifest or receipt offline at [`/static/verify.html#inspector`](/static/verify.html#inspector), review the full interactive API reference at [`/docs`](/docs), or fetch machine-readable payment terms directly from [`/.well-known/x402.json`](/.well-known/x402.json).

@@ -103,13 +103,13 @@ test("Move 2 Release Readiness: @bitcoinstratigraphy/verify v0.1.0 (npm), sdk/py
   const base = `http://127.0.0.1:${srv.address().port}`;
 
   const x402Text = await (await fetch(`${base}/.well-known/x402.json`)).text();
-  assert.equal(Buffer.byteLength(x402Text, "utf8"), 15037);
+  assert.equal(Buffer.byteLength(x402Text, "utf8"), 14608);
   assert.equal(JSON.parse(x402Text).resources.length, 7);
 
   const oasCompact = JSON.stringify(
     parseYaml(readFileSync(path.join(root, "lib/api-spec/openapi.yaml"), "utf8")),
   );
-  assert.equal(Buffer.byteLength(oasCompact, "utf8"), 296505);
+  assert.equal(Buffer.byteLength(oasCompact, "utf8"), 292894);
 
   const paycheck = await (await fetch(`${base}/.well-known/paycheck.json`)).json();
   assert.equal(paycheck.endpoints.length, 4);

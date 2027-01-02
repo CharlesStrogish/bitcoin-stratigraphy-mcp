@@ -38,7 +38,7 @@ async function listen(t, app) {
   return `http://127.0.0.1:${srv.address().port}`;
 }
 
-test("Step 1: GET /enterprise-routing returns HTTP 200 HTML with all 3 gateway configs, 5-rail matrix, discovery links, one-click Copy buttons, and zero black-box copy", async (t) => {
+test("Step 1: GET /enterprise-routing returns HTTP 200 HTML with all 3 gateway configs, 4-rail matrix, discovery links, one-click Copy buttons, and zero black-box copy", async (t) => {
   const app = express();
   registerDocsRoutes(app, path.join(root, "artifacts/api-server/src/public"));
   const base = await listen(t, app);
@@ -63,7 +63,8 @@ test("Step 1: GET /enterprise-routing returns HTTP 200 HTML with all 3 gateway c
   assert.ok(ld.isBasedOn.includes("https://bitcoinstratigraphy.com/openapi.json"));
   assert.ok(ld.isBasedOn.includes("https://bitcoinstratigraphy.com/.well-known/jwks.json"));
 
-  // All 3 cloud gateway configurations + 5 settlement rails + live endpoints
+  // All 3 cloud gateway configurations + 4 settlement rails + live endpoints
+  assert.doesNotMatch(html, /aws[_-]billing|aws[_-]x402|AWS Cloud Billing|circle[_ -]?batch|5 (settlement )?rails|five/i);
   for (const snippet of [
     "Enterprise Wholesale <span>Routing Hub</span>",
     "AWS Bedrock AgentCore",
@@ -73,12 +74,9 @@ test("Step 1: GET /enterprise-routing returns HTTP 200 HTML with all 3 gateway c
     "Google Cloud A2A / AP2",
     "a2a-x402",
     "Base USDC (Instant)",
-    "Circle Batched USDC",
-    "circle_batched_usdc",
-    "AWS Cloud Billing",
-    "AWS_BILLING_X402",
     "Bitcoin Lightning",
     "Enterprise Fiat",
+    "Bitcoin License Waiver",
     "2100 bps",
     "/openapi.json",
     "/.well-known/jwks.json",
@@ -86,9 +84,6 @@ test("Step 1: GET /enterprise-routing returns HTTP 200 HTML with all 3 gateway c
     "/.well-known/agent-card.json",
     "/.well-known/covenant.json",
     "/.well-known/covenant-rules.json",
-    "/api/v1/billing/aws-x402/quote",
-    "/api/v1/settlement/circle-batch/status",
-    "/api/v1/settlement/circle-batch/quote",
     "/api/v1/guard/context/sample",
     "/api/v1/telemetry/gateway",
     "/static/verify.html#pqc-verifier",
@@ -116,7 +111,7 @@ test("Step 1: GET /enterprise-routing returns HTTP 200 HTML with all 3 gateway c
   const preCount = (html.match(/<pre\b/g) ?? []).length;
   const blockCount = (html.match(/data-bs-code-block/g) ?? []).length;
   const copyBtnCount = (html.match(/data-bs-copy/g) ?? []).length;
-  assert.equal(preCount, 6, "expected 6 config/command code blocks (3A, 3B, 4A, 4B, 5A, 5B)");
+  assert.equal(preCount, 4, "expected 4 config/command code blocks (3A, 4A, 5A, 5B)");
   assert.equal(blockCount, preCount);
   assert.equal(copyBtnCount, preCount);
   assert.ok(html.includes('<script src="/docs/assets/install-copy.js"></script>'));

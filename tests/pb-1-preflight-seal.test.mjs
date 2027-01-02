@@ -147,12 +147,8 @@ test("PB-1 Step 1a: input validation fails closed with HTTP 400 BEFORE payment c
     challenge.extensions?.bazaar?.schema?.$schema,
     "https://json-schema.org/draft/2020-12/schema",
   );
-  assert.ok(challenge.extensions?.settlement_rails?.info?.aws_billing_x402_quote_url);
-  assert.ok(challenge.extensions?.settlement_rails?.info?.circle_batch_quote_url);
-  assert.equal(
-    challenge.extensions?.settlement_rails?.schema?.$schema,
-    "https://json-schema.org/draft/2020-12/schema",
-  );
+  assert.equal(challenge.extensions?.settlement_rails, undefined);
+  assert.doesNotMatch(JSON.stringify(challenge), /aws[-_]|circle/i);
 });
 
 test("PB-1 Step 1b: clean execution issues zero-echo dual Ed25519 + NIST FIPS 205 receipt; poisoned context or mutated manifest fails closed; Idempotency-Key replays & 409s", async (t) => {

@@ -350,7 +350,7 @@ test("public llms.txt follows 2026 technical spec with full PB-1–PB-6 parity",
   assert.ok(guide.startsWith("# Bitcoin Stratigraphy\n\n> Zero-custody"));
   for (const required of [
     "## Core Machine Discovery",
-    "## Zero-Custody Paid Endpoints ($0.005–$0.018 across 5 Rails)",
+    "## Zero-Custody Paid Endpoints ($0.005–$0.018, Base USDC x402)",
     "## Free Public Standards, Offline Verifier & Inspector (MIT / Zero Auth)",
     "## Enterprise Integration & Documentation",
     "## Optional / Protocol Reference",

@@ -21,7 +21,6 @@ const load = (name) =>
   tsImport(`../artifacts/api-server/src/${name}.ts`, import.meta.url);
 
 const {
-  SETTLEMENT_RAILS_EXTENSION,
   extractFacilitatorErrorDiagnostics,
   isTransientVerifyError,
 } = await load("lib/x402-guard");
@@ -305,7 +304,7 @@ test("persistent facilitator 503 outage retries once then fails closed with faci
   assert.equal(prHeader.error, "facilitator_verification_unavailable");
 });
 
-test("all 7 paid routes wrap extensions.settlement_rails in x402 V2 { info, schema } envelope and pass strict echoed extension validation", async (t) => {
+test("all 7 paid routes emit only { info, schema } extensions, no unshipped rail, and pass strict echoed extension validation", async (t) => {
   const pqcSecretHex = Buffer.from(
     slh_dsa_sha2_128s.keygen(new Uint8Array(randomBytes(48))).secretKey,
   ).toString("hex");
@@ -417,32 +416,9 @@ test("all 7 paid routes wrap extensions.settlement_rails in x402 V2 { info, sche
       );
     }
 
-    assert.deepEqual(
-      challenge.extensions.settlement_rails,
-      SETTLEMENT_RAILS_EXTENSION,
-      `${route.path} settlement_rails must match canonical { info, schema } envelope`,
-    );
-    assert.equal(
-      challenge.extensions.settlement_rails.info.aws_billing_x402_quote_url,
-      "https://bitcoinstratigraphy.com/api/v1/billing/aws-x402/quote",
-    );
-    assert.equal(
-      challenge.extensions.settlement_rails.info.circle_batch_quote_url,
-      "https://bitcoinstratigraphy.com/api/v1/settlement/circle-batch/quote",
-    );
-    assert.equal(
-      challenge.extensions.settlement_rails.schema.$schema,
-      "https://json-schema.org/draft/2020-12/schema",
-    );
-    assert.equal(challenge.extensions.settlement_rails.schema.type, "object");
-    assert.equal(
-      challenge.extensions.settlement_rails.schema.additionalProperties,
-      false,
-    );
-    assert.deepEqual(challenge.extensions.settlement_rails.schema.required, [
-      "aws_billing_x402_quote_url",
-      "circle_batch_quote_url",
-    ]);
+    assert.equal(challenge.extensions.settlement_rails, undefined, route.path);
+    assert.ok(challenge.extensions.bazaar, route.path);
+    assert.doesNotMatch(JSON.stringify(challenge), /aws[-_]|circle/i, route.path);
 
     const accepted = challenge.accepts[0];
     const paymentHeader = Buffer.from(

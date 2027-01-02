@@ -1,6 +1,6 @@
 # Bitcoin Stratigraphy Data Engine — Complete Agent Reference (v2.1.3)
 
-> Static reference for the platform's 20 Fiduciary-grade MCP Tools at full capacity, 7 paid zero-custody x402 V2 REST endpoints ($0.005–$0.018) across 5 settlement rails, dual Ed25519 + NIST FIPS 205 (SLH-DSA-SHA2-128s) receipts, 2100 bps (21%) programmatic yield accounting, MIT bs.mandate.v1 + @bitcoinstratigraphy/verify offline verifier, and the Global Public MCP Drift Stratum (bs.drift.stratum.v1). The two clearing tools are host-enabled extensions; production clearing settlement and payouts remain disabled. `tools/list` at https://bitcoinstratigraphy.com/mcp is authoritative for that host's enabled tools and current metadata.
+> Static reference for the platform's 20 Fiduciary-grade MCP Tools at full capacity, 7 paid zero-custody x402 V2 REST endpoints ($0.005–$0.018) across 4 settlement rails, dual Ed25519 + NIST FIPS 205 (SLH-DSA-SHA2-128s) receipts, 2100 bps (21%) programmatic yield accounting, MIT bs.mandate.v1 + @bitcoinstratigraphy/verify offline verifier, and the Global Public MCP Drift Stratum (bs.drift.stratum.v1). The two clearing tools are host-enabled extensions; production clearing settlement and payouts remain disabled. `tools/list` at https://bitcoinstratigraphy.com/mcp is authoritative for that host's enabled tools and current metadata.
 
 ## Overview
 
@@ -63,13 +63,12 @@ All four client packages are live on public registries (PyPI and npm), alongside
 | `POST /api/v1/witness/mandate/seal` | `$0.015` | `15000` | `3150` (`$0.003150`) | PB-3 MIT `bs.mandate.v1` Neutral Commerce Witness + RFC 6962 Bitcoin anchor |
 | `POST /api/v1/stratum/drift/query` | `$0.005` | `5000` | `1050` (`$0.001050`) | PB-6 Call-0 Global Public MCP Drift Stratum query & zero-echo observation |
 
-### 5 Supported Enterprise Settlement Rails
+### 4 Live Settlement Rails
 
-1. `x402` — Base Mainnet USDC (`eip155:8453`, x402 V2 `PAYMENT-REQUIRED` / `PAYMENT-SIGNATURE` + V1 fallback).
-2. `circle_batched_usdc` — Circle Batched USDC prepaid enterprise batch quotes (`POST /api/v1/settlement/circle-batch/quote`).
-3. `aws_billing_x402` — AWS Marketplace / Billing JWKS-signed USD quotes & HMAC entitlements (`POST /api/v1/billing/aws-x402/quote`, `X-AWS-Billing-X402-Token`).
-4. `l402` — Bitcoin Lightning L402 macaroons (`Authorization: L402 <macaroon>:<preimage>` or `:NWC_LOOKUP`).
-5. `stripe` — Stripe-hosted Checkout for prepaid Enterprise API Blocks.
+1. `x402` — Base Mainnet USDC (`eip155:8453`, x402 V2 `PAYMENT-REQUIRED` / `PAYMENT-SIGNATURE` + V1 fallback). The 7 routes above settle on this rail.
+2. `l402` — Bitcoin Lightning L402 macaroons (`Authorization: L402 <macaroon>:<preimage>` or `:NWC_LOOKUP`).
+3. `stripe` — Stripe-hosted Checkout for prepaid Enterprise API Blocks.
+4. Trezor BIP-84 BTC waiver — single-use address payment for a commercial license waiver, not a per-call rail.
 
 All 7 routes enforce fail-closed pre-payment HTTP `400` validation before emitting HTTP `402` challenges, support `Idempotency-Key` (`200` cached replay with `Idempotency-Replayed: true`, `409` on payload mismatch), and accept optional PB-2 causal-chain & yield fields (`parent_receipt_hash`, `chain_depth`, `yield_beneficiary_sha256`) returning signed `bs.causal.v1` + `bs.yield.v1` envelopes (`2100 bps` floor pinned at `/.well-known/covenant.json` and `/.well-known/covenant-rules.json`).
 

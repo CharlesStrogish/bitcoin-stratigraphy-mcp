@@ -8,14 +8,12 @@ import { ExactEvmScheme } from "@x402/evm/exact/server";
 import { paymentMiddleware } from "@x402/express";
 import { bazaarResourceServerExtension } from "@x402/extensions/bazaar";
 import {
-  AWS_BILLING_X402_QUOTE_PATH,
   CANONICAL_GUARD_MICRO_USD,
   detectAwsBillingPaymentHeader,
   verifyAwsBillingX402Request,
 } from "./aws-billing-x402";
 import {
   BASE_MAINNET_USDC_ASSET,
-  CIRCLE_BATCH_QUOTE_PATH,
   detectCircleBatchVoucherHeader,
   verifyCircleBatchVoucherRequest,
 } from "./circle-batched-settlement";
@@ -319,41 +317,6 @@ function createGuardResourceServer(
       };
     });
 }
-export const SETTLEMENT_RAILS_EXTENSION = Object.freeze({
-  info: Object.freeze({
-    aws_billing_x402_quote_url: canonicalUrl(AWS_BILLING_X402_QUOTE_PATH),
-    circle_batch_quote_url: canonicalUrl(CIRCLE_BATCH_QUOTE_PATH),
-  }),
-  schema: Object.freeze({
-    $schema: "https://json-schema.org/draft/2020-12/schema",
-    type: "object",
-    properties: Object.freeze({
-      aws_billing_x402_quote_url: Object.freeze({
-        type: "string",
-        format: "uri",
-      }),
-      circle_batch_quote_url: Object.freeze({
-        type: "string",
-        format: "uri",
-      }),
-    }),
-    required: Object.freeze([
-      "aws_billing_x402_quote_url",
-      "circle_batch_quote_url",
-    ]),
-    additionalProperties: false,
-  }),
-});
-
-function withSettlementRailsExtension(
-  extensions: Record<string, unknown>,
-): Record<string, unknown> {
-  return {
-    ...extensions,
-    settlement_rails: SETTLEMENT_RAILS_EXTENSION,
-  };
-}
-
 function sanitizeResourceTags(rawTags: readonly string[]): string[] {
   const seen = new Set<string>();
   const out: string[] = [];
@@ -522,10 +485,7 @@ function enrichPaymentRequiredHeader(
         serviceName: SERVICE_NAME,
         tags: GUARD_ROUTE_TAGS[fullRoutePath] ?? ["security", "x402"],
       },
-      extensions: {
-        ...existingExtensions,
-        settlement_rails: SETTLEMENT_RAILS_EXTENSION,
-      },
+      extensions: existingExtensions,
     };
     return {
       encoded: Buffer.from(JSON.stringify(enriched), "utf8").toString("base64"),
@@ -562,9 +522,7 @@ function buildFallbackBaseUsdcChallenge(
         maxTimeoutSeconds: 300,
       },
     ],
-    extensions: {
-      settlement_rails: SETTLEMENT_RAILS_EXTENSION,
-    },
+    extensions: {},
   };
   return {
     encoded: Buffer.from(JSON.stringify(decoded), "utf8").toString("base64"),
@@ -964,7 +922,7 @@ export function guardPaymentRoutes(
         },
         description: guardDescriptions[mode],
         mimeType: "application/json",
-        extensions: withSettlementRailsExtension(guardDiscovery(mode)),
+        extensions: guardDiscovery(mode),
       },
     ]),
   );
@@ -981,7 +939,7 @@ export function contextGuardPaymentRoutes(
         price: price(env.X402_GUARD_CONTEXT_PRICE, "X402_GUARD_CONTEXT_PRICE"),
       },
       description: contextGuardDescription, mimeType: "application/json",
-      extensions: withSettlementRailsExtension(contextGuardDiscovery()),
+      extensions: contextGuardDiscovery(),
     },
   };
 }
@@ -1078,7 +1036,7 @@ export function pqcAttestPaymentRoutes(
       },
       description: pqcAttestDescription,
       mimeType: "application/json",
-      extensions: withSettlementRailsExtension(pqcAttestDiscovery()),
+      extensions: pqcAttestDiscovery(),
     },
   };
 }
@@ -1138,7 +1096,7 @@ export function preflightSealPaymentRoutes(
       },
       description: preflightSealDescription,
       mimeType: "application/json",
-      extensions: withSettlementRailsExtension(preflightSealDiscovery()),
+      extensions: preflightSealDiscovery(),
     },
   };
 }
@@ -1198,7 +1156,7 @@ export function mandateWitnessPaymentRoutes(
       },
       description: mandateWitnessDescription,
       mimeType: "application/json",
-      extensions: withSettlementRailsExtension(mandateWitnessDiscovery()),
+      extensions: mandateWitnessDiscovery(),
     },
   };
 }
@@ -1258,7 +1216,7 @@ export function stratumDriftQueryPaymentRoutes(
       },
       description: stratumDriftQueryDescription,
       mimeType: "application/json",
-      extensions: withSettlementRailsExtension(stratumDriftQueryDiscovery()),
+      extensions: stratumDriftQueryDiscovery(),
     },
   };
 }

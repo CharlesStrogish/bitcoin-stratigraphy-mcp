@@ -102,7 +102,7 @@ test("SEO & AI-Agent Discovery Dominance Sync (PB-1–PB-6 Parity)", async (t) =
       canonical: `${origin}/enterprise-routing`,
       title: "Enterprise AI Agent Wholesale Routing (AWS, Azure, Google A2A) | Bitcoin Stratigraphy",
       description:
-        "Copy-ready AWS Bedrock AgentCore, Azure APIM & Google A2A/AP2 routing for 7 zero-custody security endpoints ($0.005–$0.018), 5 settlement rails & 2100 bps signed yield.",
+        "Copy-ready AWS Bedrock AgentCore, Azure APIM & Google A2A/AP2 routing for 7 zero-custody security endpoints ($0.005–$0.018), 4 settlement rails & 2100 bps signed yield.",
     },
     {
       route: "/docs",
@@ -235,7 +235,7 @@ test("SEO & AI-Agent Discovery Dominance Sync (PB-1–PB-6 Parity)", async (t) =
 
   // 5. Vault invariants strictly untouched
   const x402Text = await (await fetch(`${base}/.well-known/x402.json`)).text();
-  assert.equal(Buffer.byteLength(x402Text, "utf8"), 15037);
+  assert.equal(Buffer.byteLength(x402Text, "utf8"), 14608);
   assert.equal(JSON.parse(x402Text).resources.length, 7);
 
   const paycheck = await (await fetch(`${base}/.well-known/paycheck.json`)).json();

@@ -1,6 +1,6 @@
 # Bitcoin Stratigraphy
 
-> Zero-custody, glass-box AI agent security and cryptographic notary infrastructure: 20 MCP tools, 7 paid x402 V2 routes ($0.005–$0.018) across 5 settlement rails, dual Ed25519 + NIST FIPS 205 (SLH-DSA-SHA2-128s) receipts, and founder-proof 2100 bps (21%) programmatic yield accounting. Includes the MIT-licensed bs.mandate.v1 commerce schema, @bitcoinstratigraphy/verify zero-network offline verifier & browser inspector, and the Global Public MCP Drift Stratum (bs.drift.stratum.v1).
+> Zero-custody, glass-box AI agent security and cryptographic notary infrastructure: 20 MCP tools, 7 paid x402 V2 routes ($0.005–$0.018) across 4 settlement rails, dual Ed25519 + NIST FIPS 205 (SLH-DSA-SHA2-128s) receipts, and founder-proof 2100 bps (21%) programmatic yield accounting. Includes the MIT-licensed bs.mandate.v1 commerce schema, @bitcoinstratigraphy/verify zero-network offline verifier & browser inspector, and the Global Public MCP Drift Stratum (bs.drift.stratum.v1).
 
 ## Core Machine Discovery
 
@@ -17,9 +17,9 @@
 - [Daily Security Grounding Runbook](/grounding.md): Complete 4-step machine-readable Markdown pre-flight guide and fail-closed verification rules.
 - [Drop-In Agent Skill (SKILL.md)](/SKILL.md): Installable Agent Skill for Claude Code, Cursor, Codex, OpenClaw, and LangGraph with provenance at `/.well-known/agent-skills.json`.
 
-## Zero-Custody Paid Endpoints ($0.005–$0.018 across 5 Rails)
+## Zero-Custody Paid Endpoints ($0.005–$0.018, Base USDC x402)
 
-All 7 routes settle across 5 rails — Base Mainnet USDC (`eip155:8453`, x402 V2/V1), Circle Batched USDC (`circle_batched_usdc`), AWS Billing USD (`aws_billing_x402`), Bitcoin Lightning (`l402`), and Stripe — with `Idempotency-Key` (`200` replay / `409` conflict), fail-closed pre-payment HTTP `400`, optional PB-2 causal chaining (`bs.causal.v1`), and signed `2100 bps` yield receipts (`bs.yield.v1`):
+All 7 routes settle in Base Mainnet USDC (`eip155:8453`, x402 V2/V1), with `Idempotency-Key` (`200` replay / `409` conflict), fail-closed pre-payment HTTP `400`, optional PB-2 causal chaining (`bs.causal.v1`), and signed `2100 bps` yield receipts (`bs.yield.v1`):
 
 - [Pre-Flight Context & Memory Poisoning Guard](/api/v1/guard/context/verify): `POST /api/v1/guard/context/verify` (`$0.005` / `5000` micro-USD; `1050` micro-USD yield) — OWASP ASI01/ASI06 RAG & memory injection guard (`USDC on Base eip155:8453 via x402 v2`).
 - [Universal MCP Anti-Rug-Pull Pin](/api/v1/guard/manifest/pin): `POST /api/v1/guard/manifest/pin` (`$0.005` / `5000` micro-USD; `1050` micro-USD yield) — Canonical RFC 8785 MCP `tools/list` manifest pin (`USDC on Base eip155:8453 via x402 v2`).

@@ -273,7 +273,7 @@ test("real paid single and pipeline HTTP responses return while every relay is u
     return { status: response.status, body: await response.json() };
   };
   try {
-    const call = { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "mesh.get_status", arguments: {} } };
+    const call = { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "stratigraphy.get_digest", arguments: {} } };
     for (const body of [call, { jsonrpc: "2.0", id: 2, method: "tools/pipeline", params: { calls: [call] } }]) {
       const challenge = await post(body);
       assert.equal(challenge.status, 402);

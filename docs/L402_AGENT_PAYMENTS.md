@@ -25,8 +25,8 @@ separate REST router may advertise `btc-lightning`, `l-btc`, or
 does not make those rails available in this MCP flow. Current MCP price
 examples are 250 sats for most paid tools; `proof.list` and `stratigraphy.list`
 are permanently free. Discover live prices without invoices through GET/POST
-`/api/v1/cost` or `stratigraphy://catalog/overview`. Both `payment.get_info`
-query and settle are paid 250-sat L402 calls; settle additionally requires
+`/api/v1/cost` or `stratigraphy://catalog/overview`. `payment.get_info`
+and `mesh.get_status` are also free; settle additionally requires
 authenticated payment evidence.
 
 ## What happens during an L402 call
@@ -50,7 +50,7 @@ under a user-approved spending policy. Configure a hard per-payment and
 aggregate budget before enabling that path.
 
 Ask the service for current prices with the free `GET` or `POST /api/v1/cost`
-quote endpoint (or the paid `payment.get_info` tool) rather than treating a
+quote endpoint (or the free `payment.get_info` tool) rather than treating a
 cached price list as authoritative. See
 [CONNECT.md](https://github.com/CharlesStrogish/bitcoin-stratigraphy-mcp/blob/main/CONNECT.md#tool-catalog-and-pricing) for the endpoint, MCP
 setup, and published tool catalog.

@@ -336,7 +336,7 @@ export default function ManifestoContent({ base = "/" }: { base?: string }) {
                   />
                   <Item
                     label="payment.get_info"
-                    text="Paid 250-sat L402 call in both query and settle modes; settle also requires authenticated payment evidence. Discover prices for free through GET/POST /api/v1/cost or stratigraphy://catalog/overview."
+                    text="Free price query; settle requires authenticated payment evidence. The same prices are available through GET/POST /api/v1/cost or stratigraphy://catalog/overview."
                   />
                 </ul>
               </section>

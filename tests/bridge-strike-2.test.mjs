@@ -498,11 +498,11 @@ test("Step 4: Discovery, 402 extensions, covenant rules, telemetry, OpenAPI (< 1
   );
   assert.equal(challenge.extensions.settlement_rails.schema.additionalProperties, false);
 
-  // covenant-rules.json includes both new rails and preserves 2100 bps floor
+  // covenant-rules.json lists no unprovisioned rail and preserves 2100 bps floor
   const rulesDoc = await (await fetch(`${base}/.well-known/covenant-rules.json`)).json();
   assert.equal(rulesDoc.qualification_rules.yield_floor_bps, 2100);
-  assert.ok(rulesDoc.qualification_rules.eligible_rails.includes("aws_billing_x402"));
-  assert.ok(rulesDoc.qualification_rules.eligible_rails.includes("circle_batched_usdc"));
+  assert.equal(rulesDoc.qualification_rules.eligible_rails.includes("aws_billing_x402"), false);
+  assert.equal(rulesDoc.qualification_rules.eligible_rails.includes("circle_batched_usdc"), false);
 
   // paycheck.json remains untouched with 4 endpoints and 4 requests
   const paycheck = await (await fetch(`${base}/.well-known/paycheck.json`)).json();

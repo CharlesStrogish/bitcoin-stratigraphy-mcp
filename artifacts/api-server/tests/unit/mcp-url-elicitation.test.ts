@@ -490,7 +490,7 @@ for (const version of [legacy, modern]) {
         id: 3,
         method: "tools/call",
         params: {
-          name: "mesh.get_status",
+          name: "stratigraphy.get_digest",
           arguments: {},
           _meta: {
             "io.modelcontextprotocol/protocolVersion": version,
@@ -504,7 +504,7 @@ for (const version of [legacy, modern]) {
           "content-type": "application/json",
           "MCP-Protocol-Version": version,
           "Mcp-Method": "tools/call",
-          "Mcp-Name": "mesh.get_status",
+          "Mcp-Name": "stratigraphy.get_digest",
         },
         body: JSON.stringify(body),
       });

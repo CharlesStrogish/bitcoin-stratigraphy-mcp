@@ -66,9 +66,11 @@ export const clearingToolDefinitions = [
     name: "clearing.create_contract",
     title: "Create A2A Execution Clearing Contract",
     description:
-      "Create a worker contract; return its contract ID (escrow_id) and Lightning funding invoice (invoice). Requires fresh buyer NIP-98 authentication. New request IDs create separate contracts even for the same task_hash; byte-identical retries by the same buyer reuse the contract and its unexpired invoice. Funds remain merchant-controlled; an unpaid invoice is not funding. No automated payouts. Note: Contract state polling, listing, cancellations, and automated refunds are intentionally disabled in this namespace by design to enforce strict manual payout verification and prevent automated drain attacks.",
+      "Create a worker contract; return its contract ID (escrow_id) and Lightning funding invoice (invoice). Requires fresh buyer NIP-98 authentication. New request IDs create separate contracts even for the same task_hash; byte-identical retries by the same buyer reuse the contract and its unexpired invoice. Funds remain merchant-controlled; an unpaid invoice is not funding. No automated payouts. Note: Contract state polling, listing, cancellations, and automated refunds are intentionally disabled in this namespace by design to enforce strict manual payout verification and prevent automated drain attacks. INVOICE TTL: the funding invoice expires 900 seconds (15 minutes) after creation; read expires_at and never pay after it. ERRORS (JSON-RPC error.message): HTTP 400 CLEARING_INVALID_ARGUMENTS, CLEARING_REQUEST_ID_REQUIRED, CLEARING_REQUIRES_DIRECT_SYNCHRONOUS_MCP, CLEARING_UNSUPPORTED_TASK_HASH; 401 NIP98_AUTHENTICATION_REQUIRED; 403 CLEARING_IDENTITY_REVOKED; 503 CLEARING_FUNDING_UNAVAILABLE, CLEARING_INVOICE_PENDING_OR_EXPIRED (do not pay; data.escrow_id names the contract), CLEARING_STORAGE_OR_PROVIDER_UNAVAILABLE.",
     inputSchema: {
       type: "object",
+      description:
+        "All three fields are required. Returns an invoice that expires after 900 seconds; errors are reported in JSON-RPC error.message.",
       additionalProperties: false,
       properties: {
         worker_pubkey: {
@@ -111,9 +113,11 @@ export const clearingToolDefinitions = [
     name: "clearing.settle_contract",
     title: "Settle A2A Clearing Contract Proof",
     description:
-      "Record a funded escrow contract as settled with a signed Groth16 preimage receipt. Production uses the Solo Founder Genesis key; opted-in local development retains its separate key and receipt domain. Requires the exact NIP-98 worker, task/escrow-bound proof and merchant-confirmed invoice funding before an atomic, idempotent evidence commit. No automated payout, arbitrary-execution guarantee or legal indemnity. Funds remain merchant-controlled. Note: Contract state polling, listing, cancellations, and automated refunds are intentionally disabled in this namespace by design to enforce strict manual payout verification and prevent automated drain attacks.",
+      "Record a funded escrow contract as settled with a signed Groth16 preimage receipt. Production uses the Solo Founder Genesis key; opted-in local development retains its separate key and receipt domain. Requires the exact NIP-98 worker, task/escrow-bound proof and merchant-confirmed invoice funding before an atomic, idempotent evidence commit. No automated payout, arbitrary-execution guarantee or legal indemnity. Funds remain merchant-controlled. Note: Contract state polling, listing, cancellations, and automated refunds are intentionally disabled in this namespace by design to enforce strict manual payout verification and prevent automated drain attacks. FUNDING DEADLINE: the invoice from clearing.create_contract expires 900 seconds after creation. Repeating an identical successful proof returns the stored receipt. ERRORS (JSON-RPC error.message): HTTP 400 CLEARING_INVALID_ARGUMENTS, CLEARING_INVALID_EXECUTION_PROOF; 401 NIP98_AUTHENTICATION_REQUIRED; 403 CLEARING_IDENTITY_REVOKED, CLEARING_WORKER_NOT_AUTHORIZED; 409 CLEARING_FUNDING_NOT_CONFIRMED, CLEARING_CONTRACT_NOT_FUNDABLE, CLEARING_SETTLEMENT_CONFLICT, CLEARING_INVALID_CONTRACT_AMOUNT; 503 CLEARING_EXECUTION_VERIFIER_UNAVAILABLE, CLEARING_FUNDING_VERIFICATION_UNAVAILABLE, CLEARING_PRODUCTION_PAYOUT_DISABLED, CLEARING_STORAGE_OR_PROVIDER_UNAVAILABLE.",
     inputSchema: {
       type: "object",
+      description:
+        "Supply escrow_id and execution_trace; omit payout_invoice. Errors are reported in JSON-RPC error.message.",
       additionalProperties: false,
       properties: {
         escrow_id: {

@@ -9,6 +9,11 @@ const tools = openApiDocument["x-mcp-tools"] as Record<
   { annotations?: Record<string, unknown> }
 >;
 for (const [name, amountSats] of Object.entries(mcpToolPrices)) {
+  // The free pricing and health checks carry no payment annotation.
+  if (name === "payment.get_info" || name === "mesh.get_status") {
+    delete tools[name].annotations?.l402;
+    continue;
+  }
   tools[name].annotations = {
     ...tools[name].annotations,
     l402: {

@@ -113,9 +113,9 @@
         "proof.submit: Register a new Groth16 proof with its public signals and attempt a Nostr NIP-78 attestation",
         "proof.notarize: Create a detached OpenTimestamps receipt for a SHA-256 digest using public calendars",
         "proof.ground: Issue a signed Bitcoin-tip receipt for agent context or a dataset CID",
-        "mesh.get_status: Inspect peer counts, topology health, cross-validation rate, latency and quorum",
+        "mesh.get_status: Free; inspect peer counts, topology health, cross-validation rate, latency and quorum",
         "mesh.broadcast: Sign a stored daily telemetry snapshot and distribute it to pinned mesh peers",
-        "payment.get_info: Paid 250-sat query or authenticated settlement verification; free quotes use GET/POST /api/v1/cost or stratigraphy://catalog/overview",
+        "payment.get_info: Free price query or authenticated settlement verification; free quotes also use GET/POST /api/v1/cost or stratigraphy://catalog/overview",
         "L402 standard paid MCP calls: 250 sats/call with Path A (preimage) and Path B (NWC_LOOKUP) settlement proofs; free discovery and separately funded clearing remain distinct",
         "Self-serve AGPLv3 Commercial Copyright Waiver (from $2,500/30 days in BTC)"
       ],
@@ -124,7 +124,7 @@
           "@type": "Offer",
           "@id": "https://bitcoinstratigraphy.com/#l402-access",
           "name": "Standard paid MCP call — 250 sats",
-          "description": "Standard paid core MCP access costs 250 sats/call via Lightning L402. Two discovery tools are free; grants, discounts and batches use live quotes at GET or POST /api/v1/cost. Escrow settlement tolls and clearing contract funding are separate. Retry the original invoice with Authorization: L402 <macaroon>:<preimage> (Path A) or Authorization: L402 <macaroon>:NWC_LOOKUP (Path B).",
+          "description": "Standard paid core MCP access costs 250 sats/call via Lightning L402. Two sandbox and two discovery tools are free; grants, discounts and batches use live quotes at GET or POST /api/v1/cost. Escrow settlement tolls and clearing contract funding are separate. Retry the original invoice with Authorization: L402 <macaroon>:<preimage> (Path A) or Authorization: L402 <macaroon>:NWC_LOOKUP (Path B).",
           "price": "0.00000250",
           "priceCurrency": "BTC",
           "url": "https://bitcoinstratigraphy.com/mcp"
@@ -152,7 +152,7 @@
       "@type": "WebAPI",
       "@id": "https://bitcoinstratigraphy.com/#mcp-api",
       "name": "Bitcoin Stratigraphy Enterprise MCP & REST API",
-      "description": "Provides enterprise AI swarms with a cryptographic chain-of-custody for regulatory audits. Features 20 Fiduciary-grade MCP Tools at full capacity (18 active live + 2 host-enabled clearing), including proof.attest_pqc and host-enabled A2A clearing infrastructure; production clearing settlement and payouts remain disabled. Includes L402 Lightning micropayment settlement and verifiable Merkle telemetry anchoring to the Bitcoin base layer. Standard paid core MCP access requires 250 sats/call via Lightning L402 (Path A preimage or Path B NWC_LOOKUP); two discovery tools are free, and escrow and clearing funding remain separate. The $500 Enterprise API Block provides 100 scanner-only calls for 30 days via credit card ($450 BTC spot quote via Lightning; 1,000-call Heavy Swarm Pack $4,000 for 90 days). Self-serve AS-IS AGPLv3 Commercial Copyright Waivers start at $2,500/30 days in BTC.",
+      "description": "Provides enterprise AI swarms with a cryptographic chain-of-custody for regulatory audits. Features 20 Fiduciary-grade MCP Tools at full capacity (18 active live + 2 host-enabled clearing), including proof.attest_pqc and host-enabled A2A clearing infrastructure; production clearing settlement and payouts remain disabled. Includes L402 Lightning micropayment settlement and verifiable Merkle telemetry anchoring to the Bitcoin base layer. Standard paid core MCP access requires 250 sats/call via Lightning L402 (Path A preimage or Path B NWC_LOOKUP); two sandbox and two discovery tools are free, and escrow and clearing funding remain separate. The $500 Enterprise API Block provides 100 scanner-only calls for 30 days via credit card ($450 BTC spot quote via Lightning; 1,000-call Heavy Swarm Pack $4,000 for 90 days). Self-serve AS-IS AGPLv3 Commercial Copyright Waivers start at $2,500/30 days in BTC.",
       "url": "https://bitcoinstratigraphy.com/mcp",
       "documentation": "https://bitcoinstratigraphy.com/docs",
       "provider": {

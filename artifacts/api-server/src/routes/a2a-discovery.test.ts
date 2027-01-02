@@ -90,7 +90,8 @@ test("A2A v1.0 card makes only honest MCP interface and capability claims", () =
   ]);
   assert.equal(card.capabilities.streaming, false);
   assert.equal(card.capabilities.pushNotifications, false);
-  assert.equal(card.capabilities.stateTransitionHistory, false);
+  // Not an A2A v1.0 capability field.
+  assert.equal("stateTransitionHistory" in card.capabilities, false);
   assert.equal(card.capabilities.extendedAgentCard, false);
   assert.equal(card.capabilities.extensions.length, 1);
   assert.equal(

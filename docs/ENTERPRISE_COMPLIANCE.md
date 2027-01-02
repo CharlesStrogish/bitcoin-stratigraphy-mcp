@@ -339,7 +339,7 @@ four-field circuit input.
 
 1. Discover schemas with `tools/list`; read invoice-free prices through
    GET/POST `/api/v1/cost` or `stratigraphy://catalog/overview`.
-   Both `payment.get_info` query and settle are paid 250-sat L402 calls;
+   `payment.get_info` is free;
    settle additionally requires authenticated payment evidence.
 2. A paid `tools/call` without usable authorization receives HTTP 402 before
    protected execution. Its challenge contains an exact invoice and an unpaid,

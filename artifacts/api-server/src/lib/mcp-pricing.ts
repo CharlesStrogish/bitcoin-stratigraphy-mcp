@@ -15,9 +15,9 @@ export const mcpToolPrices = Object.freeze({
   "proof.submit": 250,
   "proof.notarize": 250,
   "proof.ground": 250,
-  "mesh.get_status": 250,
+  "mesh.get_status": 0,
   "mesh.broadcast": 250,
-  "payment.get_info": 250,
+  "payment.get_info": 0,
   "workflow.audit_trajectory": 250,
 });
 

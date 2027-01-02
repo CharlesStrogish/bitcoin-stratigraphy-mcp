@@ -13,7 +13,7 @@ use GET/POST `/api/v1/cost` or `stratigraphy://catalog/overview` for invoice-fre
 current prices rather than relying on static
 diagrams as a contract.
 
-Both `payment.get_info` query and settle are paid 250-sat L402 calls;
+`payment.get_info` and `mesh.get_status` are free;
 settle additionally requires authenticated payment evidence.
 
 The service has distinct MCP and REST interfaces. MCP exposes the canonical
@@ -338,8 +338,8 @@ flowchart TB
 
 **Legend:** green = free discovery/query operations; orange = paid execution;
 indigo = credential attenuation. Colors describe the documented categories,
-not blanket authorization. Only `stratigraphy.list` and `proof.list` are free;
-`payment.get_info` and `proof.attenuate` are L402-paid calls, and attenuation
+not blanket authorization. `stratigraphy.list`, `proof.list`,
+`payment.get_info` and `mesh.get_status` are free; `proof.attenuate` is an L402-paid call, and attenuation
 also requires a valid parent credential and enforced caveats.
 Always check current payment availability and prices at runtime.
 

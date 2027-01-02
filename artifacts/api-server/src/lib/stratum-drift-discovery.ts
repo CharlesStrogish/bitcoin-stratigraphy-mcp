@@ -9,16 +9,25 @@ const exampleInput = {
   public_server_id: "com.bitcoinstratigraphy/mcp",
 };
 
+const hex64 = { type: "string", pattern: "^[0-9a-f]{64}$" };
 const inputSchema = {
   type: "object",
   additionalProperties: false,
+  anyOf: [{ required: ["public_server_id"] }, { required: ["server_key_sha256"] }],
   properties: {
-    public_server_id: { type: "string" },
-    server_key_sha256: { type: "string" },
-    current_manifest_sha256: { type: "string" },
-    tools: { type: "array" },
-    tool_count: { type: "integer" },
-    contribute_observation: { type: "boolean" },
+    public_server_id: {
+      type: "string",
+      maxLength: 256,
+      description: "Public MCP identifier or HTTPS URL; private endpoints are rejected.",
+    },
+    server_key_sha256: { ...hex64, description: "SHA-256 of the public identifier." },
+    current_manifest_sha256: hex64,
+    tools: { type: "array", minItems: 1, maxItems: 256 },
+    tool_count: { type: "integer", minimum: 1, maximum: 256 },
+    contribute_observation: {
+      type: "boolean",
+      description: "If true, also send tools, or current_manifest_sha256 with tool_count.",
+    },
     parent_receipt_hash: { type: "string" },
     chain_depth: { type: "integer" },
     yield_beneficiary_sha256: { type: "string" },

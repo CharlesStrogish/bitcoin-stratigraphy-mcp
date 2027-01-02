@@ -162,9 +162,8 @@ Start with these prompts:
 > dataset bounds. Do not call any paid tools.
 
 > Read the public stratigraphy://catalog/overview resource for current tool
-> prices, or use GET/POST https://bitcoinstratigraphy.com/api/v1/cost. Do not
-> call payment.get_info: query and settle are both paid 250-sat L402 calls,
-> and settle additionally requires authenticated payment evidence.
+> prices, or use GET/POST https://bitcoinstratigraphy.com/api/v1/cost. The free
+> payment.get_info tool reports the same prices; its settle action requires authenticated payment evidence.
 
 Approve only the matching free tool or resource read when Claude asks.
 The `resources/read` parameters for invoice-free pricing discovery are:

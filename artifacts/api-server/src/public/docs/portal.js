@@ -2,7 +2,7 @@
   "use strict";
   // Only the canonical domain is advertised as production.
   var PROD = ["https://bitcoinstratigraphy.com"];
-  var FREE = ["stratigraphy.list", "proof.list"];
+  var FREE = ["stratigraphy.list", "proof.list", "mesh.get_status", "payment.get_info"];
   var NS_COLOR = {
     stratigraphy: "hsl(42 96% 57%)",
     proof: "hsl(13 58% 62%)",
@@ -1140,7 +1140,7 @@
     ["get_verification", "proof.get_by_hash", ""],
     ["mesh status / get_peers", "mesh.get_status", "No independent peer tool."],
     ["route_telemetry", "mesh.broadcast", "Broadcasts stored snapshots."],
-    ["quote_l402", "GET/POST /api/v1/cost", "Invoice-free quotes; payment.get_info query and settle are paid 250-sat L402 calls. Settle additionally requires authenticated payment evidence."],
+    ["quote_l402", "GET/POST /api/v1/cost", "Invoice-free quotes; payment.get_info is free. Its settle action requires authenticated payment evidence."],
     ["verify_macaroon", "Normal L402 authorization", "No standalone tool."],
     [
       "get_invoice",

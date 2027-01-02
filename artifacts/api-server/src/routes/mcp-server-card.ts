@@ -17,9 +17,9 @@ import { clearingToolDefinitions } from "./clearing";
 
 export const MCP_RELEASE_VERSION = RELEASE_VERSION;
 export const MCP_RELEASE_DESCRIPTION =
-  "OpenTimestamps AI Notary Hub: 19 Fiduciary-grade MCP Tools at full capacity across six namespaces, including payment.get_escrow and the host-enabled clearing.create_contract / clearing.settle_contract extension. Production clearing settlement and payouts remain disabled. Use tools/list for the host's enabled catalog. The original core has 14 paid L402 tools and 2 free sandbox tools. " +
+  "OpenTimestamps AI Notary Hub: 19 Fiduciary-grade MCP Tools at full capacity across six namespaces, including payment.get_escrow and the host-enabled clearing.create_contract / clearing.settle_contract extension. Production clearing settlement and payouts remain disabled. Use tools/list for the host's enabled catalog. The original core has 12 paid L402 tools, 2 free sandbox tools and 2 free discovery tools. " +
   "LangChain/LlamaIndex Native integrations, 100-call Macro-Macaroons plus 1/1000/10000-call tiers, and " +
-  "Free Sandbox available through stratigraphy.list and proof.list.";
+  "Free Sandbox available through stratigraphy.list and proof.list; payment.get_info and mesh.get_status are free.";
 
 const baseServerCard = {
   name: "bitcoin-stratigraphy",
@@ -226,12 +226,17 @@ export const mcpServerCard = {
         : {}),
       annotations: {
         ...tool.annotations,
-        l402: {
-          amountSats: mcpToolPrices[tool.name as keyof typeof mcpToolPrices],
-          ...(mcpToolPrices[tool.name as keyof typeof mcpToolPrices] > 0
-            ? { batchSize: 100, batchHeader: "X-L402-Batch-Size" }
-            : {}),
-        },
+        // The free pricing and health checks carry no payment annotation.
+        ...(tool.name === "payment.get_info" || tool.name === "mesh.get_status"
+          ? {}
+          : {
+              l402: {
+                amountSats: mcpToolPrices[tool.name as keyof typeof mcpToolPrices],
+                ...(mcpToolPrices[tool.name as keyof typeof mcpToolPrices] > 0
+                  ? { batchSize: 100, batchHeader: "X-L402-Batch-Size" }
+                  : {}),
+              },
+            }),
       },
     })), paymentEscrowToolDefinition, {
       name: "proof.attest_pqc",

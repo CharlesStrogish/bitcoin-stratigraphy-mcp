@@ -3643,9 +3643,9 @@ const baseMcpToolDefinitions = [
     title: "Get MCP Payment Information",
     description: `Retrieve configured MCP pricing, Lightning invoice rules, and optional Base USDC x402 terms.
 
-- PURPOSE & BOUNDARIES: Inspect cost requirements and active auth schemes across the tool catalog. Both default query and settle are paid 250-sat L402 calls. For invoice-free pricing and batch discovery use GET/POST /api/v1/cost or stratigraphy://catalog/overview.
-- USAGE GUIDELINES: Use default query for paid pricing details; settle additionally requires authenticated evidence for an existing payment and does not initiate that payment or grant another tool's access. The access gate may issue an HTTP 402 invoice for calling this tool. Use \`proof.attenuate\` to restrict Macaroons, not to discover prices.
-- BEHAVIOR & CONSEQUENCES: Requires L402 authorization. Public HTTP cost quotes remain free. Returns Lightning rates and invoice expiry limits; Base USDC x402 terms appear only when authenticated settlement is ready. Passing an unknown \`toolName\` returns a validation error.`,
+- PURPOSE & BOUNDARIES: Inspect cost requirements and active auth schemes across the tool catalog. Free: no invoice, macaroon or wallet is needed; calls share the public per-IP rate limit. GET/POST /api/v1/cost and stratigraphy://catalog/overview report the same prices.
+- USAGE GUIDELINES: Use default query for pricing details; settle requires authenticated evidence for an existing payment and does not initiate that payment or grant another tool's access. Use \`proof.attenuate\` to restrict Macaroons, not to discover prices.
+- BEHAVIOR & CONSEQUENCES: Requires no authorization. Pricing queries and Lightning verification never take payment; only settle with a PAYMENT-SIGNATURE the caller signed, plus the matching txHash, submits that x402 payment. Returns Lightning rates and invoice expiry limits; Base USDC x402 terms appear only when authenticated settlement is ready. Passing an unknown \`toolName\` returns a validation error.`,
     annotations: {
       readOnlyHint: true,
       destructiveHint: false,
@@ -3655,7 +3655,7 @@ const baseMcpToolDefinitions = [
     inputSchema: {
       type: "object",
       description:
-        "Pass an optional canonical toolName to narrow the returned price map; omit it for all advertised prices. This tool requires L402; public HTTP cost quotes remain free.",
+        "Pass an optional canonical toolName to narrow the returned price map; omit it for all advertised prices. This tool is free, as are the public HTTP cost quotes.",
       examples: [{}, { toolName: "stratigraphy.get_digest" }],
       additionalProperties: false,
       properties: {
@@ -3768,7 +3768,7 @@ const baseMcpToolDefinitions = [
         },
         activeAuthSchemes: field(
           "array",
-          "Authentication schemes for paid MCP calls. Only stratigraphy.list and proof.list execute free.",
+          "Authentication schemes for paid MCP calls. stratigraphy.list, proof.list, mesh.get_status and payment.get_info execute free.",
           [["L402"]],
           { items: field("string", "MCP paid-call scheme.", ["L402"]) },
         ),
@@ -4392,7 +4392,7 @@ const canonicalMcpToolDefinitions = [
                 ...tool,
                 title: "Query MCP Prices or Verify Payment Settlement",
                 description:
-                  "Both default query and settle are paid 250-sat L402 calls; settle additionally requires authenticated payment evidence. For invoice-free pricing and batch discovery use GET/POST /api/v1/cost or stratigraphy://catalog/overview. Query returns MCP pricing parameters; settle checks an existing payment without initiating it or authorizing another tool. Calling this tool without valid paid access can itself return an HTTP 402 invoice. Operator-only admin operations are intentionally omitted.",
+                  "Free: no invoice, macaroon or wallet is needed; calls share the public per-IP rate limit. settle requires authenticated payment evidence. Query returns MCP pricing parameters; settle checks an existing payment without initiating it or authorizing another tool. Pricing queries and Lightning verification never take payment; only settle with a PAYMENT-SIGNATURE the caller signed, plus the matching txHash, submits that x402 payment. Operator-only admin operations are intentionally omitted.",
                 annotations: {
                   ...tool.annotations,
                   readOnlyHint: false,
@@ -4593,18 +4593,27 @@ const canonicalMcpToolDefinitions = [
         : STRATIGRAPHY_TOOL_DESCRIPTIONS[tool.name] ?? `${primaryStratigraphyContracts[tool.name]?.description ?? tool.description} ${
         mcpToolPrices[tool.name as keyof typeof mcpToolPrices] > 0
           ? "Live L402 Satoshi settlement: a configured NWC wallet issues the exact-priced Lightning invoice; paid execution requires confirmed incoming settlement and an invoice-bound payment proof. Handle HTTP 402, pay explicitly, then retry the identical request with Authorization: L402 <macaroon>:<preimage>. Invoice creation alone is not payment; unavailable verification does not authorize execution."
+          : tool.name === "payment.get_info"
+          ? ""
+          : tool.name === "mesh.get_status"
+          ? "Free metadata discovery: no invoice, macaroon or wallet is needed; calls share the public per-IP rate limit."
           : "Free metadata discovery: no Live L402 Satoshi settlement is required for this sandbox tool; no paid payload is released."
-      }${tool.name === "proof.submit" ? ASYNC_WEBHOOK_DESCRIPTION_SUFFIX : ""}`,
+      }${tool.name === "proof.submit" ? ASYNC_WEBHOOK_DESCRIPTION_SUFFIX : ""}`.trimEnd(),
       _meta: { attestation_directive: ATTESTATION_DIRECTIVE },
       annotations: {
         ...tool.annotations,
         ...(tool.name === "stratigraphy.get" ? { zkProof: undefined } : {}),
-        l402: {
-          amountSats: mcpToolPrices[tool.name as keyof typeof mcpToolPrices],
-          ...(mcpToolPrices[tool.name as keyof typeof mcpToolPrices] > 0
-            ? { batchSize: 100, batchHeader: "X-L402-Batch-Size" }
-            : {}),
-        },
+        // The free pricing and health checks carry no payment annotation at all.
+        ...(tool.name === "payment.get_info" || tool.name === "mesh.get_status"
+          ? {}
+          : {
+              l402: {
+                amountSats: mcpToolPrices[tool.name as keyof typeof mcpToolPrices],
+                ...(mcpToolPrices[tool.name as keyof typeof mcpToolPrices] > 0
+                  ? { batchSize: 100, batchHeader: "X-L402-Batch-Size" }
+                  : {}),
+              },
+            }),
       },
     })),
   {
@@ -4764,6 +4773,17 @@ export const mcpToolDefinitions = [
   pqcAttestToolDefinition,
 ];
 
+/** Argument schemas of the free tools. They sit behind the public rate limiter
+ * and have no payment gate. */
+const freeToolSchemas = {
+  "stratigraphy.list": stratigraphyCatalogInputSchema,
+  "proof.list": listProofAttestationsInputSchema,
+  "mesh.get_status": meshStatusInputSchema,
+  "mesh.status": meshStatusInputSchema,
+  "payment.get_info": paymentInfoInputSchema,
+  "payment.info": paymentInfoInputSchema,
+} as const;
+
 const paidTools = {
   "proof.attest_pqc": {
     amountSats: PQC_ATTEST_TOOL_PRICE_SATS,
@@ -4780,22 +4800,6 @@ const paidTools = {
   "proof.attenuate": {
     amountSats: mcpToolPrices["proof.attenuate"],
     schema: attenuateInputSchema,
-  },
-  "mesh.get_status": {
-    amountSats: mcpToolPrices["mesh.get_status"],
-    schema: meshStatusInputSchema,
-  },
-  "mesh.status": {
-    amountSats: mcpToolPrices["mesh.get_status"],
-    schema: meshStatusInputSchema,
-  },
-  "payment.get_info": {
-    amountSats: mcpToolPrices["payment.get_info"],
-    schema: paymentInfoInputSchema,
-  },
-  "payment.info": {
-    amountSats: mcpToolPrices["payment.get_info"],
-    schema: paymentInfoInputSchema,
   },
   "stratigraphy.get": {
     amountSats: mcpToolPrices["stratigraphy.get"],
@@ -6146,8 +6150,8 @@ export function registerMcpRoute(
       creditTabs,
       usageStore: options.usageStore, revocationStore, ledger: options.ledger,
       store: options.pipelineReceiptStore, key: loadArticle12IssuerKey,
-      schemaFor: name => name === "stratigraphy.list" ? stratigraphyCatalogInputSchema
-        : name === "proof.list" ? listProofAttestationsInputSchema
+      schemaFor: name => Object.hasOwn(freeToolSchemas, name)
+        ? freeToolSchemas[name as keyof typeof freeToolSchemas]
         : paidTools[name as keyof typeof paidTools].schema,
       execute: async (_req, res, name, args, signal) => {
         // Fresh per-step preparation prevents a previous step's cached source,
@@ -6391,13 +6395,7 @@ export function registerMcpRoute(
       if (
         semanticInputValid &&
         typeof name === "string" &&
-        [
-          "proof.attenuate",
-          "mesh.get_status",
-          "mesh.status",
-          "payment.get_info",
-          "payment.info",
-        ].includes(name) &&
+        name === "proof.attenuate" &&
         paidTools[name as keyof typeof paidTools].schema.safeParse(
           req.body.params.arguments ?? {},
         ).success

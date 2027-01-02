@@ -61,7 +61,7 @@ function assertMatrixMatchesRuntime(snapshot: MatrixSnapshot): void {
   );
   assert.equal(
     snapshot.tools.filter((tool) => !tool.payment_required).length,
-    3,
+    5,
   );
 }
 
@@ -242,7 +242,7 @@ test("public MCP configuration returns 200 and exactly 16 canonical tools withou
         manifest.tools.filter(
           (tool: { payment_required: boolean }) => !tool.payment_required,
         ).length,
-        3,
+        5,
       );
       assert.match(manifest.pricing.requirement, /L402/);
       assert.equal(manifest.pricing.ai_treasury_yield.allocation_percent, 21);

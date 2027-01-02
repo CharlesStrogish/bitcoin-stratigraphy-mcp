@@ -64,8 +64,7 @@ def _parse_args() -> argparse.Namespace:
         "--payment-info",
         action="store_true",
         help=(
-            "Also call payment.get_info(action='query'). It is an L402-paid "
-            "tool, so configure --pay-hook and spending limits first."
+            "Also call the free payment.get_info(action='query') tool."
         ),
     )
     args = parser.parse_args()
@@ -228,7 +227,7 @@ async def _run(args: argparse.Namespace) -> None:
             info = await by_name["payment.get_info"].ainvoke({"action": "query"})
         except Exception as error:
             raise RuntimeError(
-                "Paid payment.get_info(action='query') failed: "
+                "payment.get_info(action='query') failed: "
                 f"{type(error).__name__}: {error}"
             ) from error
         print("payment.get_info(action='query'):")

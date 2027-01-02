@@ -74,7 +74,7 @@ test("yield math and tool capacity retain their settlement and opt-in boundaries
     assert.match(content, /21% Agent Yield/);
     assert.match(content, /15% upstream origin allocation \+\s*6% verifying caller allocation/);
   }
-  assert.match(readme, /14 paid tools and 2 free sandbox tools/);
+  assert.match(readme, /12 paid tools, 2 free sandbox tools and 2 free discovery tools/);
   assert.match(readme, /Add `payment\.get_escrow` and `proof\.attest_pqc` .* for 18 active live tools, then the 2 opt-in\s+`clearing\.\*` tools/s);
   assert.match(readme, /accounting\s+remains ledger-only, with no automatic disbursement/);
   assert.match(readme, /Integer-msat\s+rounding preserves the original pool exactly/);

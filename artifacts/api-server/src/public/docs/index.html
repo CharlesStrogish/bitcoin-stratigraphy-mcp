@@ -168,9 +168,8 @@ console.log(receipt.payloadSha256);</code></pre>
       Discovery is free; agent execution requires <code>--run</code>.</p>
     <p class="caption">Invoice-free pricing and batch discovery: <code>GET /api/v1/cost</code>,
       <code>POST /api/v1/cost</code>, or <code>stratigraphy://catalog/overview</code>.
-      <code>payment.get_info</code> is a paid 250-sat L402 call in both default
-      <code>query</code> and <code>settle</code> modes; settlement additionally requires
-      authenticated payment evidence.</p>
+      <code>payment.get_info</code> and <code>mesh.get_status</code> are free;
+      <code>settle</code> mode requires authenticated payment evidence.</p>
     <div class="row">
       <a class="btn sm" href="/cookbooks/frameworks/requirements-langchain.txt">LangChain dependencies</a>
       <a class="btn sm" href="/cookbooks/frameworks/requirements-llamaindex.txt">LlamaIndex dependencies</a>

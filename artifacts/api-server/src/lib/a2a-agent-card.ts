@@ -5,6 +5,7 @@ import { issuerKeyId } from "./article12-signature";
 import { jcs } from "./jcs";
 import { CANONICAL_ORIGIN, canonicalUrl } from "./public-site";
 import { MCP_SERVER_INFO } from "./mcp-stateless";
+import { NEUTRALITY_SHA256, NEUTRALITY_URL } from "./neutrality";
 
 export const A2A_DISCOVERY_PATHS = [
   "/.well-known/agent-card.json",
@@ -63,6 +64,8 @@ export function buildA2aDiscovery(privateKey: KeyObject) {
     version: MCP_SERVER_INFO.version,
     provider: { organization: "Bitcoin Stratigraphy", url: CANONICAL_ORIGIN },
     documentationUrl: canonicalUrl("/docs"),
+    neutrality_url: NEUTRALITY_URL,
+    neutrality_canonical_sha256: NEUTRALITY_SHA256,
     enterprise_routing_url: canonicalUrl("/enterprise-routing"),
     mandate_schema_url: canonicalUrl("/schemas/bs.mandate.v1.json"),
     mandate_witness_url: canonicalUrl("/api/v1/witness/mandate/seal"),
@@ -90,7 +93,6 @@ export function buildA2aDiscovery(privateKey: KeyObject) {
     capabilities: {
       streaming: false,
       pushNotifications: false,
-      stateTransitionHistory: false,
       extendedAgentCard: false,
       extensions: [
         {
@@ -138,6 +140,7 @@ export function buildA2aDiscovery(privateKey: KeyObject) {
       },
     },
     links: {
+      neutrality: NEUTRALITY_URL,
       covenant: canonicalUrl("/.well-known/covenant.json"),
       covenantRules: canonicalUrl("/.well-known/covenant-rules.json"),
       integrity: canonicalUrl("/.well-known/integrity.json"),

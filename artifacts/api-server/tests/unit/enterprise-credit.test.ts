@@ -357,13 +357,13 @@ test("pipeline debt charges its exact sum; partial work stays owed and closes as
           jsonrpc: "2.0",
           id: "a",
           method: "tools/call",
-          params: { name: "mesh.get_status", arguments: {} },
+          params: { name: "stratigraphy.get_digest", arguments: {} },
         },
         {
           jsonrpc: "2.0",
           id: "b",
           method: "tools/call",
-          params: { name: "mesh.get_status", arguments: {} },
+          params: { name: "stratigraphy.get_digest", arguments: {} },
         },
       ],
     });
@@ -399,7 +399,7 @@ test("pipeline debt charges its exact sum; partial work stays owed and closes as
             jsonrpc: "2.0",
             id: "first",
             method: "tools/call",
-            params: { name: "mesh.get_status", arguments: {} },
+            params: { name: "stratigraphy.get_digest", arguments: {} },
           },
           {
             jsonrpc: "2.0",

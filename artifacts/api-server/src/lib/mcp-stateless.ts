@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Charles R. Strogish. All Rights Reserved.
 // Dual-licensed under AGPLv3 and Commercial terms.
+import { NEUTRALITY_SHA256, NEUTRALITY_URL } from "./neutrality";
 import type { Request, RequestHandler, Response } from "express";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -53,6 +54,8 @@ export const MCP_SERVER_INFO = {
   name: "bitcoin-stratigraphy",
   version: RELEASE_VERSION,
   websiteUrl: CANONICAL_ORIGIN,
+  neutrality_url: NEUTRALITY_URL,
+  neutrality_canonical_sha256: NEUTRALITY_SHA256,
 } as const;
 
 /** A fresh object per call: the SDK merges capabilities in place. */

@@ -30,11 +30,13 @@ test("all original 16 MCP definitions retain their exact pre-staking contracts",
   assert.equal(core.length, 16);
   // The approved mesh completeness note is documentation-only. Keep the
   // original sealed baseline for every other byte, including all schemas.
+  // Resealed once when payment.get_info and mesh.get_status became free
+  // (descriptions and payment annotations changed).
   const meshNote = " Note: Dynamic peer discovery, peer add/remove, and subscription management are intentionally disabled in this namespace. Mesh topology is statically defined at startup for zero-trust security.";
   const baseline = core.map(tool => tool.name === "mesh.broadcast" || tool.name === "mesh.get_status"
     ? { ...tool, description: tool.description.replace(meshNote, "") } : tool);
   assert.equal(createHash("sha256").update(JSON.stringify(baseline)).digest("hex"),
-    "6fbbcd41eecc33c8f4a3a6d3ea6cb873e0a18c81e366a7a1c399b2de6c9143a2");
+    "6a61e10533eac11d43fa166e0459797c837bc6578ce5858acabfc0a8bf778b3c");
 });
 
 test("yield staking uses durable, exclusive receipt reservations across PostgreSQL workers", async t => {

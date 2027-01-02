@@ -123,9 +123,9 @@ The package starts a Streamable HTTP server at `http://127.0.0.1:8008/mcp` (set 
 - `proof.submit` (250 sats): register a new Groth16 proof with its five public signals and attempt a Nostr NIP-78 attestation.
 - `proof.notarize` (250 sats): create a detached OpenTimestamps receipt for a SHA-256 digest using public calendars.
 - `proof.ground` (250 sats): issue an off-chain Schnorr-signed Bitcoin-tip receipt for agent context or a dataset CID.
-- `mesh.get_status` (250 sats): inspect peer counts, topology health, cross-validation rate, latency and quorum.
+- `mesh.get_status` (free): inspect peer counts, topology health, cross-validation rate, latency and quorum.
 - `mesh.broadcast` (250 sats): sign a stored daily telemetry snapshot and distribute it to pinned mesh peers.
-- `payment.get_info` (250 sats): query MCP pricing or verify authenticated settlement.
+- `payment.get_info` (free): query MCP pricing or verify authenticated settlement.
 - `workflow.audit_trajectory` (250 sats): combine signed diff arithmetic and compact exact-byte SHA-256 boundary fingerprints with existing OTS receipt references in one paid call. Both fromTarget and toTarget are required; live boundaries have null archived receipts.
 - `payment.get_escrow` (authenticated utility): inspect caller-scoped escrow and staking accounting; this does not enable clearing payouts.
 - `clearing.create_contract` (host-enabled extension): reserve a worker/task-bound A2A contract and request its funding invoice under NIP-98 buyer authentication. Production settlement is disabled; do not fund production clearing contracts.
@@ -340,11 +340,11 @@ PURPOSE & BOUNDARIES: Issue a signed Bitcoin-tip receipt for either agent contex
 {"type":"object","additionalProperties":false,"properties":{"contextHash":{"type":"string","pattern":"^[0-9a-fA-F]{64}$","minLength":64,"maxLength":64},"agentId":{"type":"string","minLength":1,"maxLength":256},"metadata":{"type":"object","additionalProperties":true},"cid":{"type":"string","pattern":"^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|b[a-z2-7]{20,}|(?:0x)?[0-9a-fA-F]{64})$","maxLength":256},"nostrEventId":{"type":"string","pattern":"^[0-9a-fA-F]{64}$"},"context":{"type":"object","additionalProperties":true}},"oneOf":[{"required":["contextHash","agentId"]},{"required":["cid"]}]}
 ```
 
-### 13. mesh.get_status — 250 sats
+### 13. mesh.get_status — free
 
 **Get Mesh Status** (read-only, idempotent, open-world).
 
-Inspect P2P peer counts, topology health, cross-validation rate, propagation latency, and quorum. Requires L402 authorization; use mesh.broadcast to distribute a snapshot. This tool does not administer peers or edit topology. Live L402 Satoshi settlement: a configured NWC wallet issues the exact-priced Lightning invoice; paid execution requires confirmed incoming settlement and an invoice-bound payment proof. Handle HTTP 402, pay explicitly, then retry the identical request with Authorization: L402 <macaroon>:<preimage>. Invoice creation alone is not payment; unavailable verification does not authorize execution.
+Inspect P2P peer counts, topology health, cross-validation rate, propagation latency, and quorum. Free; use mesh.broadcast to distribute a snapshot. This tool does not administer peers or edit topology.
 
 ```json
 {"type":"object","additionalProperties":false,"properties":{},"required":[]}
@@ -360,11 +360,11 @@ PURPOSE & BOUNDARIES: Sign a stored daily telemetry snapshot selected by date an
 {"type":"object","additionalProperties":false,"properties":{"signalType":{"type":"string","enum":["telemetry_snapshot"]},"payload":{"type":"object","additionalProperties":false,"properties":{"date":{"type":"string","format":"date","pattern":"^\\d{4}-\\d{2}-\\d{2}$"}},"required":["date"]},"agentEvent":{"type":"object","additionalProperties":false,"properties":{"id":{"type":"string","pattern":"^[0-9a-f]{64}$"},"pubkey":{"type":"string","pattern":"^[0-9a-f]{64}$"},"sig":{"type":"string","pattern":"^[0-9a-f]{128}$"},"kind":{"type":"integer","const":20079},"created_at":{"type":"integer"},"tags":{"type":"array","items":{"type":"array","items":{"type":"string"}}},"content":{"type":"string"}},"required":["id","pubkey","sig","kind","created_at","tags","content"]}},"required":["signalType","payload"]}
 ```
 
-### 15. payment.get_info — 250 sats
+### 15. payment.get_info — free
 
 **Query MCP Prices or Verify Payment Settlement** (may change state, not idempotent, open-world).
 
-Both default `action='query'` and `action='settle'` are paid 250-sat L402 calls. For invoice-free pricing and batch discovery use GET/POST `https://bitcoinstratigraphy.com/api/v1/cost` or `stratigraphy://catalog/overview`. Query returns MCP pricing parameters; settle additionally requires authenticated evidence for an existing payment (a payment hash and either an L402 preimage or Base transaction hash). Settlement does not initiate that payment or authorize another tool. Calling this tool without valid paid access can itself return an HTTP 402 invoice. Macaroons and Lightning invoices are issued dynamically via HTTP 402 challenges with bounded expiration; operator-only admin operations are intentionally omitted. Live L402 Satoshi settlement: a configured NWC wallet issues the exact-priced Lightning invoice; paid execution requires confirmed incoming settlement and an invoice-bound payment proof. Handle HTTP 402, pay explicitly, then retry the identical request with Authorization: L402 <macaroon>:<preimage>. Invoice creation alone is not payment; unavailable verification does not authorize execution.
+Free: no invoice, macaroon or wallet is needed; calls share the public per-IP rate limit. Query returns MCP pricing parameters; settle requires authenticated evidence for an existing payment (a payment hash and an L402 preimage or credential). Pricing queries and Lightning verification never take payment; only settle with a PAYMENT-SIGNATURE the caller signed, plus the matching txHash, submits that x402 payment. It does not authorize another tool. Operator-only admin operations are intentionally omitted.
 
 ```json
 {"type":"object","additionalProperties":false,"properties":{"toolName":{"type":"string","minLength":1},"action":{"type":"string","enum":["query","settle"],"default":"query"},"paymentHash":{"type":"string","pattern":"^(0x)?[0-9a-fA-F]{64}$"},"preimage":{"type":"string","pattern":"^([0-9a-fA-F]{64}|[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}|NWC_LOOKUP|nwc_lookup)$"},"txHash":{"type":"string","pattern":"^0x[0-9a-fA-F]{64}$"},"paymentMacaroon":{"type":"string","minLength":1,"maxLength":8192}},"required":[],"oneOf":[{"type":"object","additionalProperties":false,"properties":{"toolName":{"type":"string","minLength":1},"action":{"type":"string","const":"query","default":"query"}}},{"type":"object","additionalProperties":false,"properties":{"action":{"type":"string","const":"settle"},"paymentHash":{"type":"string","pattern":"^(0x)?[0-9a-fA-F]{64}$"},"preimage":{"type":"string","pattern":"^([0-9a-fA-F]{64}|[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}|NWC_LOOKUP|nwc_lookup)$"},"txHash":{"type":"string","pattern":"^0x[0-9a-fA-F]{64}$"},"paymentMacaroon":{"type":"string","minLength":1,"maxLength":8192}},"required":["action","paymentHash"],"not":{"required":["preimage","txHash"]}}]}
@@ -437,7 +437,7 @@ Offline attenuation remains possible; `proof.attenuate` itself remains paid.
 Invoice attribution stays with the original wholesale buyer, not ephemeral keys.
 Discovery surfaces expose `wholesaleSubVending`.
 
-For NIP-98 solvency attestations, paid `payment.get_info` calls accept `_meta.targetPubkey`
+For NIP-98 solvency attestations, `payment.get_info` calls accept `_meta.targetPubkey`
 or `X-Target-Pubkey`, otherwise using the authenticated caller. REST:
 `GET /api/v1/compliance/agent-solvency?pubkey=<64 lowercase hex>` or
 `GET /api/v1/escrow/stats?pubkey=<64 lowercase hex>`. Verify `signature` over
@@ -468,7 +468,7 @@ credit; only successful verification of the same statement can release a durable
 invoice-idempotent pending credit. Replays and wholesale child redemptions cannot
 multiply it. Credits remain bound to the original invoice beneficiaries.
 Historical signed invoices and non-verification allocations are unchanged.
-`upstreamVerificationAllocations` in paid `payment.get_info` calls and `/api/v1/escrow/stats`
+`upstreamVerificationAllocations` in `payment.get_info` calls and `/api/v1/escrow/stats`
 reports recorded allocation count and integer-msat totals. This is ledger-only
 accounting, with no automatic disbursement.
 

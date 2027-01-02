@@ -110,7 +110,7 @@ export const character: Character = {
       },
     },
   },
-  system: "Discover prices for free through GET/POST https://bitcoinstratigraphy.com/api/v1/cost or stratigraphy://catalog/overview. Both payment.get_info query and settle are paid 250-sat L402 calls; obtain payment authorization before paid execution.",
+  system: "Discover prices for free through GET/POST https://bitcoinstratigraphy.com/api/v1/cost or stratigraphy://catalog/overview. payment.get_info and mesh.get_status are free; obtain payment authorization before paid execution.",
 };
 ```
 
@@ -118,7 +118,7 @@ The MCP client configurations above discover tools, but **do not automatically s
 
 ## Tool catalog and pricing
 
-The platform supports **19 Fiduciary-grade MCP Tools across 6 namespaces** at full capacity, including `payment.get_escrow` and the host-enabled `clearing.create_contract` and `clearing.settle_contract` extension. `tools/list` is authoritative for the connected host. Production clearing settlement and payouts remain disabled; do not fund production clearing contracts. The core free sandbox tools are `stratigraphy.list` and `proof.list`. The prices below describe the core server code; confirm them at runtime with the free `POST /api/v1/cost` quote (for example `{"tools":["stratigraphy.get_digest"]}`) or the paid `payment.get_info` tool rather than treating this table as a price guarantee.
+The platform supports **19 Fiduciary-grade MCP Tools across 6 namespaces** at full capacity, including `payment.get_escrow` and the host-enabled `clearing.create_contract` and `clearing.settle_contract` extension. `tools/list` is authoritative for the connected host. Production clearing settlement and payouts remain disabled; do not fund production clearing contracts. The core free sandbox tools are `stratigraphy.list` and `proof.list`. The prices below describe the core server code; confirm them at runtime with the free `POST /api/v1/cost` quote (for example `{"tools":["stratigraphy.get_digest"]}`) or the free `payment.get_info` tool rather than treating this table as a price guarantee.
 
 | Tool | Advertised sats | Use |
 | --- | ---: | --- |
@@ -134,15 +134,15 @@ The platform supports **19 Fiduciary-grade MCP Tools across 6 namespaces** at fu
 | `proof.submit` | 250 | Register a submitted proof and attempt an attestation; changes state. |
 | `proof.notarize` | 250 | Create a detached OpenTimestamps receipt for a SHA-256 digest; calendar acceptance is not Bitcoin confirmation. |
 | `proof.ground` | 250 | Issue a signed Bitcoin-tip context/dataset receipt. |
-| `payment.get_info` | 250 | Query prices (default) or set `action: "settle"` to verify a server-issued L402 credential or settle an authenticated x402 signature. Bare preimages and hashes are not enough; settlement claims are not bearer tokens. |
-| `mesh.get_status` | 250 | Read peer and quorum health. |
+| `payment.get_info` | 0 | Query prices (default) or set `action: "settle"` to verify a server-issued L402 credential or settle an x402 signature you supply. Bare preimages and hashes are not enough; settlement claims are not bearer tokens. |
+| `mesh.get_status` | 0 | Read peer and quorum health. |
 | `mesh.broadcast` | 250 | Sign and distribute a stored snapshot to mesh peers; has side effects. |
 | `workflow.audit_trajectory` | 250 | Deterministic composite workflow executing end-to-end thermodynamic audits. Returns signed deltas and compressed proof receipts in a single payload to save LLM context tokens. |
 
 For invoice-free pricing and batch discovery, use `GET /api/v1/cost`,
 `POST /api/v1/cost` with `{"tools":["stratigraphy.get_digest"]}`, or read the
-public `stratigraphy://catalog/overview` resource. Both `payment.get_info`
-actions are paid 250-sat L402 calls: `{}` defaults to `{"action":"query"}`;
+public `stratigraphy://catalog/overview` resource. `payment.get_info`
+is free: `{}` defaults to `{"action":"query"}`;
 `{"toolName":"stratigraphy.get_digest"}` narrows the map to one case-sensitive,
 canonical name. Unknown names fail validation. Query returns accepted methods,
 invoice expiry, and challenge metadata. Without valid paid access, calling this
@@ -248,7 +248,7 @@ export async function invokeWithL402(
   payInvoice: (invoice: string) => Promise<string>, // wallet returns 32-byte hex preimage
   maxSats: number,
 ): Promise<ToolResult> {
-  // Free HTTP discovery: payment.get_info is itself a paid MCP tool.
+  // Free HTTP discovery: payment.get_info is also free.
   const quote = await fetch("https://bitcoinstratigraphy.com/api/v1/cost", {
     method: "POST",
     redirect: "error",

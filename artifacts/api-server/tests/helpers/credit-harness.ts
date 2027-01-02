@@ -31,7 +31,7 @@ export const identity = () => {
 export type Identity = ReturnType<typeof identity>;
 export function rpc(
   method = "tools/call",
-  params: Record<string, unknown> = { name: "mesh.get_status", arguments: {} },
+  params: Record<string, unknown> = { name: "stratigraphy.get_digest", arguments: {} },
 ) {
   return {
     jsonrpc: "2.0",

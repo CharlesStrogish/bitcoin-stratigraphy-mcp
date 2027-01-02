@@ -11,7 +11,7 @@ The examples are **free discovery demonstrations**: they use `stratigraphy.list`
 `proof.list`, and the public `stratigraphy://catalog/overview` resource. They do
 not make paid calls, access wallet credentials, or settle invoices. Prices may
 change; use that resource or GET/POST `/api/v1/cost` before designing paid work.
-Both `payment.get_info` query and settle are paid 250-sat L402 calls; settle
+`payment.get_info` is free; settle
 additionally requires authenticated payment evidence.
 
 The MCP server supports Lightning L402 and conditional Base USDC x402 only
@@ -43,8 +43,8 @@ and production clearing settlement and payouts remain disabled.
 | `proof.submit` | 250 | Register a submitted proof and attempt an attestation; changes state. |
 | `proof.notarize` | 250 | Create a detached OpenTimestamps receipt for a SHA-256 digest; calendar acceptance is not Bitcoin confirmation. |
 | `proof.ground` | 250 | Issue an off-chain, Schnorr-signed Bitcoin-tip context/dataset receipt, not an on-chain proof. |
-| `payment.get_info` | 250 | Query MCP prices or verify/settle payment with required authentication; MCP payment is Lightning L402 with conditional Base USDC x402 when configured, not an invoice issuer. |
-| `mesh.get_status` | 250 | Read configured pinned-peer and quorum health; quorum is not source truth. |
+| `payment.get_info` | 0 | Query MCP prices or verify/settle payment with required authentication; MCP payment is Lightning L402 with conditional Base USDC x402 when configured, not an invoice issuer. |
+| `mesh.get_status` | 0 | Read configured pinned-peer and quorum health; quorum is not source truth. |
 | `mesh.broadcast` | 250 | Sign and distribute a stored snapshot to configured pinned peers; quorum is a cross-validation signal, and the call has side effects. |
 
 Do not hard-code any input signatures from this table. The MCP server's live

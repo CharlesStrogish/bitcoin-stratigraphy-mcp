@@ -84,8 +84,8 @@ python cookbooks/autogen_example.py
 
 The CrewAI and AutoGen commands validate the original core catalog and fetch
 free REST pricing. LangChain discovers real framework tools through
-`MultiServerMCPClient`; its optional `--payment-info` flag calls the L402-paid
-`payment.get_info` tool and needs a configured payment hook.
+`MultiServerMCPClient`; its optional `--payment-info` flag calls the free
+`payment.get_info` tool.
 No OpenAI key or wallet is required. Each command normally finishes in seconds;
 network outages or uncached package downloads can take longer. LangChain has a
 55-second overall timeout.
@@ -204,8 +204,8 @@ The model sees underscore aliases such as `stratigraphy_get` because OpenAI
 function names do not allow dots. The adapter still sends the canonical dotted
 MCP names on the wire. The original core tools, including state-changing `proof.submit` and
 `mesh.broadcast`, are available in agent mode: enable it only for an authorized
-agent. The demo prompt asks for `payment.get_info` pricing, which is an
-L402-paid call; configure a payment hook and spending limits before `--run`.
+agent. The demo prompt asks for `payment.get_info` pricing, which is free;
+configure a payment hook and spending limits before `--run`.
 
 `create_react_agent` remains available but is deprecated in current LangGraph
 in favor of LangChain's `create_agent`. It is used here to demonstrate the

@@ -21,7 +21,7 @@ test("registry manifests agree on the live remote MCP endpoint and release", () 
   assert.equal(glama.url, "https://bitcoinstratigraphy.com/mcp");
   for (const phrase of [
     "20 Fiduciary-grade MCP Tools at full platform capacity across six namespaces",
-    "14 paid L402 tools and 2 free sandbox tools",
+    "12 paid L402 tools, 2 free sandbox tools and 2 free discovery tools",
     "Production clearing settlement and payouts remain disabled",
     "OpenTimestamps AI Notary Hub",
     "LangChain/LlamaIndex Native",

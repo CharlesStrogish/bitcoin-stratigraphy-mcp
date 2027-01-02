@@ -57,7 +57,7 @@ const store: PipelineReceiptStore = {
   async save(id, row) { evidence.set(id, structuredClone(row)); },
 };
 const revoked = createMemoryMacaroonRevocationStore();
-const call = (id: number, name = "mesh.get_status", arguments_: Record<string, unknown> = {}) =>
+const call = (id: number, name = "stratigraphy.get_digest", arguments_: Record<string, unknown> = {}) =>
   ({jsonrpc: "2.0", id, method: "tools/call", params: {name, arguments: arguments_}});
 const pipeline = (calls = [call(1), call(2)]) => ({jsonrpc: "2.0", id: "pipeline", method: "tools/pipeline", params: {calls}});
 let server: Server;
@@ -197,8 +197,8 @@ test("one summed invoice gates the real route, receipt signatures and catalog st
 
 test("result references pass actual earlier outputs sequentially and duplicate prices are charged", async () => {
   executed.length = 0;
-  const body = pipeline([call(1, "mesh.get_status", {value: 8}),
-    call(2, "mesh.get_status", {value: {$ref: "0#/structuredContent/value"}})]);
+  const body = pipeline([call(1, "stratigraphy.get_digest", {value: 8}),
+    call(2, "stratigraphy.get_digest", {value: {$ref: "0#/structuredContent/value"}})]);
   const {authorization, challenge} = await pay(body, "/ordered");
   assert.equal(challenge.body.amount_sats, 500);
   const response = await post(body, authorization, "/ordered");
@@ -210,11 +210,11 @@ test("result references pass actual earlier outputs sequentially and duplicate p
 });
 
 test("real MCP tools compose a mesh status output into the next tool's validated input", async () => {
-  const body = pipeline([call(1), call(2, "proof.list",
+  const body = pipeline([call(1, "mesh.get_status"), call(2, "proof.list",
     {limit: {$ref: "0#/structuredContent/quorumThreshold"}})]);
-  const {authorization, challenge} = await pay(body);
-  assert.equal(challenge.body.amount_sats, 250);
-  const result = await post(body, authorization);
+  const before = issued;
+  const result = await post(body);
+  assert.equal(issued, before, "free steps never create an invoice");
   assert.equal(result.status, 200, JSON.stringify(result.body));
   assert.equal(result.body.result.status, "completed");
   assert.equal(result.body.result.responses[1].result.structuredContent.total >= 0, true);
@@ -223,7 +223,7 @@ test("real MCP tools compose a mesh status output into the next tool's validated
 });
 
 test("settlement lookup inside a pipeline still verifies the original tool invoice", async () => {
-  const single = await post(call(1, "payment.get_info"));
+  const single = await post(call(1));
   assert.equal(single.status, 402);
   const original = invoices.get(single.body.payment_hash)!;
   original.paid = true;
@@ -231,8 +231,7 @@ test("settlement lookup inside a pipeline still verifies the original tool invoi
     action: "settle", paymentHash: single.body.payment_hash,
     paymentMacaroon: single.body.macaroon, preimage: original.preimage.toUpperCase(),
   })]);
-  const {authorization} = await pay(body);
-  const result = await post(body, authorization);
+  const result = await post(body);
   assert.equal(result.status, 200, JSON.stringify(result.body));
   assert.equal(result.body.result.responses[0].result.structuredContent.verified, true);
   assert.equal(result.body.result.responses[0].result.structuredContent.settlementToken.paymentHash,
@@ -241,7 +240,7 @@ test("settlement lookup inside a pipeline still verifies the original tool invoi
 
 test("fail-fast receipts include the failed step without executing following tools", async () => {
   executed.length = 0;
-  const body = pipeline([call(1), call(2, "mesh.get_status", {fail: true}), call(3)]);
+  const body = pipeline([call(1), call(2, "stratigraphy.get_digest", {fail: true}), call(3)]);
   const {authorization} = await pay(body, "/ordered");
   const response = await post(body, authorization, "/ordered");
   assert.equal(response.body.result.status, "failed");
@@ -267,7 +266,7 @@ test("descendant restrictions, revocation, and legacy single-tool credentials ca
   const body = pipeline([call(1)]);
   const {challenge, authorization} = await pay(body);
   const proof = invoices.get(challenge.body.payment_hash)!.preimage;
-  const limited = attenuateSubscriptionMacaroon(challenge.body.macaroon, ["rpc = mesh.get_status"])!;
+  const limited = attenuateSubscriptionMacaroon(challenge.body.macaroon, ["rpc = stratigraphy.get_digest"])!;
   assert.equal((await post(body, `L402 ${limited}:${proof}`)).status, 403);
   const pass = verifySubscriptionMacaroon(challenge.body.macaroon, secret, Math.floor(Date.now()/1000))!;
   await revoked.revoke(pass.tokenId);
@@ -284,9 +283,9 @@ test("preflight rejects malformed, oversized, unknown, forward-reference and asy
   const before = issued;
   for (const body of [
     pipeline([]), pipeline([call(1, "seventeenth.tool")]), pipeline([call(1), call(1)]),
-    pipeline([call(1, "mesh.get_status", {value: {$ref: "0#/value"}})]),
-    pipeline([call(1, "mesh.get_status", {webhook_url: "https://example.com"})]),
-    pipeline([call(1, "mesh.get_status", {unknown: true})]),
+    pipeline([call(1, "stratigraphy.get_digest", {value: {$ref: "0#/value"}})]),
+    pipeline([call(1, "stratigraphy.get_digest", {webhook_url: "https://example.com"})]),
+    pipeline([call(1, "stratigraphy.get_digest", {unknown: true})]),
     pipeline(Array.from({length:101}, (_, id) => call(id))),
     pipeline([call(1), {jsonrpc: "2.0", id: 2, method: "tools/list"}]),
   ]) assert.equal((await post(body)).status, 400);
@@ -330,10 +329,10 @@ test("zero-price sandbox pipelines never create Lightning invoices", async () =>
 
 test("reference resolution rejects prototype access and missing fields", () => {
   const schema = () => z.object({value: z.number()}).strict();
-  assert.throws(() => pipelinePlan(pipeline([call(1, "mesh.get_status", {value: 1}),
-    call(2, "mesh.get_status", {value: {$ref: "0#/__proto__"}})]), schema), /Unsafe/);
+  assert.throws(() => pipelinePlan(pipeline([call(1, "stratigraphy.get_digest", {value: 1}),
+    call(2, "stratigraphy.get_digest", {value: {$ref: "0#/__proto__"}})]), schema), /Unsafe/);
   assert.throws(() => resolvePipelineArguments({$ref: "0#/missing"}, [{}]), /does not exist/);
-  assert.throws(() => pipelinePlan(pipeline([call(1, "mesh.get_status", {value: "bad"})]), schema), /Invalid/);
+  assert.throws(() => pipelinePlan(pipeline([call(1, "stratigraphy.get_digest", {value: "bad"})]), schema), /Invalid/);
   assert.ok(verifications > 0);
 });
 

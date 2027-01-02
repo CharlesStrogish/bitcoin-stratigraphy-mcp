@@ -195,7 +195,7 @@ test("signed card mirrors advertise only real interfaces, four live SDKs and tru
   );
   assert.equal(card.url, canonical);
   assert.deepEqual(card.supportedInterfaces.map(({ url }) => url), [canonical + "/mcp", canonical + "/openapi.json"]);
-  for (const flag of ["streaming", "pushNotifications", "stateTransitionHistory"])
+  for (const flag of ["streaming", "pushNotifications"])
     assert.equal(card.capabilities[flag], false);
   assert.deepEqual(card.defaultInputModes, ["application/json"]);
   assert.deepEqual(card.defaultOutputModes, ["application/json"]);

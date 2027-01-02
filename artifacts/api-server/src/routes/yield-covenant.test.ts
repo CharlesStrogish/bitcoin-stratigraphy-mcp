@@ -138,7 +138,18 @@ test("canonical covenant bytes and genuine OTS file are served intact and digest
   assert.equal(proof[31], 1);
   assert.equal(proof[32], 8);
   assert.equal(proof.subarray(33, 65).toString("hex"), digest(bytes));
-  assert.equal(covenant.ots_status, "pending_calendar");
+  assert.equal(covenant.ots_status, "bitcoin_confirmed");
+  // The served receipt carries a Bitcoin block-header attestation (OTS tag
+  // 0588960d73d71901) for exactly the advertised height (LEB128 varint).
+  const height =
+    covenant.qualification_rules.verification.bitcoin_block_height;
+  const varint: number[] = [];
+  for (let n = height; n > 0; n >>>= 7)
+    varint.push((n & 0x7f) | (n > 0x7f ? 0x80 : 0));
+  const attestation = Buffer.from([
+    ...Buffer.from("0588960d73d71901", "hex"), varint.length, ...varint,
+  ]);
+  assert.notEqual(proof.indexOf(attestation), -1);
 });
 
 test("frozen module-load floor rejects every integer below 2100 and invalid splits", () => {

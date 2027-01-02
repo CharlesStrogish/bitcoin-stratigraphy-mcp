@@ -41,13 +41,13 @@ test("agent catalog lists all 20 canonical tools with accurate payment scopes", 
   );
   assert.equal(
     AGENT_DISCOVERY.tools.filter((tool) => tool.access === "l402").length,
-    15,
+    13,
   );
   assert.deepEqual(
     AGENT_DISCOVERY.tools
       .filter((tool) => tool.access === "free")
       .map((tool) => tool.name),
-    ["stratigraphy.list", "proof.list"],
+    ["stratigraphy.list", "proof.list", "payment.get_info", "mesh.get_status"],
   );
   assert.equal(AGENT_DISCOVERY.payments.l402.standard_sats_per_paid_call, 250);
   assert.equal(AGENT_DISCOVERY.api_base_url, "https://bitcoinstratigraphy.com");

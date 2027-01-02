@@ -367,7 +367,7 @@ Explore the **[native framework quickstarts in `/cookbooks/frameworks`](https://
 [![LlamaIndex Ready](https://img.shields.io/badge/LlamaIndex-Ready-6366F1)](https://github.com/CharlesStrogish/bitcoin-stratigraphy-mcp/blob/main/cookbooks/frameworks/llamaindex_agent.py)
 [![OpenTimestamps Integrated](https://img.shields.io/badge/OpenTimestamps-Integrated-F7931A)](https://opentimestamps.org/)
 
-The original 16-tool core catalog contains **14 paid tools and 2 free sandbox tools**:
+The original 16-tool core catalog contains **12 paid tools, 2 free sandbox tools and 2 free discovery tools**:
 5 `stratigraphy.*`, 7 `proof.*`, 2 `mesh.*`, 1 `payment.*`, and 1 `workflow.*`.
 Add `payment.get_escrow` and `proof.attest_pqc` (dual-signed Ed25519 + NIST FIPS 205
 SLH-DSA-SHA2-128s, 750 sats L402) for 18 active live tools, then the 2 opt-in
@@ -381,7 +381,8 @@ minimal boundary SHA-256/OTS receipt references in one **250-sat** call:
 It shares one captured live snapshot across the report, omits intermediate
 record/proof-byte envelopes, and does not fabricate OTS coverage for live data.
 The two free sandbox tools remain
-`stratigraphy.list` and `proof.list`. A notarization Macro-Macaroon authorizes
+`stratigraphy.list` and `proof.list`; `payment.get_info` and `mesh.get_status`
+are also free. A notarization Macro-Macaroon authorizes
 100, 1,000, or 10,000 tool-scoped calls for 25,000 / 250,000 / 2,500,000 sats
 at the current 250-sat base price; a single-call credential costs 250 sats.
 Calendar acceptance is not Bitcoin confirmation; upgrade and independently
@@ -563,7 +564,7 @@ Anchor agent decisions and dataset digests with deterministic RFC 6962 Merkle fl
   `delegate_pubkey = <pubkey>`, `requests = 1`, `rpc` and `time` caveats.
   Children require fresh delegate NIP-98 signatures and consume inherited quotas.
   Wholesale ancestor revocation is enforced; invoice attribution cannot move.
-- **NIP-98 solvency attestations:** paid `payment.get_info` calls accept `_meta.targetPubkey`
+- **NIP-98 solvency attestations:** `payment.get_info` calls accept `_meta.targetPubkey`
   or `X-Target-Pubkey`, otherwise using the authenticated caller. REST:
   `GET /api/v1/compliance/agent-solvency?pubkey=<pubkey>`. Signed telemetry reports
   confirmed settlement volume, distinct settled invoice count, and current
@@ -577,7 +578,7 @@ Anchor agent decisions and dataset digests with deterministic RFC 6962 Merkle fl
   rounding preserves the original pool exactly; the caller receives its
   remainder after flooring the upstream amount. Historical signed invoices and
   other tool allocations stay unchanged. Replay cannot create another credit.
-  Counters appear in paid `payment.get_info` calls and `/api/v1/escrow/stats`; accounting
+  Counters appear in `payment.get_info` calls and `/api/v1/escrow/stats`; accounting
   remains ledger-only, with no automatic disbursement.
 
 ```text
@@ -612,8 +613,7 @@ Lightning settlement / OTS receipts
   prices and asset availability; `POST /api/v1/cost` accepts a `tools` array
   and returns free itemized MCP satoshi prices, a batch total, and per-tool
   L402 invoice-generation instructions without creating or paying invoices.
-  Paid `payment.get_info` calls advertise MCP terms; this tool is not a free
-  discovery shortcut. Paid calls receive HTTP 402
+  `payment.get_info` also advertises MCP terms and is free. Paid calls receive HTTP 402
   challenges, then redeem verified payment proofs and scoped macaroons.
 - **Tool routing:** The original 16-tool core catalog contains 5 `stratigraphy.*`,
   7 `proof.*`, 2 `mesh.*`, 1 `payment.*`, and 1 `workflow.*` tools.
@@ -659,7 +659,7 @@ Machine-native conditional micro-settlement for autonomous agent-to-agent delega
 - **Payment rails are surface- and configuration-dependent.** The REST L402 router
   supports `btc-lightning`, `l-btc`, and `taproot-assets`; Liquid and Taproot Assets
   need configured providers. Check `/api/v1/cost` for availability. MCP paid tools
-  use Lightning L402 plus Base USDC x402 only when configured; paid `payment.get_info`
+  use Lightning L402 plus Base USDC x402 only when configured; `payment.get_info`
   calls report their current terms, not all REST router assets. Lightning is Bitcoin's
   payment-channel layer; Base USDC is a separate EVM rail.
 - **API-keyless does not mean unauthenticated paid execution.** Wallet
@@ -837,7 +837,7 @@ See [clearing integration](https://github.com/CharlesStrogish/bitcoin-stratigrap
 
 Most paid core MCP calls currently cost **250 sats** without valid credentials.
 Use `GET /api/v1/cost`, `POST /api/v1/cost`, or the public catalog resource
-for free pricing discovery; `payment.get_info` is itself paid. Check the
+for free pricing discovery; `payment.get_info` is also free. Check the
 actual challenge for current terms, and do not assume a static per-call price
 applies to every payment policy or asset.
 
@@ -961,8 +961,8 @@ subscriptions nor list-change notifications are advertised.
 - **Free HTTP cost discovery:** `GET /api/v1/cost`, or `POST /api/v1/cost`
   with a `tools` array for itemized MCP quotes; neither creates invoices
 - **Free MCP cost discovery:** `resources/read` on `stratigraphy://catalog/overview`
-- **Paid MCP pricing/settlement tool:** `payment.get_info`; both the default
-  `action: "query"` and `action: "settle"` require paid-tool authorization
+- **Free MCP pricing/settlement tool:** `payment.get_info`; `action: "settle"`
+  requires authenticated payment evidence
 
 The manifest is public and unmetered, returns `application/json`, and sets
 `Access-Control-Allow-Origin: *`. After publishing the endpoint update, retrieve
@@ -997,7 +997,7 @@ Discovery with `stratigraphy.list` and `proof.list` is free. These connection
 examples do **not** provide a wallet or pay L402 invoices automatically. Check
 `GET /api/v1/cost`, `POST /api/v1/cost`, or the public
 `stratigraphy://catalog/overview` resource for current per-tool prices before
-enabling paid calls. Both `payment.get_info` actions are paid L402 calls;
+enabling paid calls. `payment.get_info` and `mesh.get_status` are free;
 the published price for most paid tools is 250 sats, not 10 sats.
 
 ### Claude Desktop
@@ -1020,7 +1020,7 @@ bridge connects Claude Desktop's local stdio client to the remote HTTP server:
 Restart Claude Desktop, then confirm `bitcoin-stratigraphy` appears in its MCP
 server list. Start with free `stratigraphy.list` or `proof.list`. For free pricing,
 read `stratigraphy://catalog/overview` or use `GET /api/v1/cost`;
-`payment.get_info` is paid, including its default query action.
+`payment.get_info` is free as well.
 
 See [CONNECT.md — Claude Desktop](https://github.com/CharlesStrogish/bitcoin-stratigraphy-mcp/blob/main/CONNECT.md#claude-desktop) for setup and payment details.
 
@@ -1071,7 +1071,7 @@ try {
   const catalog = await client.listTools();
   console.log(catalog.tools.map((tool) => tool.name));
 
-  // Invoice-free HTTP quotes; payment.get_info is itself a paid MCP tool.
+  // Invoice-free HTTP quotes; payment.get_info is a free MCP tool.
   const response = await fetch("https://bitcoinstratigraphy.com/api/v1/cost", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -1123,7 +1123,7 @@ export const character: Character = {
       },
     },
   },
-  system: "Discover prices for free through the stratigraphy://catalog/overview resource or GET https://bitcoinstratigraphy.com/api/v1/cost. Both payment.get_info query and settle are paid L402 calls; obtain payment authorization before any paid tool execution.",
+  system: "Discover prices for free through the stratigraphy://catalog/overview resource or GET https://bitcoinstratigraphy.com/api/v1/cost. payment.get_info and mesh.get_status are free; obtain payment authorization before any paid tool execution.",
 };
 ```
 

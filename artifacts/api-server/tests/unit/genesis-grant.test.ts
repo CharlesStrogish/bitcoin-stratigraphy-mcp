@@ -92,13 +92,13 @@ async function call(url: string, key?: Uint8Array, options: {
   path?: string; credential?: boolean;
 } = {}) {
   const body = JSON.stringify({ jsonrpc: "2.0", id: ++requestId, method: "tools/call",
-    params: { name: options.name ?? "mesh.get_status", arguments: {},
+    params: { name: options.name ?? "stratigraphy.get_digest", arguments: {},
       _meta: { "io.modelcontextprotocol/protocolVersion": "2026-07-28",
         "io.modelcontextprotocol/clientCapabilities": {} } } });
   const headers = new Headers({
     "Content-Type": "application/json", Accept: "application/json, text/event-stream",
     "MCP-Protocol-Version": "2026-07-28", "Mcp-Method": "tools/call",
-    "Mcp-Name": options.name ?? "mesh.get_status",
+    "Mcp-Name": options.name ?? "stratigraphy.get_digest",
   });
   if (key) {
     const event = finalizeEvent({ kind: 27235, created_at: Math.floor(Date.now() / 1000) - (options.stale ? 120 : 0),
@@ -122,7 +122,7 @@ test("ten authenticated MCP executions bypass invoices; call 11 resumes 402 acro
   let url = await worker();
   for (let index = 0; index < 10; index++) {
     if (index === 5) url = await worker(createPostgresGenesisGrantStore(database));
-    const response = await call(url, key, index % 2 ? { name: "payment.get_info" } : {});
+    const response = await call(url, key, index % 2 ? { name: "stratigraphy.get" } : {});
     assert.equal(response.status, 200, JSON.stringify(response.body));
     assert.ok(response.body.result && !response.body.error && !response.body.result.isError);
     assert.equal(response.grant, `${9 - index} calls remaining before L402 activation`);

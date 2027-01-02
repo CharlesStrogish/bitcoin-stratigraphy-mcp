@@ -106,7 +106,7 @@ const expectedMcpToolDescriptions: Record<string, string> = {
   "proof.list":
     "List available cryptographic proof attestations, including OpenTimestamps receipts and Groth16 zero-knowledge state proofs. Returns paginated index summaries of archived proofs without downloading the full byte payloads. Use this tool to discover existing proofs for specific block heights or dataset digests before verifying them. Use proof.get_by_hash to retrieve a specific full proof, proof.verify to validate one, or proof.submit to attest a new record. Read-only and idempotent.",
   "payment.get_info":
-    "Both default query and settle are paid 250-sat L402 calls; settle additionally requires authenticated payment evidence. For invoice-free pricing and batch discovery use GET/POST /api/v1/cost or stratigraphy://catalog/overview. Query returns MCP pricing parameters; settle checks an existing payment without initiating it or authorizing another tool. Calling this tool without valid paid access can itself return an HTTP 402 invoice. Operator-only admin operations are intentionally omitted.",
+    "Free: no invoice, macaroon or wallet is needed; calls share the public per-IP rate limit. settle requires authenticated payment evidence. Query returns MCP pricing parameters; settle checks an existing payment without initiating it or authorizing another tool. Pricing queries and Lightning verification never take payment; only settle with a PAYMENT-SIGNATURE the caller signed, plus the matching txHash, submits that x402 payment. Operator-only admin operations are intentionally omitted.",
   "stratigraphy.list":
     "Discover indexed height and UTC date bounds, available metrics, and catalog metadata. Free, parameterless, read-only discovery entry point for selecting valid strata. Once bounds are known, use `stratigraphy.get` for full record bodies, `stratigraphy.get_range` for compact contiguous spans, or `stratigraphy.get_digest` for lightweight source-record fingerprints.",
   "stratigraphy.get_range":
@@ -851,7 +851,7 @@ test("retrieves indexed proof payloads and receipts, and reports MCP prices with
     const prices = paymentInfo.result?.structuredContent.perToolSats;
     assert.equal(Object.keys(prices).length, 16);
     assert.equal(prices["proof.verify"], 250);
-    assert.equal(prices["payment.get_info"], 250);
+    assert.equal(prices["payment.get_info"], 0);
     assert.equal(Object.hasOwn(prices, "payment.info"), false);
     for (const [name, legacyName] of [
       ["stratigraphy.get_digest", "stratigraphy.digest"],
@@ -955,10 +955,10 @@ test("retrieves indexed proof payloads and receipts, and reports MCP prices with
     assert.equal(prices["proof.get_by_hash"], 250);
     assert.equal(Object.hasOwn(prices, "proof.get_status"), false);
     assert.equal(Object.hasOwn(prices, "proof.issue_receipt"), false);
-    assert.equal(prices["payment.get_info"], 250);
+    assert.equal(prices["payment.get_info"], 0);
     assert.equal(prices["stratigraphy.list"], 0);
     assert.equal(prices["proof.list"], 0);
-    assert.equal(prices["mesh.get_status"], 250);
+    assert.equal(prices["mesh.get_status"], 0);
     assert.equal(
       paymentInfo.result?.structuredContent.invoiceExpirySeconds,
       3600,
@@ -1770,7 +1770,7 @@ test("keeps OpenAPI MCP tool descriptions and selector/output schemas in parity"
   assert.deepEqual(publicDocument.info, sharedDocument.info);
   const registryDescription = String(glamaMetadata.description);
   assert.ok(registryDescription.startsWith("OpenTimestamps AI Notary Hub: 20 Fiduciary-grade MCP Tools"));
-  assert.ok(registryDescription.includes("14 paid L402 tools and 2 free sandbox tools"));
+  assert.ok(registryDescription.includes("12 paid L402 tools, 2 free sandbox tools and 2 free discovery tools"));
   assert.ok(registryDescription.includes("Production clearing settlement and payouts remain disabled"));
   assert.ok(registryDescription.endsWith(ENGINE_DESCRIPTION));
   for (const phrase of ["Hal Finney Horizon tracker", "15 J/TH thermodynamic energy calculation", "Live L402 Satoshi settlement"]) {
@@ -1846,6 +1846,9 @@ test("keeps OpenAPI MCP tool descriptions and selector/output schemas in parity"
         listedTool.description,
         `${name} server card must match tools/list exactly`,
       );
+    } else if (name === "payment.get_info" || name === "mesh.get_status") {
+      assert.doesNotMatch(listedTool.description, /L402 Satoshi settlement:|HTTP 402/, name);
+      assert.match(listedTool.description, /Free/, name);
     } else {
       assert.ok(listedTool.description.includes("Live L402 Satoshi settlement"), name);
     }
@@ -5120,6 +5123,8 @@ test("serves the CISO due-diligence brief publicly without creating invoices", a
   );
   assert.equal(brief.mcp_catalog.tool_count, 16);
   assert.deepEqual([...brief.mcp_catalog.free_tools].sort(), [
+    "mesh.get_status",
+    "payment.get_info",
     "proof.list",
     "stratigraphy.list",
   ]);
@@ -5255,7 +5260,7 @@ test("exactly two canonical sandbox tools and their aliases execute without invo
   );
   assert.equal(
     tools.filter((tool) => tool.annotations.l402?.amountSats > 0).length,
-    15,
+    13,
   );
   for (const name of ["mesh.get_status", "payment.get_info"]) {
     const response = await fetch(`${baseUrl}/mcp`, {
@@ -5272,7 +5277,14 @@ test("exactly two canonical sandbox tools and their aliases execute without invo
         params: { name, arguments: {} },
       }),
     });
-    assert.equal(response.status, 402, name);
+    // Free pricing and health checks: no challenge and no payment annotation.
+    assert.equal(response.status, 200, name);
+    assert.equal(response.headers.get("payment-required"), null, name);
+    assert.equal(
+      tools.find((tool) => tool.name === name)?.annotations.l402,
+      undefined,
+      name,
+    );
     await response.arrayBuffer();
   }
 });
@@ -5433,11 +5445,11 @@ test("quotes free and paid legacy MCP costs without changing paid alias scopes",
   assert.equal(response.status, 200);
   const quote = QuoteMcpToolCostsResponse.parse(await response.json());
   assert.deepEqual(quote.perToolSats, {
-    "payment.get_info": 250,
+    "payment.get_info": 0,
     "proof.list": 0,
     "stratigraphy.digest": 250,
   });
-  assert.equal(quote.total_sats, 500);
+  assert.equal(quote.total_sats, 250);
   assert.equal(quote.items[1].invoice_generation, null);
   assert.equal(quote.items[1].payment_required, false);
   assert.equal(quote.items[2].canonical_tool, "stratigraphy.get_digest");

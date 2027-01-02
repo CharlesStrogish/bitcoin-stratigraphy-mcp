@@ -242,9 +242,9 @@ export function registerNativeMcpDiscovery(
           namespaces,
           l402: {
             instructions:
-              "Use GET/POST /api/v1/cost or this public stratigraphy://catalog/overview resource for invoice-free price and batch discovery. payment.get_info costs 250 sats in both query and settle modes; settle additionally requires authenticated payment evidence. Request a paid tools/call to receive HTTP 402 and its invoice-bound macaroon. Verify the quote and budget, pay the Lightning invoice with an authorized wallet, then retry with Authorization: L402 <macaroon>:<preimage>. Never pay automatically without budget approval.",
+              "Use GET/POST /api/v1/cost or this public stratigraphy://catalog/overview resource for invoice-free price and batch discovery. payment.get_info and mesh.get_status are free; settle requires authenticated evidence of an existing payment. Request a paid tools/call to receive HTTP 402 and its invoice-bound macaroon. Verify the quote and budget, pay the Lightning invoice with an authorized wallet, then retry with Authorization: L402 <macaroon>:<preimage>. Never pay automatically without budget approval.",
             quoteEndpoint: "/api/v1/cost",
-            freeTools: ["stratigraphy.list", "proof.list"],
+            freeTools: ["stratigraphy.list", "proof.list", "mesh.get_status", "payment.get_info"],
           },
           nip98: {
             instructions:

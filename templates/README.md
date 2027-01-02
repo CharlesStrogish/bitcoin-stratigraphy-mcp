@@ -85,7 +85,7 @@ requests; and return only that settled invoice's 32-byte preimage as hex. See th
 [client wallet contract](../sdk/python/mcp-client/README.md) before implementing it.
 Do not log keys, macaroons, invoices, preimages or authorization headers.
 
-`stratigraphy.list` and `proof.list` are the two free canonical sandbox tools.
+`stratigraphy.list` and `proof.list` are the two free canonical sandbox tools; `payment.get_info` and `mesh.get_status` are also free.
 All other canonical tool executions are paid. MCP catalog discovery is free;
 invoice-free price discovery is available at `GET /api/v1/cost`.
 Handle tool-level MCP `isError` results as failures rather than treating a

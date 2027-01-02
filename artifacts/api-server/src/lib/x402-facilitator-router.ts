@@ -26,6 +26,11 @@ export type FacilitatorRouterOptions = {
   now?: () => number;
 };
 
+/** HTTP 401/403 means the facilitator refused our own credentials before it
+ * looked at the payment, so it says nothing about the buyer or the chain. */
+const isAuthStatus = (status: number | undefined): boolean =>
+  status === 401 || status === 403;
+
 /** Marks an error thrown by a facilitator's settle call as indeterminate unless
  * it is an explicit 4xx rejection that names no transaction. The SDK later
  * wraps a 2xx `success: false` verdict in its own error, which stays unmarked. */
@@ -42,6 +47,7 @@ export function markUncertainSettlement(error: unknown): unknown {
     typeof statusCode === "number" &&
     statusCode >= 400 &&
     statusCode < 500 &&
+    !isAuthStatus(statusCode) &&
     statusCode !== 408 &&
     statusCode !== 429;
   if (!rejected) Object.assign(error, { settlementUncertain: true });
@@ -71,7 +77,7 @@ function causeCode(error: unknown): string {
 /**
  * Ordered failover across facilitators. `/verify` is read-only, so any
  * transient failure moves to the next peer. `/settle` moves funds: it moves on
- * only when nothing can have been submitted (never connected, HTTP 429, or a
+ * only when nothing can have been submitted (never connected, HTTP 401/403/429, or a
  * 502/503 settlement answer that carries an empty transaction). A timeout or
  * any other 5xx after sending is indeterminate and is never replayed.
  * A payment rejection is final on both.
@@ -122,6 +128,10 @@ export function createFacilitatorRouter(
     return [...entries].sort((a, b) => rank(a) - rank(b));
   };
 
+  const isAuthRejection = (error: unknown): boolean =>
+    isAuthStatus(options.describe(error).httpStatus) &&
+    !(error as { transaction?: unknown }).transaction;
+
   async function attempt<T>(
     operation: "verify" | "settle" | "supported",
     order: Entry[],
@@ -136,14 +146,20 @@ export function createFacilitatorRouter(
         return { value, entry };
       } catch (error) {
         lastError = error;
+        const authRejected = isAuthRejection(error);
         const unhealthy =
-          error instanceof FacilitatorAuthError || options.isTransient(error);
+          authRejected ||
+          error instanceof FacilitatorAuthError ||
+          options.isTransient(error);
         if (unhealthy) entry.coolUntil = now() + cooldownMs;
         const failOver = mayFailOver(error);
         const { errName, httpStatus } = options.describe(error);
+        // Names and status only: error messages can echo upstream bodies.
         logger.warn(
           { facilitator: entry.name, operation, errName, httpStatus, failOver },
-          "x402 facilitator attempt failed",
+          authRejected
+            ? "x402 facilitator rejected our credentials; check its API key configuration"
+            : "x402 facilitator attempt failed",
         );
         if (!failOver) break;
       }
@@ -152,9 +168,11 @@ export function createFacilitatorRouter(
   }
 
   const readOnlyFailover = (error: unknown) =>
-    error instanceof FacilitatorAuthError || options.isTransient(error);
+    error instanceof FacilitatorAuthError ||
+    isAuthRejection(error) ||
+    options.isTransient(error);
   const settleFailover = (error: unknown) => {
-    if (error instanceof FacilitatorAuthError) return true;
+    if (error instanceof FacilitatorAuthError || isAuthRejection(error)) return true;
     if (NEVER_CONNECTED_CODES.has(causeCode(error))) return true;
     const { httpStatus } = options.describe(error);
     if (httpStatus === 429) return true;

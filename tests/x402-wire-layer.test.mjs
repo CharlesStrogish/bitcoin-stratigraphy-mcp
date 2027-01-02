@@ -273,6 +273,51 @@ test("settle fails over only when nothing can have been submitted", async (t) =>
   }
 });
 
+test("CDP 401/403 fails over on verify and settle and cools CDP down", async (t) => {
+  const bodies = [
+    "Unauthorized",
+    { error: "unauthorized" },
+    { isValid: false, invalidReason: "unauthorized", success: false, errorReason: "unauthorized", transaction: "", network: "eip155:8453" },
+  ];
+  for (const status of [401, 403]) {
+    for (const body of bodies) {
+      for (const operation of ["verify", "settle"]) {
+        const first = await peer(t, "cdp", { [operation]: reply(status, body) });
+        const second = await peer(t, "payai", { verify: verified, settle: settled });
+        const client = router([first, second]);
+        const result = await client[operation](payment(), {});
+        assert.equal(result.isValid ?? result.success, true, `${operation} ${status}`);
+        await client[operation](payment(), {});
+        assert.equal(first.calls[operation], 1, "CDP is cooling down");
+        assert.equal(second.calls[operation], 2);
+      }
+    }
+  }
+});
+
+test("buyer 400/422 rejections and any named transaction never fail over", async (t) => {
+  const rejection = { isValid: false, invalidReason: "invalid_signature", success: false, errorReason: "invalid_signature", transaction: "", network: "eip155:8453" };
+  const cases = [
+    ...["verify", "settle"].flatMap((operation) =>
+      [400, 422].map((status) => [operation, reply(status, rejection)]),
+    ),
+    ["settle", reply(401, { ...rejection, transaction: "0xabc" })],
+  ];
+  for (const [operation, handler] of cases) {
+    const first = await peer(t, "cdp", { [operation]: handler });
+    const second = await peer(t, "payai", { verify: verified, settle: settled });
+    await assert.rejects(router([first, second])[operation](payment(), {}));
+    assert.equal(second.calls[operation], 0);
+  }
+});
+
+test("a credential rejection by every peer is never reported as a settled verdict", async (t) => {
+  const settle = reply(403, { success: false, errorReason: "unauthorized", transaction: "", network: "eip155:8453" });
+  const peers = [await peer(t, "cdp", { settle }), await peer(t, "payai", { settle })];
+  const error = await router(peers).settle(payment(), {}).catch((thrown) => thrown);
+  assert.equal(error.settlementUncertain, true);
+});
+
 test("peer selection: CDP needs both credentials; PayAI is the app default", () => {
   const names = (env) => guard.configuredFacilitatorNames({ X402_PAY_TO: PAY_TO, ...env });
   const cdp = { CDP_API_KEY_ID: "id", CDP_API_KEY_SECRET: "secret" };

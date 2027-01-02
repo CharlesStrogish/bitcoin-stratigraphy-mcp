@@ -1,7 +1,31 @@
-# Self-hosting (AGPLv3 exit ramp)
+# Stateless Guard & Verification Self-Host Edition
 
-Runs the API server, including the seven x402 guard routes, on your own machine.
-Licensed `AGPL-3.0-only OR LicenseRef-Commercial`: if you offer a modified
+> **WARNING: set `X402_PAY_TO` in production.** If it is unset or empty, payment
+> is not enforced and all seven guard routes are served free to anyone who can
+> reach the port.
+
+## Scope: read this first
+
+**Covered**
+
+- The TypeScript API server.
+- The seven x402 V2 guard routes.
+- The verification rails (discovery, signed receipts and their verification).
+- `NOSTR_PUBLISHING=off` by default.
+
+**Excluded from this container image**
+
+- **Database-backed routes.** No database schema is created, so L402, escrow,
+  credit and other routes that need tables do not work.
+- **Python features**, including OpenTimestamps anchoring, escrow and the Python
+  audit worker.
+- **Clearing contracts** and the clearing proving key (`CLEARING_GENESIS=off`).
+
+"Stateless" means there is no provisioned database state. The server still needs
+a `DATABASE_URL` to boot (the compose file supplies an empty Postgres), and some
+routes write local files that are lost when the container is recreated.
+
+Runs on your own machine. Licensed `AGPL-3.0-only OR LicenseRef-Commercial`: if you offer a modified
 version over a network, AGPL requires you to offer its source.
 
 ## Run
@@ -42,15 +66,7 @@ No analytics are added by this kit. The server does contact:
 
 Restrict egress at your firewall if you need a hard guarantee.
 
-## Limits of this image
+## Other limits
 
-- **Database schema is not provisioned.** The guard routes and discovery
-  documents work against the empty database. L402, escrow, credit and other
-  database-backed routes do not until you create the schema from
-  `lib/db/src/schema`.
-- **No Python runtime.** OpenTimestamps anchoring, escrow and the Python audit
-  worker are unavailable.
-- **Clearing is off** (`CLEARING_GENESIS=off`): the proving key is not included.
-- Files written at runtime (including stratum observations) are lost when the
-  container is recreated. Set `STRATUM_LOG_PATH` to a mounted volume to keep them.
+- Set `STRATUM_LOG_PATH` to a mounted volume to keep stratum observations.
 - Public URLs inside responses still name `bitcoinstratigraphy.com`.

@@ -1,0 +1,62 @@
+name: Container Build and Boot Verification
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - Dockerfile
+      - pnpm-lock.yaml
+      - SELF_HOST.md
+      - BUILD_CHECKSUMS.sha256
+      - artifacts/api-server/**
+      - .github/workflows/container-verify.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build image
+        run: docker build -t bitcoinstratigraphy-selfhost:ci .
+
+      # Every value below is a throwaway; no repository secret is used. The
+      # database is deliberately unreachable: boot and /health do not need it.
+      - name: Boot container
+        run: |
+          docker run -d --name selfhost-ci -p 127.0.0.1:5000:5000 \
+            -e NOSTR_PUBLISHING=off \
+            -e X402_PAY_TO=0x000000000000000000000000000000000000dEaD \
+            -e SESSION_SECRET="$(openssl rand -hex 32)" \
+            -e NOSTR_PRIVATE_KEY="$(openssl rand -hex 32)" \
+            -e DATABASE_URL="postgresql://ci:ci@127.0.0.1:1/ci?sslmode=disable" \
+            bitcoinstratigraphy-selfhost:ci
+
+      - name: Wait for /health
+        run: |
+          for attempt in $(seq 1 60); do
+            status="$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 http://127.0.0.1:5000/health || true)"
+            if [ "$status" = "200" ]; then exit 0; fi
+            sleep 2
+          done
+          echo "/health did not return 200" >&2
+          exit 1
+
+      - name: Verify build checksums
+        run: sha256sum -c BUILD_CHECKSUMS.sha256
+
+      - name: Container logs
+        if: failure()
+        run: docker logs selfhost-ci
+
+      - name: Tear down
+        if: always()
+        run: docker rm -f selfhost-ci || true

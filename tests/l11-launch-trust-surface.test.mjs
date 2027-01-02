@@ -91,6 +91,11 @@ test("/static/verify.html exposes #pqc-verifier with connect-src 'none' and /sec
   const verifyHtml = await verifyRes.text();
   assert.ok(verifyHtml.includes('id="pqc-verifier"'));
   assert.ok(verifyHtml.includes("connect-src 'none'"));
+  // The response header must stay identical to the page's own meta policy.
+  assert.equal(
+    verifyRes.headers.get("content-security-policy"),
+    verifyHtml.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1],
+  );
 
   const secRes = await fetch(`${base}/security/`);
   assert.equal(secRes.status, 200);

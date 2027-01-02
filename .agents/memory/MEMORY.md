@@ -123,3 +123,4 @@
 - [x402 facilitator failover](x402-facilitator-failover.md) — verify fails over freely; settle only if nothing was submitted; unsure settlement is 502, never a new 402.
 - [Guard receipt trust](mcp-manifest-guard-trust.md) — guard hash scope, historical beacon compatibility, pinned trust and verbatim public skill copy.
 - [Covenant verifier compatibility](covenant-verifier-compatibility.md) — new covenant.json fields must be nested; shipped verifiers hash unknown top-level keys.
+- [Unshipped settlement rails](unshipped-settlement-rails.md) — never advertise AWS Billing or Circle batched USDC; their fail-closed routes stay undocumented on purpose.
